@@ -11,7 +11,7 @@ Terminal client for BeCounted. WIP.
 ## Installation
 
 ```bash
-# From api/ submodule
+# From api/ directory
 cd api && go build -o bin/bectl ./cmd/bctl
 ```
 
