@@ -93,3 +93,27 @@ func TestAuthResolver_None(t *testing.T) {
 	method, _ := r.Resolve()
 	assert.Equal(t, "none", method)
 }
+
+func TestAuthResolver_NeedsRefresh(t *testing.T) {
+	expired := &client.Tokens{AccessToken: "a", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now().Add(-2 * time.Hour)}
+	valid := &client.Tokens{AccessToken: "a", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now()}
+	noRefresh := &client.Tokens{AccessToken: "a", ExpiresIn: 900, SavedAt: time.Now().Add(-2 * time.Hour)}
+
+	tests := []struct {
+		name     string
+		resolver *client.AuthResolver
+		want     bool
+	}{
+		{"flag api key wins over expired jwt", client.NewAuthResolver("flag-key", "", expired), false},
+		{"env api key wins over expired jwt", client.NewAuthResolver("", "env-key", expired), false},
+		{"expired jwt", client.NewAuthResolver("", "", expired), true},
+		{"valid jwt", client.NewAuthResolver("", "", valid), false},
+		{"expired jwt without refresh token", client.NewAuthResolver("", "", noRefresh), false},
+		{"no tokens", client.NewAuthResolver("", "", nil), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, tt.resolver.NeedsRefresh())
+		})
+	}
+}

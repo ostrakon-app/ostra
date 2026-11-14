@@ -16,9 +16,13 @@ type Tokens struct {
 	SavedAt      time.Time `json:"saved_at"`
 }
 
-// IsExpired checks if the access token has expired.
+// expirySkew refreshes the access token slightly before the server rejects it,
+// absorbing clock drift between the client and the server.
+const expirySkew = 30 * time.Second
+
+// IsExpired checks if the access token has expired, minus a clock skew margin.
 func (t *Tokens) IsExpired() bool {
-	return time.Since(t.SavedAt).Seconds() > float64(t.ExpiresIn)
+	return time.Since(t.SavedAt) > time.Duration(t.ExpiresIn)*time.Second-expirySkew
 }
 
 // ExpiresAt returns the timestamp at which the access token expires.
@@ -46,17 +50,40 @@ func NewTokenStore(path string) *TokenStore {
 	return &TokenStore{path: path}
 }
 
-// Save writes tokens to disk with 0600 permissions.
+// Save writes tokens to disk with 0600 permissions. The file is written to a
+// temporary sibling and renamed into place so a crash never leaves a
+// half-written auth.json.
 func (s *TokenStore) Save(tokens *Tokens) error {
 	tokens.SavedAt = time.Now()
-	if err := os.MkdirAll(filepath.Dir(s.path), 0755); err != nil {
+	dir := filepath.Dir(s.path)
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("create auth dir: %w", err)
 	}
 	data, err := json.MarshalIndent(tokens, "", "  ")
 	if err != nil {
 		return fmt.Errorf("marshal tokens: %w", err)
 	}
-	return os.WriteFile(s.path, data, 0600)
+
+	tmp, err := os.CreateTemp(dir, ".auth-*.tmp")
+	if err != nil {
+		return fmt.Errorf("create temp auth file: %w", err)
+	}
+	tmpName := tmp.Name()
+	defer func() {
+		tmp.Close()
+		os.Remove(tmpName)
+	}()
+
+	if _, err := tmp.Write(data); err != nil {
+		return fmt.Errorf("write temp auth file: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("close temp auth file: %w", err)
+	}
+	if err := os.Rename(tmpName, s.path); err != nil {
+		return fmt.Errorf("replace auth file: %w", err)
+	}
+	return nil
 }
 
 // Load reads tokens from disk. Returns nil, nil if file is missing.
@@ -112,4 +139,30 @@ func (r *AuthResolver) Resolve() (string, string) {
 		return "jwt", r.tokens.AccessToken
 	}
 	return "none", ""
+}
+
+// NeedsRefresh reports whether the resolver would use an expired JWT access
+// token that can be replaced by a stored refresh token. API key auth never
+// needs refreshing.
+func (r *AuthResolver) NeedsRefresh() bool {
+	if r.flagAPIKey != "" || r.envAPIKey != "" {
+		return false
+	}
+	return r.tokens != nil &&
+		r.tokens.AccessToken != "" &&
+		r.tokens.RefreshToken != "" &&
+		r.tokens.IsExpired()
+}
+
+// RefreshToken returns the stored refresh token, or "" when unavailable.
+func (r *AuthResolver) RefreshToken() string {
+	if r.tokens == nil {
+		return ""
+	}
+	return r.tokens.RefreshToken
+}
+
+// UpdateTokens replaces the stored tokens after a successful refresh.
+func (r *AuthResolver) UpdateTokens(tokens *Tokens) {
+	r.tokens = tokens
 }

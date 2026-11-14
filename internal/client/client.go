@@ -11,9 +11,10 @@ import (
 
 // Client is the bctl HTTP client.
 type Client struct {
-	baseURL string
-	auth    *AuthResolver
-	http    *http.Client
+	baseURL    string
+	auth       *AuthResolver
+	tokenStore *TokenStore
+	http       *http.Client
 }
 
 // New creates a new bctl client.
@@ -23,6 +24,13 @@ func New(baseURL string, auth *AuthResolver) *Client {
 		auth:    auth,
 		http:    &http.Client{},
 	}
+}
+
+// WithTokenStore attaches a token store used to persist tokens after an
+// automatic refresh. Without it, expired tokens are sent as-is.
+func (c *Client) WithTokenStore(store *TokenStore) *Client {
+	c.tokenStore = store
+	return c
 }
 
 // Response wraps an HTTP response with status code.
@@ -52,6 +60,19 @@ func (c *Client) Delete(path string, body interface{}, out interface{}) (*Respon
 }
 
 func (c *Client) do(method, path string, query map[string]string, body interface{}, out interface{}) (*Response, error) {
+	// Refresh an expired JWT before sending the request. A failed refresh is
+	// ignored so the server surfaces the auth error as before; a refresh whose
+	// tokens cannot be persisted is returned, since silently dropping them would
+	// lock the user out on the next invocation.
+	if err := c.refreshIfNeeded(); err != nil {
+		return nil, err
+	}
+	return c.doOnce(method, path, query, body, out, true)
+}
+
+// doOnce performs a single request. applyAuth controls whether the resolved
+// auth method is attached; the refresh request itself runs unauthenticated.
+func (c *Client) doOnce(method, path string, query map[string]string, body interface{}, out interface{}, applyAuth bool) (*Response, error) {
 	u, err := url.Parse(c.baseURL + path)
 	if err != nil {
 		return nil, fmt.Errorf("parse url: %w", err)
@@ -86,7 +107,7 @@ func (c *Client) do(method, path string, query map[string]string, body interface
 	}
 	req.Header.Set("Accept", "application/json")
 
-	if c.auth != nil {
+	if applyAuth && c.auth != nil {
 		authMethod, value := c.auth.Resolve()
 		switch authMethod {
 		case "jwt":
@@ -119,6 +140,52 @@ func (c *Client) do(method, path string, query map[string]string, body interface
 	}
 
 	return result, nil
+}
+
+// refreshRequest mirrors dto.RefreshRequest without coupling the CLI client to
+// the API DTO layer.
+type refreshRequest struct {
+	RefreshToken string `json:"refresh_token"`
+}
+
+// refreshResponse mirrors the token fields of dto.LoginResponse.
+type refreshResponse struct {
+	AccessToken  string `json:"access_token"`
+	RefreshToken string `json:"refresh_token"`
+	ExpiresIn    int64  `json:"expires_in"`
+}
+
+// refreshIfNeeded exchanges an expired access token for new ones and persists
+// them. It only runs on the JWT auth path; API keys are never refreshed.
+func (c *Client) refreshIfNeeded() error {
+	if c.auth == nil || c.tokenStore == nil || !c.auth.NeedsRefresh() {
+		return nil
+	}
+	refreshToken := c.auth.RefreshToken()
+	if refreshToken == "" {
+		return nil
+	}
+
+	var resp refreshResponse
+	res, err := c.doOnce("POST", "/auth/refresh", nil, refreshRequest{RefreshToken: refreshToken}, &resp, false)
+	if err != nil || res.StatusCode != 200 {
+		// Refresh failed: send the original request with the existing token so
+		// the server surfaces the 401 as it would without auto-refresh.
+		return nil
+	}
+
+	refreshed := &Tokens{
+		AccessToken:  resp.AccessToken,
+		RefreshToken: resp.RefreshToken,
+		ExpiresIn:    resp.ExpiresIn,
+	}
+	// Swap in memory first so the retry uses the fresh access token even if
+	// persistence fails below.
+	c.auth.UpdateTokens(refreshed)
+	if err := c.tokenStore.Save(refreshed); err != nil {
+		return fmt.Errorf("save refreshed tokens: %w", err)
+	}
+	return nil
 }
 
 // UnmarshalBody is a convenience for parsing response body bytes.
