@@ -1,0 +1,90 @@
+package client_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/hoka/becounted/internal/cli/client"
+)
+
+func TestClient_Get(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "GET", r.Method)
+		assert.Equal(t, "/api/v1/triggers", r.URL.Path)
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode([]map[string]string{{"name": "test"}})
+	}))
+	defer srv.Close()
+
+	c := client.New(srv.URL+"/api/v1", nil)
+	var result []map[string]string
+	resp, err := c.Get("/triggers", nil, &result)
+	require.NoError(t, err)
+	assert.Equal(t, 200, resp.StatusCode)
+	assert.Equal(t, "test", result[0]["name"])
+}
+
+func TestClient_Post(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "POST", r.Method)
+		var body map[string]string
+		json.NewDecoder(r.Body).Decode(&body)
+		assert.Equal(t, "my-trigger", body["name"])
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(201)
+		json.NewEncoder(w).Encode(map[string]string{"id": "abc"})
+	}))
+	defer srv.Close()
+
+	c := client.New(srv.URL+"/api/v1", nil)
+	body := map[string]string{"name": "my-trigger"}
+	var result map[string]string
+	resp, err := c.Post("/triggers", body, &result)
+	require.NoError(t, err)
+	assert.Equal(t, 201, resp.StatusCode)
+	assert.Equal(t, "abc", result["id"])
+}
+
+func TestClient_AuthHeaders_JWT(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "Bearer jwt-token", r.Header.Get("Authorization"))
+		w.WriteHeader(200)
+	}))
+	defer srv.Close()
+
+	tokens := &client.Tokens{AccessToken: "jwt-token"}
+	resolver := client.NewAuthResolver("", "", tokens)
+	c := client.New(srv.URL+"/api/v1", resolver)
+	_, err := c.Get("/test", nil, nil)
+	require.NoError(t, err)
+}
+
+func TestClient_AuthHeaders_APIKey(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "my-api-key", r.Header.Get("X-API-Key"))
+		w.WriteHeader(200)
+	}))
+	defer srv.Close()
+
+	resolver := client.NewAuthResolver("my-api-key", "", nil)
+	c := client.New(srv.URL+"/api/v1", resolver)
+	_, err := c.Get("/test", nil, nil)
+	require.NoError(t, err)
+}
+
+func TestClient_MapExitCode(t *testing.T) {
+	assert.Equal(t, 0, client.MapExitCode(200))
+	assert.Equal(t, 0, client.MapExitCode(201))
+	assert.Equal(t, 1, client.MapExitCode(400))
+	assert.Equal(t, 2, client.MapExitCode(401))
+	assert.Equal(t, 3, client.MapExitCode(403))
+	assert.Equal(t, 4, client.MapExitCode(404))
+	assert.Equal(t, 5, client.MapExitCode(409))
+	assert.Equal(t, 6, client.MapExitCode(429))
+	assert.Equal(t, 1, client.MapExitCode(500))
+}
