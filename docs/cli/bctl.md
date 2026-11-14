@@ -117,6 +117,7 @@ En mode `--quiet`, l'enveloppe `data` est supprimée : objets et listes sont ém
 | `register`, `auth rotate` | OSP seul |
 | `triggers create`, `groups create` | ID créé seul |
 | `api-keys create` | clé seule |
+| `version` | version seule |
 | `login`, `logout`, `events send`, `delete`, `revoke` | rien |
 | `list` (format json) | tableau JSON brut, sans enveloppe |
 
@@ -226,6 +227,16 @@ Sortie batch : `Accepted <n>/<total>` (ou JSON avec `--output json`).
 | `bctl config get <key>` | Lit une valeur (sortie brute, ignore `--output`) |
 | `bctl config list` | Affiche toute la config (table ou JSON) |
 
+### Version
+
+```bash
+bctl version                  # affiche la version seule
+bctl version --output json    # {"data": {"version": "..."}}
+bctl version --quiet          # version seule
+```
+
+La version vient de `main.Version` (injectée au build via `-ldflags`, défaut `dev`). Si elle est vide, `unknown` est affiché.
+
 ## PATCH semantics
 
 `triggers update` utilise un mapping tri-state : `cmd.Flags().Changed()` détecte la présence du flag, la valeur distingue set vs null.
@@ -263,9 +274,5 @@ Comportements du code qui divergent de [features/bctl.md](../features/bctl.md) :
 
 - **Pas de refresh automatique.** `refresh_token` est stocké mais jamais utilisé ; `Tokens.IsExpired()` existe et n'est pas appelé. Un JWT expiré renvoie 401 → exit 2, il faut relancer `bctl login`.
 - **`register` ne stocke pas l'OSP** dans `auth.json` — il l'affiche seulement.
-- **`groups update` n'a pas la sémantique tri-state** : `--name ""` envoie `""` et non `null`.
-- **`auth status` n'affiche pas l'expiration du token** (account, plan, méthode, limites uniquement).
 - **Restrictions JWT-only non pré-vérifiées** localement : c'est le serveur qui répond 403.
 - **CSV partiel** : seules `triggers list`, `events list`, `events stats`, `groups list`, `api-keys list` ont un rendu CSV. Les autres commandes retombent sur le rendu table même avec `--output csv`.
-- **Pas de commande `version`** : `main.Version` est injecté au build mais non exposé par une sous-commande.
-- **Erreurs locales silencieuses** : `SilenceErrors` est actif et `main` fait `os.Exit(1)` sans afficher l'erreur. Les erreurs de validation (`no fields to update`, `OSP is required`), de fichier batch ou réseau sortent en code 1 sans message. Seules les erreurs HTTP passent par `handleAPIError`, qui affiche puis quitte.
