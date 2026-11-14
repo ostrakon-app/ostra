@@ -2,11 +2,17 @@ package client
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"time"
 )
+
+// ErrJWTAuthRequired is returned when an operation requires JWT auth but the
+// resolved auth method is an API key. JWT-only endpoints reject API keys
+// server-side; the CLI fails locally instead of sending a doomed 403 request.
+var ErrJWTAuthRequired = errors.New("this command requires JWT auth — run bctl login (API keys cannot manage API keys)")
 
 // Tokens holds stored authentication tokens.
 type Tokens struct {
@@ -139,6 +145,17 @@ func (r *AuthResolver) Resolve() (string, string) {
 		return "jwt", r.tokens.AccessToken
 	}
 	return "none", ""
+}
+
+// RequireJWT returns ErrJWTAuthRequired when the resolver would authenticate
+// with an API key. Commands targeting JWT-only server routes use it to fail
+// locally before sending a request.
+func (r *AuthResolver) RequireJWT() error {
+	method, _ := r.Resolve()
+	if method == "api-key" {
+		return ErrJWTAuthRequired
+	}
+	return nil
 }
 
 // NeedsRefresh reports whether the resolver would use an expired JWT access

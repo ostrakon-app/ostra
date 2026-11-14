@@ -33,6 +33,16 @@ func (c *Client) WithTokenStore(store *TokenStore) *Client {
 	return c
 }
 
+// RequireJWT returns an error when the resolved auth method is an API key.
+// JWT-only endpoints reject API keys server-side; callers can fail locally
+// before sending a request that would come back as a 403.
+func (c *Client) RequireJWT() error {
+	if c.auth == nil {
+		return nil
+	}
+	return c.auth.RequireJWT()
+}
+
 // Response wraps an HTTP response with status code.
 type Response struct {
 	StatusCode int

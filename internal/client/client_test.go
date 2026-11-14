@@ -77,6 +77,16 @@ func TestClient_AuthHeaders_APIKey(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestClient_RequireJWT(t *testing.T) {
+	assert.NoError(t, client.New("http://x", nil).RequireJWT())
+
+	jwtClient := client.New("http://x", client.NewAuthResolver("", "", &client.Tokens{AccessToken: "jwt"}))
+	assert.NoError(t, jwtClient.RequireJWT())
+
+	apiKeyClient := client.New("http://x", client.NewAuthResolver("sk_test", "", nil))
+	assert.ErrorIs(t, apiKeyClient.RequireJWT(), client.ErrJWTAuthRequired)
+}
+
 func TestClient_MapExitCode(t *testing.T) {
 	assert.Equal(t, 0, client.MapExitCode(200))
 	assert.Equal(t, 0, client.MapExitCode(201))

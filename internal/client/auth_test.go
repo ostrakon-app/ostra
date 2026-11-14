@@ -94,6 +94,29 @@ func TestAuthResolver_None(t *testing.T) {
 	assert.Equal(t, "none", method)
 }
 
+func TestAuthResolver_RequireJWT(t *testing.T) {
+	tests := []struct {
+		name     string
+		resolver *client.AuthResolver
+		wantErr  bool
+	}{
+		{"flag api key rejected", client.NewAuthResolver("sk_flag", "", nil), true},
+		{"env api key rejected", client.NewAuthResolver("", "sk_env", nil), true},
+		{"jwt allowed", client.NewAuthResolver("", "", &client.Tokens{AccessToken: "jwt"}), false},
+		{"no auth allowed", client.NewAuthResolver("", "", nil), false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.resolver.RequireJWT()
+			if tt.wantErr {
+				assert.ErrorIs(t, err, client.ErrJWTAuthRequired)
+			} else {
+				assert.NoError(t, err)
+			}
+		})
+	}
+}
+
 func TestAuthResolver_NeedsRefresh(t *testing.T) {
 	expired := &client.Tokens{AccessToken: "a", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now().Add(-2 * time.Hour)}
 	valid := &client.Tokens{AccessToken: "a", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now()}
