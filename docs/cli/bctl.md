@@ -63,7 +63,7 @@ Affiche account ID, plan, méthode d'auth (`jwt` / `api-key` / `none`) et limite
 bctl auth rotate              # POST /auth/rotate → affiche le nouvel OSP
 ```
 
-Invalide toutes les sessions existantes. `--quiet` n'affiche que l'OSP.
+Révoque tous les refresh tokens (l'ancien OSP ne connecte plus) ; les access tokens déjà émis restent valides jusqu'à leur expiration (15 min max). `--quiet` n'affiche que l'OSP.
 
 ## Flags globaux
 
