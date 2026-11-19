@@ -44,13 +44,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check runner tools
         run: scripts/ci-require-tools.sh docker curl jq tar gzip sha256sum cmp
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: api/go.mod
           # The runner keeps GOMODCACHE/GOCACHE on disk, the GitHub cache is hosted only.
@@ -67,10 +67,10 @@ jobs:
       # builder (docker driver, local build cache), nothing to set up (docs/ci.md).
       - name: Set up Docker Buildx
         if: runner.environment == 'github-hosted'
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Build the web image with the archives
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: web/Dockerfile

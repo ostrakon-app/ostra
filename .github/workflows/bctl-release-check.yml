@@ -20,7 +20,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","home"]') }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check runner tools
         run: scripts/ci-require-tools.sh shellcheck
@@ -34,13 +34,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check runner tools
         run: scripts/ci-require-tools.sh tar gzip sha256sum curl python3
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: api/go.mod
           # The runner keeps GOMODCACHE/GOCACHE on disk, the GitHub cache is hosted only.
