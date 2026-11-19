@@ -117,6 +117,7 @@ bctl logout                   # removes the local tokens
 bctl logout --all             # POST /auth/logout-all, then removes the local tokens
 ```
 
+- `bctl logout --all` needs a login session (JWT): with an API key it fails locally, run `bctl login` first.
 - `bctl login` without `--osp` prompts for the OSP on stdin.
 - Tokens are written to `~/.config/bctl/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
 - `register` prints the OSP but **does not store it**: keep it, it is the only way back in.

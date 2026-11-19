@@ -62,3 +62,29 @@ func TestJWTAuthGuard_BlocksCommand(t *testing.T) {
 	assert.Contains(t, ee.message, "requires JWT auth")
 	assert.Equal(t, int32(0), atomic.LoadInt32(&requests))
 }
+
+func TestLogoutAll_RefusesAPIKey(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	tokenPath := client.DefaultTokenPath()
+	require.NoError(t, client.NewTokenStore(tokenPath).Save(&client.Tokens{AccessToken: "jwt-token", RefreshToken: "refresh"}))
+
+	var requests int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&requests, 1)
+	}))
+	defer srv.Close()
+
+	t.Cleanup(func() { logoutAll = false })
+	rootCmd.SetArgs([]string{"logout", "--all", "--api-key", "sk_test", "--endpoint", srv.URL + "/api/v1"})
+	err := rootCmd.Execute()
+
+	var ee *exitError
+	require.ErrorAs(t, err, &ee)
+	assert.Equal(t, "forbidden", ee.errCode)
+	assert.Contains(t, ee.message, "bctl login")
+	assert.Equal(t, int32(0), atomic.LoadInt32(&requests))
+
+	tokens, loadErr := client.NewTokenStore(tokenPath).Load()
+	require.NoError(t, loadErr)
+	assert.NotNil(t, tokens, "a refused logout --all must keep the local tokens")
+}

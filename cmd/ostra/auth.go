@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"net/http"
 	"os"
 	"time"
 
@@ -103,6 +104,9 @@ var logoutCmd = &cobra.Command{
 			}
 			if tokens == nil {
 				return fmt.Errorf("not logged in")
+			}
+			if apiClient.RequireJWT() != nil {
+				return newExitError(client.MapExitCode(http.StatusForbidden), "forbidden", "logout --all needs a login session, run bctl login (an API key is in use)")
 			}
 
 			httpResp, err := apiClient.Post("/auth/logout-all", nil, nil)
