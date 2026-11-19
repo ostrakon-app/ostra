@@ -1,114 +1,174 @@
 # bctl — BeCounted CLI
 
-Client terminal de BeCounted. Binaire `bctl`, code dans `api/cmd/bctl/`, client HTTP dans `api/internal/cli/`.
+Terminal client for BeCounted. Binary `bctl`, code in `api/cmd/bctl/`, HTTP client in `api/internal/cli/`.
 
-Référence d'implémentation : le code fait foi. Spec de design : [features/bctl.md](../features/bctl.md).
+This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and bctl side by side), see the [CLI guide](../guides/cli.md). Design spec: [features/bctl.md](../features/bctl.md).
 
 ## Install
+
+### Install script
 
 ```bash
 curl -fsSL https://ostrakon.dev/install.sh | sh
 ```
 
-Installe la dernière release dans `~/.local/bin` (sans sudo), après vérification du checksum. Variables : `BCTL_VERSION` (ex. `v0.7.0`), `BCTL_INSTALL_DIR`. Les archives (linux/darwin, amd64/arm64) et `SHA256SUMS` sont aussi sur la page des releases GitHub. Détails : [features/bctl-release.md](../features/bctl-release.md).
+Installs the latest release into `~/.local/bin` (no sudo) after checking the archive against `SHA256SUMS`. Needs `curl` or `wget`, and `sha256sum` or `shasum`. Linux and macOS, amd64 and arm64.
 
-`go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`) fonctionne aussi et produit `bctl` ; `@vX.Y.Z` ne résout pas : le module vit dans `api/` et les tags du repo ne sont pas `api/vX.Y.Z`.
+| Variable | Default | Role |
+|----------|---------|------|
+| `BCTL_VERSION` | latest release | Tag to install, e.g. `v0.7.0` |
+| `BCTL_INSTALL_DIR` | `$HOME/.local/bin` | Target directory |
+| `BCTL_BASE_URL` | GitHub release download URL | Where the archive and `SHA256SUMS` are fetched (tests, mirrors) |
 
-## Build
+The whole script runs inside one function called on its last line: a download cut short never installs anything.
+
+### Manual download and checksum
+
+Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`) on the [releases page](https://github.com/hokanosekai/becounted/releases/latest), next to `SHA256SUMS`.
 
 ```bash
-cd api && make build-cli    # → api/bin/bctl
+v=v0.7.0 os=linux arch=amd64
+base=https://github.com/hokanosekai/becounted/releases/download/$v
+curl -fsSLO "$base/bctl_${v}_${os}_${arch}.tar.gz"
+curl -fsSLO "$base/SHA256SUMS"
+sha256sum --ignore-missing -c SHA256SUMS    # macOS: shasum -a 256 -c SHA256SUMS
+tar -xzf "bctl_${v}_${os}_${arch}.tar.gz" bctl
+install -m 755 bctl ~/.local/bin/bctl
 ```
 
-La cible `build-cli` existe uniquement dans `api/Makefile` (pas dans le Makefile racine). Elle injecte `main.Version` (`git describe --tags --always --dirty`), `main.Commit` et `main.BuildDate` via `-ldflags`. Sans ldflags, `bctl version` retombe sur `debug.ReadBuildInfo`.
+`SHA256SUMS` comes from the same release as the archives: it catches a corrupted download, not a compromised release.
+
+### `go install`
 
 ```bash
-# équivalent manuel
+go install github.com/hokanosekai/becounted/api/cmd/bctl@main      # or @<commit>
+```
+
+Produces `bctl`. `@vX.Y.Z` does not resolve: the Go module lives in `api/`, so Go looks for tags named `api/vX.Y.Z` and the repo tags are plain `vX.Y.Z`. `install.sh` is the official path. Details: [features/bctl-release.md](../features/bctl-release.md).
+
+### Build from source
+
+```bash
+cd api && make build-cli    # -> api/bin/bctl
+# manual equivalent
 cd api && go build -o bin/bctl ./cmd/bctl
 ```
 
-## Auth
+`build-cli` only exists in `api/Makefile`. It injects `main.Version` (`git describe --tags --always --dirty`), `main.Commit` and `main.BuildDate` through `-ldflags`. Without ldflags, `bctl version` falls back to the Go build info.
 
-BeCounted utilise l'**OSP (One-Shot Password)** : pas de couple email/password. L'OSP est la seule façon de se connecter.
+### Shell completion
 
-### Flow humain (OSP → JWT)
+`bctl completion` is the cobra built-in. Each subcommand prints its own loading instructions with `--help`.
 
 ```bash
-bctl register                 # POST /auth/register → affiche account_id + OSP
-bctl login --osp <osp>        # POST /auth/login → stocke les tokens
-bctl logout                   # supprime les tokens locaux
-bctl logout --all             # POST /auth/logout-all puis supprime les tokens
+# bash (needs the bash-completion package)
+source <(bctl completion bash)                                  # current session
+bctl completion bash > /etc/bash_completion.d/bctl              # Linux, every session
+bctl completion bash > "$(brew --prefix)/etc/bash_completion.d/bctl"   # macOS
+
+# zsh
+echo "autoload -U compinit; compinit" >> ~/.zshrc               # once, if completion is not enabled yet
+source <(bctl completion zsh)                                   # current session
+bctl completion zsh > "${fpath[1]}/_bctl"                       # every session
+
+# fish
+bctl completion fish | source                                   # current session
+bctl completion fish > ~/.config/fish/completions/bctl.fish     # every session
 ```
 
-- `bctl login` sans `--osp` prompt l'OSP sur stdin.
-- Les tokens sont écrits dans `~/.config/bctl/auth.json` (permissions `0600`) : `access_token`, `refresh_token`, `expires_in`, `saved_at`.
-- `register` affiche l'OSP mais **ne le stocke pas** — c'est à l'utilisateur de le conserver.
+`--no-descriptions` drops the descriptions from the generated script. `bctl completion powershell` also exists.
 
-### Flow agent (API key)
+## Auth
+
+BeCounted uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
+
+### Human flow (OSP to JWT)
+
+```bash
+bctl register                 # POST /auth/register -> prints account ID + OSP
+bctl login --osp <osp>        # POST /auth/login -> stores the tokens
+bctl logout                   # removes the local tokens
+bctl logout --all             # POST /auth/logout-all, then removes the local tokens
+```
+
+- `bctl login` without `--osp` prompts for the OSP on stdin.
+- Tokens are written to `~/.config/bctl/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
+- `register` prints the OSP but **does not store it**: keep it, it is the only way back in.
+- **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `bctl login` again. API-key auth is never refreshed.
+- **JWT-only commands are checked locally.** `bctl auth rotate` and every `bctl api-keys` command fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
+
+### Agent flow (API key)
 
 ```bash
 export BCTL_API_KEY=sk_...
 bctl triggers list
 ```
 
-Résolution de l'auth, par ordre de priorité :
+Key resolution, first match wins:
 
-1. Flag `--api-key <key>`
-2. Flag `--api-key-file <path>`
-3. Env `BCTL_API_KEY`
-4. `api_key_file` du fichier de config (ou env `BCTL_API_KEY_FILE`), puis `api_key` écrit à la main dans le fichier
-5. Tokens JWT de `~/.config/bctl/auth.json`
+1. `--api-key <key>`
+2. `--api-key-file <path>`
+3. env `BCTL_API_KEY`
+4. `api_key_file` of the config file (or env `BCTL_API_KEY_FILE`, which overrides it)
+5. `api_key` written by hand in the config file
+6. JWT tokens from `~/.config/bctl/auth.json`
 
-Header envoyé : `X-API-Key: <key>` pour une API key, `Authorization: Bearer <token>` pour un JWT.
+Header sent: `X-API-Key: <key>` for an API key, `Authorization: Bearer <token>` for a JWT. Prefer `--api-key-file` or the env over `--api-key`: argv is visible to other users of the machine. Key files may end with whitespace; an empty file is an error.
 
 ### `bctl auth status`
 
-```bash
-bctl auth status
-```
+Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json`.
 
-Affiche account ID, plan, méthode d'auth (`jwt` / `api-key` / `none`) et limites du plan (RPM, max triggers, rétention). Sortie JSON avec `--output json`.
+The reported method only knows about the `BCTL_API_KEY` env var and the stored tokens: with `--api-key`, `--api-key-file` or a key file from the config, requests do use the key but `auth status` still reports `jwt`.
 
 ### `bctl auth rotate`
 
 ```bash
-bctl auth rotate              # POST /auth/rotate → affiche le nouvel OSP
+bctl auth rotate              # POST /auth/rotate -> prints the new OSP
 ```
 
-Révoque tous les refresh tokens (l'ancien OSP ne connecte plus) ; les access tokens déjà émis restent valides jusqu'à leur expiration (15 min max). `--quiet` n'affiche que l'OSP.
+Revokes every refresh token (the old OSP no longer logs in). Access tokens already issued stay valid until they expire (15 min max). `--quiet` prints the OSP only. JWT auth required.
 
-## Flags globaux
+## Global flags
 
-| Flag | Court | Défaut | Description |
-|------|-------|--------|-------------|
-| `--output` | `-o` | auto | Format : `json`, `table`, `csv` |
-| `--api-key` | — | — | API key (prioritaire sur tout le reste ; préférer `--api-key-file` ou l'env, argv est visible) |
-| `--api-key-file` | — | — | Fichier contenant la clé (espaces de fin ignorés) |
-| `--endpoint` | — | `https://ostrakon.dev/api/v1` | URL de base de l'API |
-| `--timeout` | — | `10s` | Timeout total d'une requête (`0` = aucun). Dépassement → exit 7 |
-| `--connect-timeout` | — | `5s` | Timeout de connexion TCP/TLS (`0` = aucun) |
-| `--quiet` | `-q` | `false` | Sortie minimale (voir ci-dessous) |
+| Flag | Short | Default | Description |
+|------|-------|---------|-------------|
+| `--output` | `-o` | auto | `json`, `table` or `csv` |
+| `--api-key` | — | — | API key (wins over everything else) |
+| `--api-key-file` | — | — | File holding the key |
+| `--endpoint` | — | `https://ostrakon.dev/api/v1` | API base URL |
+| `--timeout` | — | `10s` | Total request timeout (`0` = none). Timeout gives exit 7 |
+| `--connect-timeout` | — | `5s` | TCP dial + TLS handshake timeout (`0` = none) |
+| `--quiet` | `-q` | `false` | Minimal output (see below) |
+
+Durations use Go syntax (`500ms`, `3s`, `1m`). A negative value is rejected.
 
 ## Output
 
-### Résolution du format
+### Format resolution
 
-Priorité : `--output` → `output` du fichier de config → détection TTY.
+Order: `--output`, then `output` from the config file or `BCTL_OUTPUT`, then TTY detection.
 
-- stdout est un terminal → `table`
-- stdout est un pipe → `json`
+- stdout is a terminal: `table`
+- stdout is a pipe or a file: `json`
 
-Valeurs inconnues de `--output` : retombent sur le rendu table.
+An unknown `--output` value is not rejected: commands that render tables print the table, the others print their usual text. `csv` is different: see below.
 
-### Enveloppe JSON
+### CSV
 
-Objet :
+CSV exists for tabular commands only: `triggers list`, `triggers metadata`, `events list`, `events stats`, `groups list`, `groups triggers`, `groups stats`, `api-keys list`, `account usage`, `config list`.
+
+Any other command fails with `csv output is not supported for this command` (exit 1) instead of silently printing a table. This applies whether csv comes from `--output`, the config file or `BCTL_OUTPUT`.
+
+### JSON envelope
+
+Object:
 
 ```json
 { "data": { "...": "..." } }
 ```
 
-Liste paginée :
+Paginated list:
 
 ```json
 {
@@ -117,103 +177,128 @@ Liste paginée :
 }
 ```
 
-Erreur (stderr) :
+Error (stderr, when stdout is not a terminal or `-o json`):
 
 ```json
-{ "error": { "code": "auth_expired", "message": "Session expired, run bctl login" } }
+{ "error": { "code": "forbidden", "message": "trigger not found" } }
 ```
 
-En mode `--quiet`, l'enveloppe `data` est supprimée : objets et listes sont émis bruts.
+On a terminal the error is `Error: <message>`.
 
-### Effet de `--quiet` par commande
+With `--quiet` the `data` envelope is dropped: objects and lists are written bare.
 
-| Commande | Sortie |
-|----------|--------|
-| `register`, `auth rotate` | OSP seul |
-| `triggers create`, `groups create` | ID créé seul |
-| `api-keys create` | clé seule |
-| `version` | version seule |
-| `login`, `logout`, `events send`, `delete`, `revoke` | rien |
-| `list` (format json) | tableau JSON brut, sans enveloppe |
+### Effect of `--quiet`
 
-### Codes de sortie
+| Command | Output |
+|---------|--------|
+| `register`, `auth rotate` | the OSP only |
+| `triggers create`, `groups create` | the created ID only |
+| `api-keys create` | the key only |
+| `version` | the version only |
+| `login`, `logout`, `events send`, `delete`, `revoke` | nothing |
+| list commands (json) | bare JSON array, no envelope |
 
-| Code | Signification |
-|------|---------------|
-| 0 | Succès (HTTP 2xx) |
-| 1 | Erreur générale (400, 5xx, erreur locale/flag/réseau) |
-| 2 | Auth (HTTP 401) |
-| 3 | Forbidden (HTTP 403) |
+### Exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success (HTTP 2xx) |
+| 1 | General error: HTTP 400 or 5xx, local error (bad flag, unreadable file, network, csv unsupported) |
+| 2 | Authentication (HTTP 401) |
+| 3 | Forbidden (HTTP 403, or a JWT-only command run with an API key) |
 | 4 | Not found (HTTP 404) |
 | 5 | Conflict (HTTP 409) |
 | 6 | Rate limited (HTTP 429) |
+| 7 | Timeout (`--timeout` or `--connect-timeout` exceeded) |
 
-Erreurs affichées sur stderr : `Error: <message>` en TTY, enveloppe JSON sinon.
+`events send --hook` exits 0 whatever happens, unless `--strict` is also set (see below).
 
-## Commandes
+## Commands
 
-### Comptes
+### Accounts
 
-| Commande | Route | Description |
-|----------|-------|-------------|
-| `bctl register` | `POST /auth/register` | Crée un compte, affiche account ID + OSP |
-| `bctl login [--osp <osp>]` | `POST /auth/login` | Auth OSP, stocke les tokens |
-| `bctl logout [--all]` | `POST /auth/logout-all` (si `--all`) | Supprime les tokens locaux |
-| `bctl auth status` | `GET /auth/me` | Compte, plan, méthode d'auth, limites |
-| `bctl auth rotate` | `POST /auth/rotate` | Rotation OSP (JWT requis), affiche le nouvel OSP |
-| `bctl account me` | `GET /auth/me` | ID, plan, RPM, max triggers, rétention, date de création |
-| `bctl account usage` | `GET /account/usage` | Triggers, events, RPM (courant / max) |
+| Command | Route | Description |
+|---------|-------|-------------|
+| `bctl register` | `POST /auth/register` | Creates an account, prints account ID + OSP |
+| `bctl login [--osp <osp>]` | `POST /auth/login` | OSP login, stores the tokens |
+| `bctl logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
+| `bctl auth status` | `GET /auth/me` | Account, plan, auth method, expiry, limits |
+| `bctl auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
+| `bctl account me` | `GET /auth/me` | ID, plan, RPM, max triggers, retention, creation date |
+| `bctl account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
 
 ### Triggers
 
-| Commande | Route | Flags |
-|----------|-------|-------|
+| Command | Route | Flags |
+|---------|-------|-------|
 | `bctl triggers list` | `GET /triggers` | — |
 | `bctl triggers get <id>` | `GET /triggers/:id` | — |
-| `bctl triggers create` | `POST /triggers` | `--name` (requis), `--color`, `--description`, `--tags a,b` |
+| `bctl triggers create` | `POST /triggers` | `--name` (required), `--color`, `--description`, `--tags a,b` |
 | `bctl triggers update <id>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
 | `bctl triggers delete <id>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
 | `bctl triggers metadata <id>` | `GET /triggers/:id/metadata` | — |
 
-- `list` (table) : ID tronqué à 8 caractères, Name, Events, Group.
-- L'assignation à un groupe passe par `triggers update --group <id>` (mappé sur `group_id`), pas au create.
-- `delete` demande confirmation uniquement si stdout est un TTY ; `--force` la skip.
-- `update` exige au moins un flag, sinon erreur.
+- `list` (table): ID truncated to 8 characters, Name, Events, Group.
+- A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
+- `delete` asks for confirmation only when stdout is a terminal; `--force` skips it.
+- `update` needs at least one flag.
 
 ### Events
 
-| Commande | Route | Flags |
-|----------|-------|-------|
-| `bctl events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` |
+| Command | Route | Flags |
+|---------|-------|-------|
+| `bctl events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` and its flags |
 | `bctl events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
 | `bctl events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
 | `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>` |
 
-- `--meta k=v` (`StringArray`, répétable, les virgules restent dans la valeur). Une valeur qui est du JSON valide (nombre, `true`, `null`, objet, tableau) part typée ; sinon string. `--meta-str k=v` force une string. `--meta-json '{...}'` (ou `-` pour stdin) fournit un objet ; les clés de `--meta`/`--meta-str` l'emportent.
-- Alias : l'argument est un UUID (inchangé) ou un slug résolu via `aliases` du fichier de config (`bctl config set alias.<slug> <uuid>`, `bctl config unset alias.<slug>`, `bctl config list`) ou `--aliases-file` / `aliases_file` (objet `{slug: uuid}`, JSON ou YAML, prioritaire). Slug inconnu → erreur avant tout appel réseau.
-- `-o json` affiche le corps de la réponse de l'API (dans l'enveloppe `data`).
+The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:*`); reading events needs `trigger:stats:<id>`.
 
-#### Mode hook (`--hook`)
+#### Metadata
 
-Remplace un `curl` fire-and-forget dans un hook ou un script : silencieux, toujours exit 0, détaché en arrière-plan.
+- `--meta k=v` is repeatable (commas stay in the value). A value that is valid JSON (number, `true`, `null`, object, array) is sent typed; anything else is a string. `--meta duration_ms=1840` sends the number 1840, `--meta ok=true` the boolean.
+- `--meta-str k=v` forces a string: `--meta-str version=1.0` sends `"1.0"`, where `--meta version=1.0` would send the number 1.
+- `--meta-json '{...}'` supplies a whole object; `--meta-json -` reads it from stdin. The input must be a JSON object. Keys from `--meta` and `--meta-str` win over `--meta-json`.
+- `--meta-json -` and `--batch -` cannot both read stdin.
+- With no metadata at all the body is `{}`.
 
-- Échecs (HTTP non 2xx, timeout, alias inconnu, entrée invalide) ajoutés à `$XDG_STATE_HOME/bctl/failed.log` (défaut `~/.local/state/bctl/failed.log`, `0600`), plafonné aux dernières 200 lignes. Flags `--fail-log`, `--fail-log-max-lines` ; config `fail_log`, `fail_log_max_lines`.
-- Métadonnées ajoutées : `host` et `ts` (RFC3339 UTC), sauf si fournies. Corps > 4096 octets (`--max-body`, config `max_body_bytes`) remplacé par `{"truncated": true, "original_bytes": n, host, ts}`.
-- `--sync` : mêmes sémantiques, mais au premier plan. `--strict` : au premier plan, vrais exit codes (échecs toujours loggés). `--sync` et `--strict` exigent `--hook`. `--hook` n'accepte pas `--batch`.
-- Mécanisme : le parent valide, résout l'alias, construit le corps, puis relance `bctl events send <uuid> --hook --sync --payload-stdin` (flag caché) dans une nouvelle session (`Setsid`), corps passé sur stdin par pipe, et retourne tout de suite. La clé `--api-key` passe au fils par l'env, jamais par argv. Mesuré : retour du parent en 6-9 ms.
+```bash
+bctl events send "$TRIGGER" --meta source=deploy --meta duration_ms=1840 --meta ok=true
+echo '{"source":"cron","n":3}' | bctl events send "$TRIGGER" --meta-json - --meta-str host=box
+```
+
+#### Aliases
+
+The first argument is a UUID (used as is) or a slug resolved from:
+
+1. `--aliases-file <path>` (or `aliases_file` in the config): an object `{slug: uuid}`, JSON or YAML. It wins over the config file aliases.
+2. the `aliases` map of the config file, managed with `bctl config set alias.<slug> <uuid>` and `bctl config unset alias.<slug>`.
+
+An unknown slug fails before any network call. A slug cannot look like a UUID, and its target must be a UUID.
+
+#### Hook mode (`--hook`)
+
+For fire-and-forget senders (a git hook, a shell function, a cron job): silent, always exit 0, sent in the background so the calling program is never slowed down.
+
+- Failures (non-2xx, timeout, unknown alias, bad input, even an unknown flag) are appended to `$XDG_STATE_HOME/bctl/failed.log` (default `~/.local/state/bctl/failed.log`, `0600`) and the log is capped to its last 200 lines. One line per failure: `<RFC3339 UTC> trigger=<id-or-alias> error=<message>`.
+- Flags: `--fail-log <path>`, `--fail-log-max-lines <n>` (`0` = no cap). Config keys `fail_log`, `fail_log_max_lines`.
+- Metadata `host` (hostname) and `ts` (RFC3339 UTC) are added unless you provide them.
+- A body above 4096 bytes (`--max-body <n>`, config `max_body_bytes`; `0` = no cap) is replaced by `{"truncated": true, "original_bytes": <n>, "host": ..., "ts": ...}`.
+- `--sync`: same semantics, in the foreground. `--strict`: foreground with real exit codes (failures are still logged). `--sync` and `--strict` require `--hook`. `--hook` does not accept `--batch`.
+- Mechanism: the parent validates, resolves the alias and builds the body, then starts `bctl` again (hidden `--payload-stdin` flag) in a new session with the body on a pipe, and returns right away (a few milliseconds). `--api-key` reaches the child through its environment, never through argv. `--endpoint`, `--api-key-file`, `--timeout`, `--connect-timeout` and the log flags are forwarded.
 
 ```bash
 bctl events send pc-hit --hook --meta-str cmd="$cmd" --meta exit=$?
-echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --strict
+echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --hook --strict
 ```
 
-Exit codes : 0 ok, 1 erreur générique, 2 401, 3 403, 4 404, 5 409, 6 429, 7 timeout.
+#### Reading
 
-- Temps : relatif (`now-1h`, `now-7d`) ou absolu (RFC3339).
-- `list` (table) : Time, Metadata (tronqué à 60 caractères) ; si `has_more`, affiche `--cursor <next>`.
-- `stats` (table) : Trigger, Period, Total, puis buckets Time / Count.
+- Times: relative (`now-1h`, `now-7d`) or absolute (RFC3339).
+- `list` (table): Time, Metadata (cut at 60 characters); when `has_more`, prints `--cursor <next>`.
+- `stats` (table): Trigger, Period, Total, then Time / Count buckets.
 
-Batch file schema :
+Batch file:
 
 ```json
 {
@@ -224,71 +309,78 @@ Batch file schema :
 }
 ```
 
-Sortie batch : `Accepted <n>/<total>` (ou JSON avec `--output json`).
+Batch output: `Accepted <n>/<total> events` (or JSON with `--output json`).
 
 ### Groups
 
-| Commande | Route | Flags |
-|----------|-------|-------|
+| Command | Route | Flags |
+|---------|-------|-------|
 | `bctl groups list` | `GET /groups` | — |
 | `bctl groups get <id>` | `GET /groups/:id` | — |
-| `bctl groups create` | `POST /groups` | `--name`, `--color`, `--icon` (tous requis) |
+| `bctl groups create` | `POST /groups` | `--name`, `--color`, `--icon` (all required) |
 | `bctl groups update <id>` | `PATCH /groups/:id` | `--name`, `--color`, `--icon` |
 | `bctl groups delete <id>` | `DELETE /groups/:id` | `--force` |
 | `bctl groups triggers <id>` | `GET /groups/:id/triggers` | — |
 | `bctl groups stats <id>` | `GET /groups/:id/stats` | `--from`, `--to`, `--interval <dur>` |
 
-- `list` (table) : ID (8 car.), Name, Color, Icon, Triggers, Events.
-- `groups update` exige au moins un flag.
+- `list` (table): ID (8 chars), Name, Color, Icon, Triggers, Events.
+- `groups update` needs at least one flag.
 
 ### API keys
 
-| Commande | Route | Flags |
-|----------|-------|-------|
+All three commands need JWT auth (`bctl login`).
+
+| Command | Route | Flags |
+|---------|-------|-------|
 | `bctl api-keys list` | `GET /keys` | — |
-| `bctl api-keys create` | `POST /keys` | `--name`, `--scopes` (tous requis) |
+| `bctl api-keys create` | `POST /keys` | `--name`, `--scopes` (both required) |
 | `bctl api-keys revoke <id>` | `DELETE /keys/:id` | — |
 
-- Scopes : virgule-séparés, format API (`trigger:read:*,trigger:hit:*`).
-- `create` affiche la clé une seule fois ; `--quiet` n'affiche que la clé.
-- Auth JWT requise côté serveur : une API key ne peut pas gérer d'autres API keys (403 → exit 3).
+- Scopes are comma-separated, API format (`trigger:hit:*,trigger:stats:*`).
+- `create` prints the key once; `--quiet` prints only the key.
 
 ### Config
 
-| Commande | Description |
-|----------|-------------|
-| `bctl config set <key> <value>` | Écrit une valeur (`endpoint`, `output`, `timeout`, `connect_timeout`, `api_key_file`, `aliases_file`, `fail_log`, `fail_log_max_lines`, `max_body_bytes`, `alias.<slug>`) |
-| `bctl config unset <key>` | Supprime un alias ou remet une clé à son défaut |
-| `bctl config get <key>` | Lit une valeur (sortie brute, ignore `--output`) |
-| `bctl config list` | Affiche toute la config (table ou JSON) |
+| Command | Description |
+|---------|-------------|
+| `bctl config set <key> <value>` | Writes a value (see keys below) |
+| `bctl config unset <key>` | Removes an alias, or resets a key to its default |
+| `bctl config get <key>` | Reads a value (raw output, ignores `--output`) |
+| `bctl config list` | Prints the whole config (table, JSON or CSV) |
+
+`set` and `unset` edit the file only: env vars and flags do not leak into it. `get` and `list` show the effective values (env and flags applied).
 
 ### Version
 
 ```bash
-bctl version                  # affiche la version seule
-bctl version --output json    # {"data": {"version": "..."}}
-bctl version --quiet          # version seule
+bctl version                  # version only (terminal)
+bctl version --output json    # {"data": {"version": "...", "commit": "...", "build_date": "..."}}
+bctl version --quiet          # version only
 ```
 
-La version vient de `main.Version` (injectée au build via `-ldflags`, défaut `dev`). Si elle est vide, `unknown` est affiché.
+The version comes from `main.Version` (set at build with `-ldflags`, `dev` otherwise). When it is `dev`, the module version and `vcs.revision` / `vcs.time` of the Go build info fill in; `unknown` if nothing is available.
+
+### Completion
+
+`bctl completion bash|zsh|fish|powershell`, see [Shell completion](#shell-completion).
 
 ## PATCH semantics
 
-`triggers update` utilise un mapping tri-state : `cmd.Flags().Changed()` détecte la présence du flag, la valeur distingue set vs null.
+`triggers update` uses a three-state mapping: `Flags().Changed()` detects the flag, the value tells set from null.
 
-| Flag | JSON envoyé |
-|------|-------------|
+| Flag | JSON sent |
+|------|-----------|
 | `--name "foo"` | `{"name": "foo"}` |
 | `--name ""` | `{"name": null}` |
-| flag omis | champ absent |
+| flag omitted | field absent |
 
-Champs concernés : `name`, `color`, `description`, `group` (→ `group_id`), `tags` (vide → `null`, sinon split virgule).
+Fields: `name`, `color`, `description`, `group` (as `group_id`), `tags` (empty becomes `null`, otherwise split on commas).
 
-`groups update` utilise un mapping direct : flag présent → valeur envoyée telle quelle, y compris `""`. Pas de support du `null` explicite (voir Limites).
+`groups update` sends the same three-state values for `name`, `color` and `icon`.
 
-## Config
+## Config file
 
-Fichier : `~/.config/bctl/config.yaml` (permissions `0600`, resserrées à chaque écriture).
+Path: `~/.config/bctl/config.yaml` (`0600`, tightened on every write).
 
 ```yaml
 endpoint: https://ostrakon.dev/api/v1
@@ -299,22 +391,41 @@ aliases:
   pc-hit: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
-Cascade : flag CLI → env `BCTL_*` → fichier → défaut.
+Order of precedence: CLI flag, then `BCTL_*` env var, then file, then default.
 
-| Paramètre | Flag | Env | Défaut |
-|-----------|------|-----|--------|
-| Endpoint | `--endpoint` | `BCTL_ENDPOINT` | `https://ostrakon.dev/api/v1` |
-| Timeout | `--timeout` | `BCTL_TIMEOUT` | `10s` |
-| Connect timeout | `--connect-timeout` | `BCTL_CONNECT_TIMEOUT` | `5s` |
-| API key file | `--api-key-file` | `BCTL_API_KEY_FILE` | — |
-| Output | `--output` | `BCTL_OUTPUT` | auto (TTY) |
-| API key | `--api-key` | `BCTL_API_KEY` | — (jamais persistée) |
+### Keys
 
-## Limites connues / écarts avec la spec
+Settable with `bctl config set <key> <value>`; `unset` restores the default.
 
-Comportements du code qui divergent de [features/bctl.md](../features/bctl.md) :
+| Key | Default | Role |
+|-----|---------|------|
+| `endpoint` | `https://ostrakon.dev/api/v1` | API base URL |
+| `output` | auto (TTY) | `json`, `table` or `csv` |
+| `timeout` | `10s` | Total request timeout |
+| `connect_timeout` | `5s` | Connect timeout |
+| `api_key_file` | — | File holding the API key |
+| `aliases_file` | — | `{slug: uuid}` file, JSON or YAML |
+| `fail_log` | `$XDG_STATE_HOME/bctl/failed.log` | Hook failure log path |
+| `fail_log_max_lines` | `200` | Failure log cap (`0` = none) |
+| `max_body_bytes` | `4096` | Hook body cap (`0` = none) |
+| `alias.<slug>` | — | Trigger alias (value is a UUID) |
 
-- **Pas de refresh automatique.** `refresh_token` est stocké mais jamais utilisé ; `Tokens.IsExpired()` existe et n'est pas appelé. Un JWT expiré renvoie 401 → exit 2, il faut relancer `bctl login`.
-- **`register` ne stocke pas l'OSP** dans `auth.json` — il l'affiche seulement.
-- **Restrictions JWT-only non pré-vérifiées** localement : c'est le serveur qui répond 403.
-- **CSV partiel** : seules `triggers list`, `events list`, `events stats`, `groups list`, `api-keys list` ont un rendu CSV. Les autres commandes retombent sur le rendu table même avec `--output csv`.
+`api_key` can be written by hand in the file (lowest-priority key source) but `config set` refuses it: a key on the command line ends up in shell history.
+
+### Environment variables
+
+| Variable | Flag | Config key | Default |
+|----------|------|------------|---------|
+| `BCTL_ENDPOINT` | `--endpoint` | `endpoint` | `https://ostrakon.dev/api/v1` |
+| `BCTL_TIMEOUT` | `--timeout` | `timeout` | `10s` |
+| `BCTL_CONNECT_TIMEOUT` | `--connect-timeout` | `connect_timeout` | `5s` |
+| `BCTL_API_KEY_FILE` | `--api-key-file` | `api_key_file` | — |
+| `BCTL_OUTPUT` | `--output` | `output` | auto (TTY) |
+| `BCTL_API_KEY` | `--api-key` | — | — (never persisted) |
+
+`XDG_STATE_HOME` moves the failure log. The install script has its own variables, see [Install script](#install-script).
+
+## Known limits
+
+- `register` does not store the OSP in `auth.json`: it only prints it.
+- `auth status` method detection: see [`bctl auth status`](#bctl-auth-status).
