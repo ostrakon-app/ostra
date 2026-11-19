@@ -17,26 +17,34 @@ permissions:
 jobs:
   shellcheck:
     name: Shellcheck
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","home"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Check runner tools
+        run: scripts/ci-require-tools.sh shellcheck
 
       - name: Shellcheck install.sh and scripts
         run: shellcheck web/public/install.sh scripts/*.sh
 
   bctl-dry-run:
     name: bctl build dry run
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","home"]') }}
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check runner tools
+        run: scripts/ci-require-tools.sh tar gzip sha256sum curl python3
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version-file: api/go.mod
+          # The runner keeps GOMODCACHE/GOCACHE on disk, the GitHub cache is hosted only.
+          cache: ${{ runner.environment == 'github-hosted' }}
           cache-dependency-path: api/go.sum
 
       - name: Build archives

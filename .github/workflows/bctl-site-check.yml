@@ -32,20 +32,29 @@ permissions:
 
 env:
   VERSION: v0.0.0-ci
+  # Image tag and container name carry the run id: the runner VM has one Docker daemon
+  # shared by every job, so two runs (two PRs) must not share a name (docs/ci.md).
+  IMAGE: becounted-web:bctl-ci-${{ github.run_id }}-${{ github.run_attempt }}
+  CONTAINER: becounted-web-ci-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   bctl-site:
     name: bctl site dry run
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '["self-hosted","linux","x64","home"]') }}
     timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check runner tools
+        run: scripts/ci-require-tools.sh docker curl jq tar gzip sha256sum cmp
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version-file: api/go.mod
+          # The runner keeps GOMODCACHE/GOCACHE on disk, the GitHub cache is hosted only.
+          cache: ${{ runner.environment == 'github-hosted' }}
           cache-dependency-path: api/go.sum
 
       - name: Build and stage the archives
@@ -54,7 +63,10 @@ jobs:
           scripts/build-bctl.sh "${VERSION}" "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" dist
           scripts/stage-bctl-site.sh "${VERSION}" dist dist-site
 
+      # Hosted: docker-container builder (gha cache). Self-hosted: the VM's default
+      # builder (docker driver, local build cache), nothing to set up (docs/ci.md).
       - name: Set up Docker Buildx
+        if: runner.environment == 'github-hosted'
         uses: docker/setup-buildx-action@v3
 
       - name: Build the web image with the archives
@@ -65,39 +77,44 @@ jobs:
           build-contexts: bctl=./dist-site
           push: false
           load: true
-          tags: becounted-web:bctl-ci
+          tags: ${{ env.IMAGE }}
           build-args: |
             APP_VERSION=${{ env.VERSION }}
             APP_COMMIT=${{ github.sha }}
             APP_BUILD_DATE=ci
-          cache-from: type=gha,scope=web
+          cache-from: ${{ runner.environment == 'github-hosted' && 'type=gha,scope=web' || '' }}
 
       - name: Run the web image
         run: |
           set -euo pipefail
-          docker run -d --name becounted-web-ci -p 8080:80 \
-            becounted-web:bctl-ci
+          # Random loopback port: 8080 may be taken by another job on the same daemon.
+          docker run -d --name "${CONTAINER}" -p 127.0.0.1::80 "${IMAGE}"
+          port=$(docker port "${CONTAINER}" 80/tcp | head -n 1 | sed 's/.*://')
+          echo "SITE_URL=http://127.0.0.1:${port}" >> "$GITHUB_ENV"
           for _ in $(seq 1 30); do
-            curl -fsS -o /dev/null http://localhost:8080/install.sh && exit 0
+            curl -fsS -o /dev/null "http://127.0.0.1:${port}/install.sh" && exit 0
             sleep 1
           done
-          docker logs becounted-web-ci
+          docker logs "${CONTAINER}"
           echo "web image did not come up" >&2
           exit 1
 
       - name: Check /bctl/ and install.sh against the running image
-        run: scripts/check-bctl-site.sh http://localhost:8080 "${VERSION}" dist
+        run: scripts/check-bctl-site.sh "${SITE_URL}" "${VERSION}" dist
 
       - name: Check the Caddyfile shipped in the image (validate, metrics, trusted proxies)
-        run: scripts/check-web-caddy.sh becounted-web:bctl-ci
+        run: scripts/check-web-caddy.sh "${IMAGE}"
 
       - name: Show the image size
-        run: docker images becounted-web:bctl-ci --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+        run: docker images "${IMAGE}" --format '{{.Repository}}:{{.Tag}} {{.Size}}'
 
       - name: Container logs
         if: failure()
-        run: docker logs becounted-web-ci
+        run: docker logs "${CONTAINER}"
 
-      - name: Stop the web image
+      # Only what this run created: never prune, the daemon is shared.
+      - name: Stop the web image and remove it
         if: always()
-        run: docker rm -f becounted-web-ci
+        run: |
+          docker rm -f "${CONTAINER}" || true
+          docker rmi "${IMAGE}" || true

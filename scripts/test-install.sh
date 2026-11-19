@@ -24,13 +24,25 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# serve <dir>: start a static server on a free-ish port, set $url to its root.
+# serve <dir>: start a static server on a port the kernel picks (two jobs can share
+# the machine), set $url to its root. -u: python buffers stdout when it is a file.
+servers=0
 serve() {
-  local port=$((20000 + RANDOM % 20000))
-  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$1" >/dev/null 2>&1 &
+  servers=$((servers + 1))
+  local log="${work}/server-${servers}.log" port=""
+  python3 -u -m http.server 0 --bind 127.0.0.1 --directory "$1" >"$log" 2>&1 &
   pids+=("$!")
+  for _ in $(seq 1 50); do
+    port=$(sed -n 's/^Serving HTTP on [^ ]* port \([0-9]*\).*/\1/p' "$log")
+    [ -n "$port" ] && break
+    sleep 0.1
+  done
+  if [ -z "$port" ]; then
+    echo "FAIL: http server did not start" >&2
+    cat "$log" >&2
+    exit 1
+  fi
   url="http://127.0.0.1:${port}"
-  sleep 1
 }
 
 # fails <label> <bindir> <cmd...>: the command must fail and install nothing.
