@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hoka/becounted/internal/cli/config"
+	"github.com/hokanosekai/becounted/api/internal/cli/config"
 )
 
 func TestConfig_Defaults(t *testing.T) {

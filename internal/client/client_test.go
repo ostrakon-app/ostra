@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hoka/becounted/internal/cli/client"
+	"github.com/hokanosekai/becounted/api/internal/cli/client"
 )
 
 func TestClient_Get(t *testing.T) {
