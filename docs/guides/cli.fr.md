@@ -25,8 +25,8 @@ Autres voies :
 ### Mettre à jour bctl
 
 ```bash
-bctl update            # installe la version déployée sur le site (vOLD -> vNEW)
-bctl update --check    # regarde seulement : code 10 s'il existe une mise à jour
+bctl update            # installs the version deployed on the site (vOLD -> vNEW)
+bctl update --check    # check only: exit code 10 if an update exists
 ```
 
 La commande lit `/bctl/latest/VERSION`, vérifie le checksum de l'archive, puis remplace le binaire en place (écriture à côté, puis renommage). Si le binaire est dans un dossier non inscriptible (chemin système, gestionnaire de paquets), rien n'est modifié : relancez `install.sh` ou utilisez `sudo`. Un build de dev (`dev`, `git describe`) refuse sans `--force`. Seule la version déployée est servie. Pas de mise à jour automatique, `BCTL_BASE_URL` change la racine des téléchargements. Détails : [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md).
@@ -34,9 +34,9 @@ La commande lit `/bctl/latest/VERSION`, vérifie le checksum de l'archive, puis 
 ### Complétion du shell
 
 ```bash
-source <(bctl completion bash)                              # bash, session courante
-source <(bctl completion zsh)                               # zsh, session courante
-bctl completion fish | source                               # fish, session courante
+source <(bctl completion bash)                              # bash, current session
+source <(bctl completion zsh)                               # zsh, current session
+bctl completion fish | source                               # fish, current session
 bctl completion fish > ~/.config/fish/completions/bctl.fish # fish, permanent
 ```
 
@@ -44,10 +44,10 @@ Pour les autres cas permanents (bash, zsh), `bctl completion <shell> --help` don
 
 ## S'authentifier avec une clé API
 
-Pour un script, un hook ou un serveur, utilisez une clé API (voir [Clés API](./api-keys.fr.md)). Créez-la dans l'interface web (**Paramètres** > **Développeur** > **Clés API**) ou avec `bctl` après un `bctl login` :
+Pour un script, un hook ou un serveur, utilisez une clé API (voir [Clés API](/docs/guides/api-keys)). Créez-la dans l'interface web (**Paramètres** > **Développeur** > **Clés API**) ou avec `bctl` après un `bctl login` :
 
 ```bash
-bctl api-keys create --name mon-script --scopes "trigger:hit:*"
+bctl api-keys create --name my-script --scopes "trigger:hit:*"
 ```
 
 La clé n'est affichée qu'une fois. Le scope `trigger:hit:<id>` (ou `trigger:hit:*`) suffit pour envoyer des événements.
@@ -66,8 +66,8 @@ Avec `curl`, la clé part dans l'en-tête `X-API-Key`. Dans les exemples suivant
 
 ```bash
 BC_URL=https://ostrakon.dev/api/v1
-BC_KEY=sk_...                       # votre clé API
-TRIGGER=<uuid-du-trigger>
+BC_KEY=sk_...                       # your API key
+TRIGGER=<trigger-uuid>
 ```
 
 ## Recette 1 : un événement simple
@@ -108,14 +108,14 @@ echo '{"source": "cron", "n": 3}' | bctl events send "$TRIGGER" --meta-json -
 Un hook ne doit ni ralentir votre commande ni échouer si le réseau est coupé.
 
 ```bash
-# curl : en arrière-plan, limité à 3 s, silencieux (jq échappe les valeurs)
+# curl: in the background, capped at 3 s, silent (jq escapes the values)
 curl -fsS -m 3 -X POST "$BC_URL/triggers/$TRIGGER/events" \
   -H "X-API-Key: $BC_KEY" \
   -H "Content-Type: application/json" \
   -d "$(jq -nc --arg repo "$(basename "$PWD")" --arg branch "$(git branch --show-current)" \
         '{metadata: {repo: $repo, branch: $branch}}')" >/dev/null 2>&1 &
 
-# bctl : un alias plutôt que l'UUID, puis --hook
+# bctl: an alias instead of the UUID, then --hook
 bctl config set alias.commits "$TRIGGER"
 bctl events send commits --hook \
   --meta-str repo="$(basename "$PWD")" --meta-str branch="$(git branch --show-current)"
