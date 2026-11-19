@@ -376,7 +376,7 @@ The version comes from `main.Version` (set at build with `-ldflags`, `dev` other
 
 Fields: `name`, `color`, `description`, `group` (as `group_id`), `tags` (empty becomes `null`, otherwise split on commas).
 
-`groups update` sends the same three-state values for `name`, `color` and `icon`.
+`groups update` sends the same three-state values for `name` and `color`. An icon is required and cannot be cleared: `--icon ""` fails locally (exit 1, `an icon cannot be cleared: pass an icon name`) without any request.
 
 ## Config file
 

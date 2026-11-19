@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -130,6 +131,14 @@ var groupsUpdateCmd = &cobra.Command{
 	Short: "Update a group",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		// An icon is required by the model: reject an empty one locally instead
+		// of sending the null the server answers with a 400.
+		if cmd.Flags().Changed("icon") {
+			if icon, _ := cmd.Flags().GetString("icon"); strings.TrimSpace(icon) == "" {
+				return fmt.Errorf("an icon cannot be cleared: pass an icon name")
+			}
+		}
+
 		body := patchBody{}
 		body.SetString(cmd, "name", "name")
 		body.SetString(cmd, "color", "color")
@@ -302,7 +311,7 @@ func init() {
 
 	groupsUpdateCmd.Flags().String("name", "", "Group name")
 	groupsUpdateCmd.Flags().String("color", "", "Color hex code")
-	groupsUpdateCmd.Flags().String("icon", "", "Icon name")
+	groupsUpdateCmd.Flags().String("icon", "", "Icon name (cannot be empty)")
 
 	groupsDeleteCmd.Flags().BoolVar(&groupDeleteForce, "force", false, "Skip confirmation")
 
