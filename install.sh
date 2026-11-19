@@ -4,17 +4,20 @@
 #   curl -fsSL https://ostrakon.dev/install.sh | sh
 #
 # Environment:
-#   BCTL_VERSION      release tag to install (default: latest release), e.g. v0.7.0
+#   BCTL_VERSION      release tag to install (default: the version deployed on the
+#                     site, read from <base>/latest/VERSION), e.g. v0.7.0
 #   BCTL_INSTALL_DIR  target directory (default: $HOME/.local/bin), no sudo needed
-#   BCTL_BASE_URL     where bctl_<version>_<os>_<arch>.tar.gz and SHA256SUMS live
-#                     (default: the GitHub release download URL of the version)
+#   BCTL_BASE_URL     root of the downloads (default: https://ostrakon.dev/bctl);
+#                     files live at <base>/<version>/bctl_<version>_<os>_<arch>.tar.gz
+#                     and <base>/<version>/SHA256SUMS
+#
+# Nothing is fetched from GitHub: the site serves the version it runs (the repo
+# is private). Older versions are not served here.
 #
 # Everything that runs is inside main(), called on the last line: a download cut
 # short leaves an unterminated function (a syntax error) or no call at all, so
 # a partial script never installs anything.
 set -eu
-
-REPO="hokanosekai/becounted"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'install.sh: %s\n' "$*" >&2; exit 1; }
@@ -53,21 +56,22 @@ main() {
     *) die "unsupported architecture: $(uname -m) (bctl ships for amd64 and arm64)" ;;
   esac
 
+  base=${BCTL_BASE_URL:-https://ostrakon.dev/bctl}
+  base=${base%/}
+
   version=${BCTL_VERSION:-}
   if [ -z "$version" ]; then
-    say "Looking up the latest release"
-    version=$(fetch "https://api.github.com/repos/${REPO}/releases/latest" |
-      sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1) ||
-      die "could not reach the GitHub API, set BCTL_VERSION"
-    [ -n "$version" ] || die "no release found, set BCTL_VERSION"
+    say "Looking up the latest version"
+    raw=$(fetch "${base}/latest/VERSION") || die "could not fetch ${base}/latest/VERSION, set BCTL_VERSION or BCTL_BASE_URL"
+    version=$(printf '%s' "$raw" | tr -d '[:space:]' | cut -c1-64)
   fi
   case "$version" in
+    *[!A-Za-z0-9._-]*) die "invalid version '${version}', expected something like v0.7.0" ;;
     v[0-9]*) ;;
     *) die "invalid version '${version}', expected something like v0.7.0" ;;
   esac
 
-  base=${BCTL_BASE_URL:-https://github.com/${REPO}/releases/download/${version}}
-  base=${base%/}
+  release="${base}/${version}"
   dir=${BCTL_INSTALL_DIR:-$HOME/.local/bin}
   archive="bctl_${version}_${os}_${arch}.tar.gz"
 
@@ -75,8 +79,9 @@ main() {
   trap 'rm -rf "$tmp"' EXIT INT TERM
 
   say "Downloading ${archive}"
-  fetch "${base}/${archive}" "${tmp}/${archive}" || die "download failed: ${base}/${archive}"
-  fetch "${base}/SHA256SUMS" "${tmp}/SHA256SUMS" || die "download failed: ${base}/SHA256SUMS"
+  fetch "${release}/${archive}" "${tmp}/${archive}" ||
+    die "download failed: ${release}/${archive} (only the version deployed on the site is served)"
+  fetch "${release}/SHA256SUMS" "${tmp}/SHA256SUMS" || die "download failed: ${release}/SHA256SUMS"
 
   expected=$(awk -v f="$archive" '$2 == f { print $1 }' "${tmp}/SHA256SUMS")
   [ -n "$expected" ] || die "${archive} is not listed in SHA256SUMS"

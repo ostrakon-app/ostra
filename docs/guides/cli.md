@@ -10,7 +10,7 @@ Référence complète des commandes et des options : [`docs/cli/bctl.md`](https:
 curl -fsSL https://ostrakon.dev/install.sh | sh
 ```
 
-Le script installe la dernière release dans `~/.local/bin` (sans sudo) après avoir vérifié le checksum de l'archive. Linux et macOS, amd64 et arm64. Vérifiez l'installation :
+Le script installe la version déployée sur le site dans `~/.local/bin` (sans sudo) après avoir vérifié le checksum de l'archive. Rien n'est téléchargé depuis GitHub : les binaires sont servis par le site sous `/bctl/`. Seule la version actuellement déployée est servie. Linux et macOS, amd64 et arm64. Vérifiez l'installation :
 
 ```bash
 bctl version
@@ -18,7 +18,8 @@ bctl version
 
 Autres voies :
 
-- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sur la page des releases GitHub. Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient de la même release que les archives : il détecte un fichier corrompu, pas une release compromise.
+- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée ; les liens sont aussi dans Réglages > À propos). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
+- **Version plus ancienne** : seule la version déployée est servie. Les anciennes sont dans les releases GitHub pour les personnes qui ont accès au dépôt, sinon `go install`.
 - **Go** : `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`). `@vX.Y.Z` ne fonctionne pas pour ce sous-module : `install.sh` est la voie officielle.
 
 ### Complétion du shell

@@ -12,31 +12,33 @@ This is the reference: the code is the source of truth. For a task-oriented walk
 curl -fsSL https://ostrakon.dev/install.sh | sh
 ```
 
-Installs the latest release into `~/.local/bin` (no sudo) after checking the archive against `SHA256SUMS`. Needs `curl` or `wget`, and `sha256sum` or `shasum`. Linux and macOS, amd64 and arm64.
+Installs the version deployed on the site into `~/.local/bin` (no sudo) after checking the archive against `SHA256SUMS`. Nothing is fetched from GitHub: the web image serves the binaries under `/bctl/` (the repository is private). Needs `curl` or `wget`, and `sha256sum` or `shasum`. Linux and macOS, amd64 and arm64.
 
 | Variable | Default | Role |
 |----------|---------|------|
-| `BCTL_VERSION` | latest release | Tag to install, e.g. `v0.7.0` |
+| `BCTL_VERSION` | the deployed version | Tag to install, e.g. `v0.7.0` (must be the one deployed, see below) |
 | `BCTL_INSTALL_DIR` | `$HOME/.local/bin` | Target directory |
-| `BCTL_BASE_URL` | GitHub release download URL | Where the archive and `SHA256SUMS` are fetched (tests, mirrors) |
+| `BCTL_BASE_URL` | `https://ostrakon.dev/bctl` | Root of the downloads: `<root>/<version>/` holds the archive and `SHA256SUMS`, `<root>/latest/VERSION` names the deployed version (mirrors, tests) |
+
+Only the version currently deployed is served: each release replaces the previous one on the site. For an older version, use the GitHub release (people with access to the repository) or `go install`.
 
 The whole script runs inside one function called on its last line: a download cut short never installs anything.
 
 ### Manual download and checksum
 
-Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`) on the [releases page](https://github.com/hokanosekai/becounted/releases/latest), next to `SHA256SUMS`.
+Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), next to `SHA256SUMS`, under `https://ostrakon.dev/bctl/<version>/`. `/bctl/latest/` points at the deployed version and `/bctl/latest/VERSION` holds its tag. Settings > About lists the links.
 
 ```bash
-v=v0.7.0 os=linux arch=amd64
-base=https://github.com/hokanosekai/becounted/releases/download/$v
-curl -fsSLO "$base/bctl_${v}_${os}_${arch}.tar.gz"
-curl -fsSLO "$base/SHA256SUMS"
+site=https://ostrakon.dev/bctl
+v=$(curl -fsSL "$site/latest/VERSION") os=linux arch=amd64
+curl -fsSLO "$site/$v/bctl_${v}_${os}_${arch}.tar.gz"
+curl -fsSLO "$site/$v/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS    # macOS: shasum -a 256 -c SHA256SUMS
 tar -xzf "bctl_${v}_${os}_${arch}.tar.gz" bctl
 install -m 755 bctl ~/.local/bin/bctl
 ```
 
-`SHA256SUMS` comes from the same release as the archives: it catches a corrupted download, not a compromised release.
+`SHA256SUMS` comes from the same site as the archives: it catches a corrupted download, not a compromised site. The GitHub release keeps the same archives and `SHA256SUMS` for people with access to the repository.
 
 ### `go install`
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Run web/public/install.sh against a local http server serving the archives
-# built by scripts/build-bctl.sh.
+# Run web/public/install.sh against a local http server serving the layout of
+# the web image's /bctl/ (scripts/stage-bctl-site.sh) built from the archives of
+# scripts/build-bctl.sh.
 #
 #   scripts/test-install.sh <version> <distdir>
 set -euo pipefail
@@ -13,43 +14,77 @@ fi
 version=$1
 dist=$(cd "$2" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
+script="${root}/web/public/install.sh"
 
 work=$(mktemp -d)
-server_pid=
+pids=()
 cleanup() {
-  [ -z "$server_pid" ] || kill "$server_pid" 2>/dev/null || true
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
   rm -rf "$work"
 }
 trap cleanup EXIT
 
-port=$((20000 + RANDOM % 20000))
-python3 -m http.server "$port" --bind 127.0.0.1 --directory "$dist" >/dev/null 2>&1 &
-server_pid=$!
-sleep 1
+# serve <dir>: start a static server on a free-ish port, set $url to its root.
+serve() {
+  local port=$((20000 + RANDOM % 20000))
+  python3 -m http.server "$port" --bind 127.0.0.1 --directory "$1" >/dev/null 2>&1 &
+  pids+=("$!")
+  url="http://127.0.0.1:${port}"
+  sleep 1
+}
 
-export BCTL_VERSION="$version"
-export BCTL_BASE_URL="http://127.0.0.1:${port}"
-export BCTL_INSTALL_DIR="${work}/bin"
+# fails <label> <bindir> <cmd...>: the command must fail and install nothing.
+fails() {
+  local label=$1 bindir=$2
+  shift 2
+  if "$@"; then
+    echo "FAIL: ${label}" >&2
+    exit 1
+  fi
+  [ ! -e "${bindir}/bctl" ] || { echo "FAIL: ${label}: binary installed" >&2; exit 1; }
+}
 
-echo "== install"
-sh "$root/web/public/install.sh"
-got=$("${BCTL_INSTALL_DIR}/bctl" version --quiet)
+"${root}/scripts/stage-bctl-site.sh" "$version" "$dist" "${work}/site"
+serve "${work}/site"
+site=$url
+
+echo "== latest resolved from /latest/VERSION"
+BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-latest" sh "$script"
+got=$("${work}/bin-latest/bctl" version --quiet)
 [ "$got" = "$version" ] || { echo "FAIL: installed version '$got', want '$version'" >&2; exit 1; }
 
+echo "== explicit BCTL_VERSION, trailing slash on the base URL"
+BCTL_VERSION="$version" BCTL_BASE_URL="${site}/" BCTL_INSTALL_DIR="${work}/bin-pinned" sh "$script"
+got=$("${work}/bin-pinned/bctl" version --quiet)
+[ "$got" = "$version" ] || { echo "FAIL: pinned version '$got', want '$version'" >&2; exit 1; }
+
+echo "== unpublished version must fail with nothing installed"
+fails "unpublished version was installed" "${work}/bin-missing" \
+  env BCTL_VERSION=v9.9.9 BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-missing" sh "$script"
+
+echo "== unreachable site must fail with nothing installed"
+fails "install worked without a site" "${work}/bin-down" \
+  env BCTL_BASE_URL="http://127.0.0.1:9" BCTL_INSTALL_DIR="${work}/bin-down" sh "$script"
+
+echo "== a non-version answer on /latest/VERSION must be rejected"
+cp -r "${work}/site" "${work}/junk"
+rm "${work}/junk/latest"
+mkdir "${work}/junk/latest"
+echo '<!doctype html><title>spa</title>' > "${work}/junk/latest/VERSION"
+serve "${work}/junk"
+fails "html was accepted as a version" "${work}/bin-junk" \
+  env BCTL_BASE_URL="${url}" BCTL_INSTALL_DIR="${work}/bin-junk" sh "$script"
+
 echo "== corrupted checksum must be rejected"
-cp -r "$dist" "${work}/bad"
-sed -i 's/^./z/' "${work}/bad/SHA256SUMS"
-port2=$((port + 1))
-python3 -m http.server "$port2" --bind 127.0.0.1 --directory "${work}/bad" >/dev/null 2>&1 &
-bad_pid=$!
-sleep 1
-if BCTL_BASE_URL="http://127.0.0.1:${port2}" BCTL_INSTALL_DIR="${work}/bad-bin" \
-  sh "$root/web/public/install.sh"; then
-  kill "$bad_pid" 2>/dev/null || true
-  echo "FAIL: tampered checksum was accepted" >&2
-  exit 1
-fi
-kill "$bad_pid" 2>/dev/null || true
-[ ! -e "${work}/bad-bin/bctl" ] || { echo "FAIL: binary installed despite bad checksum" >&2; exit 1; }
+cp -r "${work}/site" "${work}/bad"
+sed -i 's/^./z/' "${work}/bad/${version}/SHA256SUMS"
+serve "${work}/bad"
+fails "tampered checksum was accepted" "${work}/bad-bin" \
+  env BCTL_BASE_URL="${url}" BCTL_INSTALL_DIR="${work}/bad-bin" sh "$script"
+
+echo "== truncated script must install nothing"
+head -c "$(($(wc -c < "$script") - 20))" "$script" > "${work}/truncated.sh"
+BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-trunc" sh "${work}/truncated.sh" >/dev/null 2>&1 || true
+[ ! -e "${work}/bin-trunc/bctl" ] || { echo "FAIL: truncated script installed bctl" >&2; exit 1; }
 
 echo "install.sh OK"
