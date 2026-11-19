@@ -18,7 +18,7 @@ bctl version
 
 Autres voies :
 
-- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée ; les liens sont aussi dans Réglages > À propos). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
+- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée ; les liens sont aussi dans Paramètres > À propos). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
 - **Version plus ancienne** : seule la version déployée est servie. Les anciennes sont dans les releases GitHub pour les personnes qui ont accès au dépôt, sinon `go install`.
 - **Go** : `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`). `@vX.Y.Z` ne fonctionne pas pour ce sous-module : `install.sh` est la voie officielle.
 
@@ -44,7 +44,7 @@ Pour les autres cas permanents (bash, zsh), `bctl completion <shell> --help` don
 
 ## S'authentifier avec une clé API
 
-Pour un script, un hook ou un serveur, utilisez une clé API (voir [Clés API](./api-keys.md)). Créez-la dans l'interface web (**Profile** > **API Keys**) ou avec `bctl` après un `bctl login` :
+Pour un script, un hook ou un serveur, utilisez une clé API (voir [Clés API](./api-keys.md)). Créez-la dans l'interface web (**Paramètres** > **Développeur** > **Clés API**) ou avec `bctl` après un `bctl login` :
 
 ```bash
 bctl api-keys create --name mon-script --scopes "trigger:hit:*"
