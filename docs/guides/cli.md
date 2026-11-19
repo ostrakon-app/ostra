@@ -1,37 +1,37 @@
 # CLI (bctl)
 
-`bctl` est le client en ligne de commande de BeCounted. L'API reste le produit : tout ce que fait `bctl` se fait aussi avec `curl`. Ce guide montre les deux côte à côte, pour la même requête.
+`bctl` is the BeCounted command-line client. The API remains the product: everything `bctl` does can also be done with `curl`. This guide shows both side by side, for the same request.
 
-Référence complète des commandes et des options : [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md) dans le dépôt.
+Full reference of commands and options: [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md) in the repository.
 
-## Installer
+## Install
 
 ```bash
 curl -fsSL https://ostrakon.dev/install.sh | sh
 ```
 
-Le script installe la version déployée sur le site dans `~/.local/bin` (sans sudo) après avoir vérifié le checksum de l'archive. Rien n'est téléchargé depuis GitHub : les binaires sont servis par le site sous `/bctl/`. Seule la version actuellement déployée est servie. Linux et macOS, amd64 et arm64. Vérifiez l'installation :
+The script installs the version deployed on the site into `~/.local/bin` (no sudo) after verifying the archive checksum. Nothing is downloaded from GitHub: the binaries are served by the site under `/bctl/`. Only the currently deployed version is served. Linux and macOS, amd64 and arm64. Check the installation:
 
 ```bash
 bctl version
 ```
 
-Autres voies :
+Other ways:
 
-- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée ; les liens sont aussi dans Paramètres > À propos). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
-- **Version plus ancienne** : seule la version déployée est servie. Les anciennes sont dans les releases GitHub pour les personnes qui ont accès au dépôt, sinon `go install`.
-- **Go** : `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`). `@vX.Y.Z` ne fonctionne pas pour ce sous-module : `install.sh` est la voie officielle.
+- **Manual download**: archives `bctl_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` under `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` gives the deployed version; the links are also in Settings > About). Verify with `sha256sum --ignore-missing -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` comes from the same site as the archives: it detects a corrupted file, not a compromised site.
+- **Older version**: only the deployed version is served. Older ones are in the GitHub releases for people with access to the repository, otherwise `go install`.
+- **Go**: `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
 
-### Mettre à jour bctl
+### Update bctl
 
 ```bash
 bctl update            # installe la version déployée sur le site (vOLD -> vNEW)
 bctl update --check    # regarde seulement : code 10 s'il existe une mise à jour
 ```
 
-La commande lit `/bctl/latest/VERSION`, vérifie le checksum de l'archive, puis remplace le binaire en place (écriture à côté, puis renommage). Si le binaire est dans un dossier non inscriptible (chemin système, gestionnaire de paquets), rien n'est modifié : relancez `install.sh` ou utilisez `sudo`. Un build de dev (`dev`, `git describe`) refuse sans `--force`. Seule la version déployée est servie. Pas de mise à jour automatique, `BCTL_BASE_URL` change la racine des téléchargements. Détails : [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md).
+The command reads `/bctl/latest/VERSION`, verifies the archive checksum, then replaces the binary in place (written alongside, then renamed). If the binary is in a non-writable directory (system path, package manager), nothing is changed: rerun `install.sh` or use `sudo`. A dev build (`dev`, `git describe`) refuses without `--force`. Only the deployed version is served. No automatic update, `BCTL_BASE_URL` changes the download root. Details: [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md).
 
-### Complétion du shell
+### Shell completion
 
 ```bash
 source <(bctl completion bash)                              # bash, session courante
@@ -40,19 +40,19 @@ bctl completion fish | source                               # fish, session cour
 bctl completion fish > ~/.config/fish/completions/bctl.fish # fish, permanent
 ```
 
-Pour les autres cas permanents (bash, zsh), `bctl completion <shell> --help` donne les instructions.
+For the other permanent cases (bash, zsh), `bctl completion <shell> --help` gives the instructions.
 
-## S'authentifier avec une clé API
+## Authenticate with an API key
 
-Pour un script, un hook ou un serveur, utilisez une clé API (voir [Clés API](./api-keys.md)). Créez-la dans l'interface web (**Paramètres** > **Développeur** > **Clés API**) ou avec `bctl` après un `bctl login` :
+For a script, a hook or a server, use an API key (see [API Keys](./api-keys.md)). Create it in the web interface (**Settings** > **Developer** > **API keys**) or with `bctl` after a `bctl login`:
 
 ```bash
 bctl api-keys create --name mon-script --scopes "trigger:hit:*"
 ```
 
-La clé n'est affichée qu'une fois. Le scope `trigger:hit:<id>` (ou `trigger:hit:*`) suffit pour envoyer des événements.
+The key is shown only once. The `trigger:hit:<id>` scope (or `trigger:hit:*`) is enough to send events.
 
-Rangez-la dans un fichier lisible par vous seul, puis pointez `bctl` dessus :
+Store it in a file readable only by you, then point `bctl` at it:
 
 ```bash
 mkdir -p ~/.config/bctl
@@ -60,9 +60,9 @@ mkdir -p ~/.config/bctl
 bctl config set api_key_file ~/.config/bctl/key
 ```
 
-Ou passez-la par l'environnement : `export BCTL_API_KEY=sk_...`. Évitez `--api-key sk_...` : les arguments de la ligne de commande sont visibles des autres utilisateurs de la machine.
+Or pass it through the environment: `export BCTL_API_KEY=sk_...`. Avoid `--api-key sk_...`: command-line arguments are visible to the other users of the machine.
 
-Avec `curl`, la clé part dans l'en-tête `X-API-Key`. Dans les exemples suivants :
+With `curl`, the key goes in the `X-API-Key` header. In the following examples:
 
 ```bash
 BC_URL=https://ostrakon.dev/api/v1
@@ -70,7 +70,7 @@ BC_KEY=sk_...                       # votre clé API
 TRIGGER=<uuid-du-trigger>
 ```
 
-## Recette 1 : un événement simple
+## Recipe 1: a single event
 
 ```bash
 # curl
@@ -83,7 +83,7 @@ curl -X POST "$BC_URL/triggers/$TRIGGER/events" \
 bctl events send "$TRIGGER"
 ```
 
-## Recette 2 : des métadonnées typées
+## Recipe 2: typed metadata
 
 ```bash
 # curl
@@ -97,15 +97,15 @@ bctl events send "$TRIGGER" \
   --meta source=deploy --meta duration_ms=1840 --meta ok=true
 ```
 
-Avec `--meta`, une valeur qui est du JSON valide part typée : `1840` est un nombre, `true` un booléen, `deploy` une chaîne. Pour forcer une chaîne (une version `1.0`, un identifiant numérique), utilisez `--meta-str version=1.0`. Pour un objet complet, `--meta-json '{"a": 1}'`, ou `--meta-json -` pour le lire sur l'entrée standard :
+With `--meta`, a value that is valid JSON is sent typed: `1840` is a number, `true` a boolean, `deploy` a string. To force a string (a `1.0` version, a numeric identifier), use `--meta-str version=1.0`. For a full object, `--meta-json '{"a": 1}'`, or `--meta-json -` to read it from standard input:
 
 ```bash
 echo '{"source": "cron", "n": 3}' | bctl events send "$TRIGGER" --meta-json -
 ```
 
-## Recette 3 : envoyer sans jamais gêner (hook git, fonction shell)
+## Recipe 3: send without ever getting in the way (git hook, shell function)
 
-Un hook ne doit ni ralentir votre commande ni échouer si le réseau est coupé.
+A hook must neither slow down your command nor fail if the network is down.
 
 ```bash
 # curl : en arrière-plan, limité à 3 s, silencieux (jq échappe les valeurs)
@@ -121,9 +121,9 @@ bctl events send commits --hook \
   --meta-str repo="$(basename "$PWD")" --meta-str branch="$(git branch --show-current)"
 ```
 
-`--hook` rend l'envoi silencieux, toujours en code de sortie 0, et le détache en arrière-plan (retour en quelques millisecondes). Il ajoute `host` et `ts` aux métadonnées. Les échecs ne sont pas perdus : ils sont ajoutés à `~/.local/state/bctl/failed.log` (les 200 dernières lignes). Avec `--strict`, `bctl` reste au premier plan et renvoie les vrais codes de sortie.
+`--hook` makes the send silent, always with exit code 0, and detaches it into the background (returns in a few milliseconds). It adds `host` and `ts` to the metadata. Failures are not lost: they are appended to `~/.local/state/bctl/failed.log` (the last 200 lines). With `--strict`, `bctl` stays in the foreground and returns the real exit codes.
 
-Un hook git, `.git/hooks/post-commit` :
+A git hook, `.git/hooks/post-commit`:
 
 ```bash
 #!/bin/sh
@@ -131,13 +131,13 @@ bctl events send commits --hook \
   --meta-str repo="$(basename "$PWD")" --meta-str branch="$(git branch --show-current)"
 ```
 
-Une fonction shell (bash, zsh) :
+A shell function (bash, zsh):
 
 ```bash
 hit() { bctl events send pc-hit --hook --meta-str cmd="$1" --meta exit="${2:-0}"; }
 ```
 
-## Lire ses données
+## Read your data
 
 ```bash
 # curl
@@ -147,26 +147,26 @@ curl -H "X-API-Key: $BC_KEY" "$BC_URL/triggers/$TRIGGER/stats?from=now-24h&inter
 bctl events stats "$TRIGGER" --from now-24h --interval 1h
 ```
 
-La lecture demande le scope `trigger:stats:<id>`. Quand la sortie est redirigée (pipe), `bctl` écrit du JSON ; dans un terminal, un tableau. `-o json`, `-o table` ou `-o csv` (commandes tabulaires) forcent le format.
+Reading requires the `trigger:stats:<id>` scope. When the output is redirected (pipe), `bctl` writes JSON; in a terminal, a table. `-o json`, `-o table` or `-o csv` (tabular commands) force the format.
 
-## Quand préférer curl
+## When to prefer curl
 
-- Un serveur ou un conteneur où vous ne pouvez rien installer : `curl` suffit, c'est la même API.
-- Zéro dépendance : un script d'une ligne dans un cron ou une CI, sans télécharger de binaire.
-- Un langage qui a déjà son client HTTP : appelez l'API directement.
+- A server or container where you cannot install anything: `curl` is enough, it is the same API.
+- Zero dependencies: a one-line script in a cron or a CI, without downloading a binary.
+- A language that already has its HTTP client: call the API directly.
 
-Préférez `bctl` quand vous envoyez depuis un poste de travail ou un hook (alias, métadonnées typées sans JSON à échapper à la main, envoi détaché, journal des échecs) ou quand vous administrez triggers, groupes et clés depuis le terminal.
+Prefer `bctl` when you send from a workstation or a hook (aliases, typed metadata without hand-escaping JSON, detached sending, failure log) or when you manage triggers, groups and keys from the terminal.
 
-## Codes de sortie
+## Exit codes
 
-| Code | Sens |
-|------|------|
-| 0 | Succès |
-| 1 | Erreur générale (400, 5xx, option invalide, réseau) |
-| 2 | Non authentifié (401) |
-| 3 | Interdit (403) |
-| 4 | Introuvable (404) |
-| 5 | Conflit (409) |
-| 6 | Limite de débit (429) |
-| 7 | Délai dépassé (`--timeout`, 10 s par défaut) |
-| 10 | `update --check` : une mise à jour existe (pas une erreur) |
+| Code | Meaning |
+|------|---------|
+| 0 | Success |
+| 1 | General error (400, 5xx, invalid option, network) |
+| 2 | Unauthenticated (401) |
+| 3 | Forbidden (403) |
+| 4 | Not found (404) |
+| 5 | Conflict (409) |
+| 6 | Rate limited (429) |
+| 7 | Timeout (`--timeout`, 10 s by default) |
+| 10 | `update --check`: an update exists (not an error) |
