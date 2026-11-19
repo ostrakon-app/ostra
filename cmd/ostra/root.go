@@ -1,0 +1,163 @@
+package main
+
+import (
+	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"github.com/hokanosekai/becounted/api/internal/cli/client"
+	"github.com/hokanosekai/becounted/api/internal/cli/config"
+	"github.com/hokanosekai/becounted/api/internal/cli/output"
+)
+
+var (
+	flagOutput   string
+	flagAPIKey   string
+	flagEndpoint string
+	flagQuiet    bool
+
+	flagAPIKeyFile     string
+	flagTimeout        time.Duration
+	flagConnectTimeout time.Duration
+
+	// Resolved at pre-run
+	cfg        *config.Config
+	apiClient  *client.Client
+	tokenStore *client.TokenStore
+	outFormat  string
+)
+
+var rootCmd = &cobra.Command{
+	Use:   "bctl",
+	Short: "BeCounted CLI — manage triggers, events, and stats",
+	Long:  "bctl is the command-line client for BeCounted event tracking.",
+	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+		// set/unset edit the file only: env, flags and the key file do not
+		// apply, and a bad override must not block them.
+		if isConfigWrite(cmd) {
+			return nil
+		}
+
+		// Load config
+		var err error
+		cfg, err = config.Load()
+		if err != nil {
+			return fmt.Errorf("load config: %w", err)
+		}
+		if err := cfg.ApplyEnv(); err != nil {
+			return err
+		}
+
+		// Flag overrides
+		if flagEndpoint != "" {
+			cfg.Endpoint = flagEndpoint
+		}
+		if cmd.Flags().Changed("timeout") {
+			cfg.Timeout = flagTimeout
+		}
+		if cmd.Flags().Changed("connect-timeout") {
+			cfg.ConnectTimeout = flagConnectTimeout
+		}
+		if cfg.Timeout < 0 || cfg.ConnectTimeout < 0 {
+			return fmt.Errorf("timeouts must not be negative")
+		}
+
+		apiKey, err := resolveAPIKey()
+		if err != nil && cmd.Parent() != configCmd {
+			return err
+		}
+
+		// Resolve output format: flag > config > TTY detection
+		outFormat = output.ResolveFormat(flagOutput, output.IsTTY())
+		if cfg.Output != "" && flagOutput == "" {
+			outFormat = output.ResolveFormat(cfg.Output, output.IsTTY())
+		}
+
+		// Reject csv output on commands that cannot render CSV (no matter the
+		// source: --output flag, config, or env), instead of silently falling
+		// back to table output.
+		if err := checkCSVSupport(cmd, outFormat); err != nil {
+			return err
+		}
+
+		// Setup token store
+		tokenStore = client.NewTokenStore(client.DefaultTokenPath())
+
+		// Setup API client with auth
+		tokens, _ := tokenStore.Load()
+		resolver := client.NewAuthResolver(apiKey, "", tokens)
+		apiClient = client.New(cfg.Endpoint, resolver).
+			WithTokenStore(tokenStore).
+			WithTimeouts(cfg.Timeout, cfg.ConnectTimeout)
+
+		// Fail early when a JWT-only command is invoked with API key auth,
+		// instead of sending a request the server would reject with 403.
+		if err := checkJWTAuth(cmd, apiClient); err != nil {
+			return newExitError(client.MapExitCode(http.StatusForbidden), "forbidden", err.Error())
+		}
+
+		return nil
+	},
+	SilenceUsage:  true,
+	SilenceErrors: true,
+}
+
+func init() {
+	rootCmd.PersistentFlags().StringVarP(&flagOutput, "output", "o", "", "Output format: json, table, csv")
+	rootCmd.PersistentFlags().StringVar(&flagAPIKey, "api-key", "", "API key for authentication")
+	rootCmd.PersistentFlags().StringVar(&flagEndpoint, "endpoint", "", "API endpoint URL")
+	rootCmd.PersistentFlags().BoolVarP(&flagQuiet, "quiet", "q", false, "Minimal output")
+	rootCmd.PersistentFlags().StringVar(&flagAPIKeyFile, "api-key-file", "", "File holding the API key (keeps it off argv)")
+	rootCmd.PersistentFlags().DurationVar(&flagTimeout, "timeout", config.DefaultTimeout, "Request timeout (0 disables)")
+	rootCmd.PersistentFlags().DurationVar(&flagConnectTimeout, "connect-timeout", config.DefaultConnectTimeout, "Connect timeout (0 disables)")
+}
+
+// exitError carries a mapped exit code plus the user-facing error code and
+// message. main() prints it and exits with the code instead of the generic 1.
+type exitError struct {
+	code    int
+	errCode string
+	message string
+}
+
+func (e *exitError) Error() string { return e.message }
+
+// newExitError builds an error carrying the given exit code.
+func newExitError(code int, errCode, message string) error {
+	return &exitError{code: code, errCode: errCode, message: message}
+}
+
+// resolveAPIKey picks the API key: --api-key, --api-key-file, BCTL_API_KEY,
+// api_key_file (config or BCTL_API_KEY_FILE), then api_key in the config file.
+// It returns "" when none is set (JWT auth then applies).
+func resolveAPIKey() (string, error) {
+	if flagAPIKey != "" {
+		return flagAPIKey, nil
+	}
+	if flagAPIKeyFile != "" {
+		return readKeyFile(flagAPIKeyFile)
+	}
+	if cfg.APIKey != "" {
+		return cfg.APIKey, nil
+	}
+	if cfg.APIKeyFile != "" {
+		return readKeyFile(cfg.APIKeyFile)
+	}
+	return strings.TrimSpace(cfg.FileAPIKey), nil
+}
+
+func readKeyFile(path string) (string, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", fmt.Errorf("read api key file: %w", err)
+	}
+	key := strings.TrimSpace(string(data))
+	if key == "" {
+		return "", fmt.Errorf("api key file %s is empty", path)
+	}
+	return key, nil
+}

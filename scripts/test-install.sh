@@ -38,7 +38,7 @@ got=$("${BCTL_INSTALL_DIR}/bctl" version --quiet)
 
 echo "== corrupted checksum must be rejected"
 cp -r "$dist" "${work}/bad"
-sed -i 's/^./0/' "${work}/bad/SHA256SUMS"
+sed -i 's/^./z/' "${work}/bad/SHA256SUMS"
 port2=$((port + 1))
 python3 -m http.server "$port2" --bind 127.0.0.1 --directory "${work}/bad" >/dev/null 2>&1 &
 bad_pid=$!

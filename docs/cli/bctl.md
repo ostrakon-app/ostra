@@ -1,6 +1,6 @@
 # bctl — BeCounted CLI
 
-Client terminal de BeCounted. Binaire `bctl`, code dans `api/cmd/cli/`, client HTTP dans `api/internal/cli/`.
+Client terminal de BeCounted. Binaire `bctl`, code dans `api/cmd/bctl/`, client HTTP dans `api/internal/cli/`.
 
 Référence d'implémentation : le code fait foi. Spec de design : [features/bctl.md](../features/bctl.md).
 
@@ -12,7 +12,7 @@ curl -fsSL https://ostrakon.dev/install.sh | sh
 
 Installe la dernière release dans `~/.local/bin` (sans sudo), après vérification du checksum. Variables : `BCTL_VERSION` (ex. `v0.7.0`), `BCTL_INSTALL_DIR`. Les archives (linux/darwin, amd64/arm64) et `SHA256SUMS` sont aussi sur la page des releases GitHub. Détails : [features/bctl-release.md](../features/bctl-release.md).
 
-`go install github.com/hokanosekai/becounted/api/cmd/cli@main` fonctionne aussi (le binaire s'appelle `cli`, à renommer en `bctl`) ; `@vX.Y.Z` ne résout pas, les tags du repo n'ont pas le préfixe `api/`.
+`go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`) fonctionne aussi et produit `bctl` ; `@vX.Y.Z` ne résout pas : le module vit dans `api/` et les tags du repo ne sont pas `api/vX.Y.Z`.
 
 ## Build
 
@@ -24,7 +24,7 @@ La cible `build-cli` existe uniquement dans `api/Makefile` (pas dans le Makefile
 
 ```bash
 # équivalent manuel
-cd api && go build -o bin/bctl ./cmd/cli
+cd api && go build -o bin/bctl ./cmd/bctl
 ```
 
 ## Auth

@@ -36,7 +36,7 @@ for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
 
   echo "building ${name}"
   (cd "$root/api" && CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" \
-    go build -trimpath -ldflags "$ldflags" -o "${dir}/bctl" ./cmd/cli)
+    go build -trimpath -ldflags "$ldflags" -o "${dir}/bctl" ./cmd/bctl)
   cp "$root/LICENSE" "$dir/LICENSE"
 
   tar -C "$dir" -czf "${outdir}/${name}.tar.gz" bctl LICENSE
