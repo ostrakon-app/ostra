@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // DefaultPath returns $XDG_STATE_HOME/bctl/failed.log, falling back to
@@ -21,19 +22,28 @@ func DefaultPath() string {
 }
 
 // Append writes one line to the log and trims it to the last maxLines lines
-// (0 disables trimming). Newlines in msg are flattened so one failure is one
-// line.
+// (0 disables trimming). Control characters (CR, LF, ESC, U+2028...) in trigger
+// and msg are replaced by spaces so one failure is always one line. A lock file
+// serializes concurrent writers (the detached children of hook mode).
 func Append(path string, maxLines int, trigger, msg string) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0700); err != nil {
 		return fmt.Errorf("create fail log dir: %w", err)
 	}
-	msg = strings.NewReplacer("\r", " ", "\n", " ").Replace(msg)
-	line := fmt.Sprintf("%s trigger=%s error=%s\n", time.Now().UTC().Format(time.RFC3339), trigger, msg)
+	_ = os.Chmod(dir, 0700)
 
+	unlock, err := lock(path + ".lock")
+	if err != nil {
+		return fmt.Errorf("lock fail log: %w", err)
+	}
+	defer unlock()
+
+	line := fmt.Sprintf("%s trigger=%s error=%s\n", time.Now().UTC().Format(time.RFC3339), sanitize(trigger), sanitize(msg))
 	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
 	if err != nil {
 		return fmt.Errorf("open fail log: %w", err)
 	}
+	_ = f.Chmod(0600)
 	_, werr := f.WriteString(line)
 	if cerr := f.Close(); werr == nil {
 		werr = cerr
@@ -44,6 +54,16 @@ func Append(path string, maxLines int, trigger, msg string) error {
 	return trim(path, maxLines)
 }
 
+func sanitize(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || r == '\u2028' || r == '\u2029' {
+			return ' '
+		}
+		return r
+	}, s)
+}
+
+// trim keeps the last maxLines lines, replacing the file atomically.
 func trim(path string, maxLines int) error {
 	if maxLines <= 0 {
 		return nil
@@ -59,8 +79,19 @@ func trim(path string, maxLines int) error {
 	if len(lines) <= maxLines {
 		return nil
 	}
-	kept := bytes.Join(lines[len(lines)-maxLines:], nil)
-	if err := os.WriteFile(path, kept, 0600); err != nil {
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".failed-*.tmp")
+	if err != nil {
+		return fmt.Errorf("trim fail log: %w", err)
+	}
+	defer os.Remove(tmp.Name())
+	_, werr := tmp.Write(bytes.Join(lines[len(lines)-maxLines:], nil))
+	if cerr := tmp.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		return fmt.Errorf("trim fail log: %w", werr)
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
 		return fmt.Errorf("trim fail log: %w", err)
 	}
 	return nil

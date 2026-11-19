@@ -41,8 +41,9 @@ type Config struct {
 	MaxBodyBytes    int               `yaml:"max_body_bytes"`
 	Aliases         map[string]string `yaml:"aliases,omitempty"`
 
-	// FileAPIKey is an api_key written by hand in the config file. It is the
-	// lowest-priority key source and `config set` never writes it.
+	// FileAPIKey is the api_key of the config file. It is the lowest-priority
+	// key source. `config set` cannot set it, but an api_key already present in
+	// the file is loaded and written back unchanged on every save.
 	FileAPIKey string `yaml:"api_key,omitempty"`
 	// APIKey comes from the flag or env — never persisted.
 	APIKey string `yaml:"-"`
@@ -92,20 +93,35 @@ func Load() (*Config, error) {
 	return LoadFrom(DefaultPath())
 }
 
-// SaveTo writes the config to a YAML file (mode 0600), creating parent dirs.
+// SaveTo writes the config to a YAML file, creating parent dirs. The data goes
+// to a 0600 temp file in the same directory that is renamed over path, so the
+// file is never readable by others and never half written. A symlink at path is
+// replaced by the regular file, not followed.
 func (c *Config) SaveTo(path string) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0755); err != nil {
 		return fmt.Errorf("create config dir: %w", err)
 	}
 	data, err := yaml.Marshal(c)
 	if err != nil {
 		return fmt.Errorf("marshal config: %w", err)
 	}
-	if err := os.WriteFile(path, data, 0600); err != nil {
-		return err
+	tmp, err := os.CreateTemp(dir, ".config-*.tmp") // created 0600
+	if err != nil {
+		return fmt.Errorf("create temp config: %w", err)
 	}
-	// WriteFile keeps the mode of a pre-existing file; tighten old 0644 ones.
-	return os.Chmod(path, 0600)
+	defer os.Remove(tmp.Name())
+	_, werr := tmp.Write(data)
+	if cerr := tmp.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		return fmt.Errorf("write config: %w", werr)
+	}
+	if err := os.Rename(tmp.Name(), path); err != nil {
+		return fmt.Errorf("replace config: %w", err)
+	}
+	return nil
 }
 
 // Save writes to the default path.

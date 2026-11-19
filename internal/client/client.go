@@ -208,6 +208,10 @@ func (c *Client) refreshIfNeeded() error {
 
 	var resp refreshResponse
 	res, err := c.doOnce("POST", "/auth/refresh", nil, refreshRequest{RefreshToken: refreshToken}, &resp, false)
+	if errors.Is(err, ErrTimeout) {
+		// Do not burn a second full timeout on the original request.
+		return err
+	}
 	if err != nil || res.StatusCode != 200 {
 		// Refresh failed: send the original request with the existing token so
 		// the server surfaces the 401 as it would without auto-refresh.

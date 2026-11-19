@@ -193,3 +193,25 @@ func TestClient_AutoRefresh_SaveFailureReturnsError(t *testing.T) {
 	assert.Equal(t, "jwt", method)
 	assert.Equal(t, "new-access", value)
 }
+
+func TestClient_AutoRefresh_TimeoutIsErrTimeoutAndSkipsOriginal(t *testing.T) {
+	var originalCalled int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/auth/refresh" {
+			time.Sleep(300 * time.Millisecond)
+			return
+		}
+		atomic.AddInt32(&originalCalled, 1)
+	}))
+	defer srv.Close()
+
+	store := client.NewTokenStore(filepath.Join(t.TempDir(), "auth.json"))
+	tokens := &client.Tokens{AccessToken: "old", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now().Add(-time.Hour)}
+	c := client.New(srv.URL+"/api/v1", client.NewAuthResolver("", "", tokens)).
+		WithTokenStore(store).WithTimeouts(50*time.Millisecond, time.Second)
+
+	_, err := c.Get("/triggers", nil, nil)
+	require.Error(t, err)
+	assert.ErrorIs(t, err, client.ErrTimeout)
+	assert.Zero(t, atomic.LoadInt32(&originalCalled))
+}
