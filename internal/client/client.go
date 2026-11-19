@@ -68,6 +68,11 @@ type Response struct {
 	Body       []byte
 }
 
+// OK reports whether the status is 2xx (event ingestion answers 202).
+func (r *Response) OK() bool {
+	return r.StatusCode >= 200 && r.StatusCode < 300
+}
+
 // Get performs a GET request. query can be nil.
 func (c *Client) Get(path string, query map[string]string, out interface{}) (*Response, error) {
 	return c.do("GET", path, query, nil, out)

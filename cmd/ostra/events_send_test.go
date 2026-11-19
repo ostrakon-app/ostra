@@ -481,3 +481,49 @@ func TestSpawnDetached_LargePayload(t *testing.T) {
 		return err == nil && string(b) == strconv.Itoa(len(payload))
 	}, 5*time.Second, 20*time.Millisecond)
 }
+
+// The API answers 202 on event ingestion; any 2xx must count as success.
+func TestEventsSend_Accepted202(t *testing.T) {
+	t.Run("single prints sent", func(t *testing.T) {
+		rec, _ := newSendEnv(t, 202, 0)
+		out, err := runSend(t, testTrigger, "-o", "table")
+		require.NoError(t, err)
+		assert.Equal(t, 1, rec.count())
+		assert.Contains(t, out, "Event sent.")
+	})
+	t.Run("single -o json prints the response envelope", func(t *testing.T) {
+		newSendEnv(t, 202, 0)
+		out, err := runSend(t, testTrigger, "-o", "json")
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"data":{"id":"evt-1"}}`, out)
+	})
+	t.Run("batch file", func(t *testing.T) {
+		rec, _ := newSendEnv(t, 202, 0)
+		file := filepath.Join(t.TempDir(), "batch.json")
+		require.NoError(t, os.WriteFile(file, []byte(`{"events":[{"metadata":{"a":1}}]}`), 0o600))
+		_, err := runSend(t, testTrigger, "--batch", file)
+		require.NoError(t, err)
+		assert.Equal(t, 1, rec.count())
+	})
+	t.Run("batch stdin", func(t *testing.T) {
+		rec, _ := newSendEnv(t, 202, 0)
+		stdin = strings.NewReader(`{"events":[{"metadata":{"a":1}}]}`)
+		_, err := runSend(t, testTrigger, "--batch", "-")
+		require.NoError(t, err)
+		assert.Equal(t, 1, rec.count())
+	})
+	t.Run("hook sync logs nothing", func(t *testing.T) {
+		rec, logPath := newSendEnv(t, 202, 0)
+		_, err := runSend(t, testTrigger, "--hook", "--sync")
+		require.NoError(t, err)
+		assert.Equal(t, 1, rec.count())
+		assert.Empty(t, readLog(t, logPath))
+	})
+	t.Run("hook strict exits 0 and logs nothing", func(t *testing.T) {
+		rec, logPath := newSendEnv(t, 202, 0)
+		_, err := runSend(t, testTrigger, "--hook", "--strict")
+		require.NoError(t, err)
+		assert.Equal(t, 1, rec.count())
+		assert.Empty(t, readLog(t, logPath))
+	})
+}

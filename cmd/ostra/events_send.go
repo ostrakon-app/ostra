@@ -235,7 +235,7 @@ func sendSingle(triggerID string) error {
 	if err != nil {
 		return err
 	}
-	if httpResp.StatusCode != 201 && httpResp.StatusCode != 200 {
+	if !httpResp.OK() {
 		return handleAPIError(httpResp)
 	}
 
@@ -274,7 +274,7 @@ func sendBatch(triggerID string) error {
 	if err != nil {
 		return err
 	}
-	if httpResp.StatusCode != 200 && httpResp.StatusCode != 201 {
+	if !httpResp.OK() {
 		return handleAPIError(httpResp)
 	}
 
@@ -333,7 +333,7 @@ func runHookSend(cmd *cobra.Command, arg string) error {
 	if err != nil {
 		return fail(id, err)
 	}
-	if httpResp.StatusCode != 201 && httpResp.StatusCode != 200 {
+	if !httpResp.OK() {
 		apiErr := handleAPIError(httpResp)
 		if err := fail(id, fmt.Errorf("HTTP %d: %w", httpResp.StatusCode, apiErr)); err != nil {
 			// Strict: keep the exitError reachable for the exit code.
