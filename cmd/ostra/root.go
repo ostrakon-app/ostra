@@ -29,6 +29,11 @@ var (
 	apiClient  *client.Client
 	tokenStore *client.TokenStore
 	outFormat  string
+
+	// authResolver and apiKeySource are what the request path authenticates
+	// with; auth status reads them so it cannot drift from the real requests.
+	authResolver *client.AuthResolver
+	apiKeySource string
 )
 
 var rootCmd = &cobra.Command{
@@ -66,7 +71,7 @@ var rootCmd = &cobra.Command{
 			return fmt.Errorf("timeouts must not be negative")
 		}
 
-		apiKey, err := resolveAPIKey()
+		apiKey, source, err := resolveAPIKey()
 		if err != nil && cmd.Parent() != configCmd {
 			return err
 		}
@@ -89,8 +94,9 @@ var rootCmd = &cobra.Command{
 
 		// Setup API client with auth
 		tokens, _ := tokenStore.Load()
-		resolver := client.NewAuthResolver(apiKey, "", tokens)
-		apiClient = client.New(cfg.Endpoint, resolver).
+		authResolver = client.NewAuthResolver(apiKey, "", tokens)
+		apiKeySource = source
+		apiClient = client.New(cfg.Endpoint, authResolver).
 			WithTokenStore(tokenStore).
 			WithTimeouts(cfg.Timeout, cfg.ConnectTimeout)
 
@@ -131,23 +137,40 @@ func newExitError(code int, errCode, message string) error {
 	return &exitError{code: code, errCode: errCode, message: message}
 }
 
+// Where the API key comes from, as reported by auth status.
+const (
+	keySourceFlag   = "flag"   // --api-key
+	keySourceFile   = "file"   // --api-key-file
+	keySourceEnv    = "env"    // BCTL_API_KEY or BCTL_API_KEY_FILE
+	keySourceConfig = "config" // api_key_file or api_key in the config file
+)
+
 // resolveAPIKey picks the API key: --api-key, --api-key-file, BCTL_API_KEY,
 // api_key_file (config or BCTL_API_KEY_FILE), then api_key in the config file.
-// It returns "" when none is set (JWT auth then applies).
-func resolveAPIKey() (string, error) {
+// It returns the key and its source, or "" when none is set (JWT auth then applies).
+func resolveAPIKey() (string, string, error) {
 	if flagAPIKey != "" {
-		return flagAPIKey, nil
+		return flagAPIKey, keySourceFlag, nil
 	}
 	if flagAPIKeyFile != "" {
-		return readKeyFile(flagAPIKeyFile)
+		key, err := readKeyFile(flagAPIKeyFile)
+		return key, keySourceFile, err
 	}
 	if cfg.APIKey != "" {
-		return cfg.APIKey, nil
+		return cfg.APIKey, keySourceEnv, nil
 	}
 	if cfg.APIKeyFile != "" {
-		return readKeyFile(cfg.APIKeyFile)
+		source := keySourceConfig
+		if os.Getenv("BCTL_API_KEY_FILE") != "" {
+			source = keySourceEnv
+		}
+		key, err := readKeyFile(cfg.APIKeyFile)
+		return key, source, err
 	}
-	return strings.TrimSpace(cfg.FileAPIKey), nil
+	if key := strings.TrimSpace(cfg.FileAPIKey); key != "" {
+		return key, keySourceConfig, nil
+	}
+	return "", "", nil
 }
 
 func readKeyFile(path string) (string, error) {

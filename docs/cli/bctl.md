@@ -117,9 +117,9 @@ Header sent: `X-API-Key: <key>` for an API key, `Authorization: Bearer <token>` 
 
 ### `bctl auth status`
 
-Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json`.
+Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), its source, token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json` (`method` and `source` fields).
 
-The reported method only knows about the `BCTL_API_KEY` env var and the stored tokens: with `--api-key`, `--api-key-file` or a key file from the config, requests do use the key but `auth status` still reports `jwt`.
+The method and source come from the same resolution as the requests (see the order above). Source for an API key: `flag` (`--api-key`), `file` (`--api-key-file`), `env` (`BCTL_API_KEY` or `BCTL_API_KEY_FILE`) or `config` (`api_key_file` or `api_key` in the config file). For JWT it is `login` (stored tokens); `none` has an empty source.
 
 ### `bctl auth rotate`
 
@@ -222,7 +222,7 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | `bctl register` | `POST /auth/register` | Creates an account, prints account ID + OSP |
 | `bctl login [--osp <osp>]` | `POST /auth/login` | OSP login, stores the tokens |
 | `bctl logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
-| `bctl auth status` | `GET /auth/me` | Account, plan, auth method, expiry, limits |
+| `bctl auth status` | `GET /auth/me` | Account, plan, auth method and source, expiry, limits |
 | `bctl auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
 | `bctl account me` | `GET /auth/me` | ID, plan, RPM, max triggers, retention, creation date |
 | `bctl account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
@@ -428,4 +428,3 @@ Settable with `bctl config set <key> <value>`; `unset` restores the default.
 ## Known limits
 
 - `register` does not store the OSP in `auth.json`: it only prints it.
-- `auth status` method detection: see [`bctl auth status`](#bctl-auth-status).

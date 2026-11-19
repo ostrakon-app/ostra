@@ -142,13 +142,16 @@ var authStatusCmd = &cobra.Command{
 			return handleAPIError(httpResp)
 		}
 
-		method, _ := client.NewAuthResolver(cfg.APIKey, os.Getenv("BCTL_API_KEY"), nil).Resolve()
+		method, _ := authResolver.Resolve()
 
+		var source string
 		var expiry time.Time
-		if method == "none" {
-			tokens, _ := tokenStore.Load()
-			if tokens != nil {
-				method = "jwt"
+		switch method {
+		case "api-key":
+			source = apiKeySource
+		case "jwt":
+			source = "login"
+			if tokens, _ := tokenStore.Load(); tokens != nil {
 				expiry = tokens.ExpiresAt()
 			}
 		}
@@ -165,6 +168,7 @@ var authStatusCmd = &cobra.Command{
 				"account_id": resp.ID,
 				"plan":       resp.Plan,
 				"method":     method,
+				"source":     source,
 				"limits":     resp.Limits,
 				"expires_at": expiryJSON,
 			})
@@ -176,7 +180,11 @@ var authStatusCmd = &cobra.Command{
 
 			fmt.Printf("Account:  %s\n", resp.ID)
 			fmt.Printf("Plan:     %s\n", resp.Plan)
-			fmt.Printf("Method:   %s\n", method)
+			if source != "" {
+				fmt.Printf("Method:   %s (%s)\n", method, source)
+			} else {
+				fmt.Printf("Method:   %s\n", method)
+			}
 			fmt.Printf("Expiry:   %s\n", expiryText)
 			fmt.Printf("Limits:   %d RPM, %d max triggers, retention %s\n",
 				resp.Limits.RPM, resp.Limits.MaxTriggers, resp.Limits.Retention)
