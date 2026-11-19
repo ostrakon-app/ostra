@@ -4,13 +4,23 @@ Client terminal de BeCounted. Binaire `bctl`, code dans `api/cmd/cli/`, client H
 
 Référence d'implémentation : le code fait foi. Spec de design : [features/bctl.md](../features/bctl.md).
 
+## Install
+
+```bash
+curl -fsSL https://ostrakon.dev/install.sh | sh
+```
+
+Installe la dernière release dans `~/.local/bin` (sans sudo), après vérification du checksum. Variables : `BCTL_VERSION` (ex. `v0.7.0`), `BCTL_INSTALL_DIR`. Les archives (linux/darwin, amd64/arm64) et `SHA256SUMS` sont aussi sur la page des releases GitHub. Détails : [features/bctl-release.md](../features/bctl-release.md).
+
+`go install github.com/hokanosekai/becounted/api/cmd/cli@main` fonctionne aussi (le binaire s'appelle `cli`, à renommer en `bctl`) ; `@vX.Y.Z` ne résout pas, les tags du repo n'ont pas le préfixe `api/`.
+
 ## Build
 
 ```bash
 cd api && make build-cli    # → api/bin/bctl
 ```
 
-La cible `build-cli` existe uniquement dans `api/Makefile` (pas dans le Makefile racine). Elle injecte la version via `-ldflags "-X main.Version=$(git describe --tags --always --dirty)"`.
+La cible `build-cli` existe uniquement dans `api/Makefile` (pas dans le Makefile racine). Elle injecte `main.Version` (`git describe --tags --always --dirty`), `main.Commit` et `main.BuildDate` via `-ldflags`. Sans ldflags, `bctl version` retombe sur `debug.ReadBuildInfo`.
 
 ```bash
 # équivalent manuel

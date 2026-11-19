@@ -1,0 +1,58 @@
+name: bctl release check
+
+# Dry run of the bctl release build (BEC-267): same script as release.yml, dummy
+# version, nothing published. Also shellchecks the shell scripts and tests
+# install.sh against the freshly built archives. Kept out of ci.yml so it can run
+# on pull requests without touching the registry-pushing jobs the release gate reads.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Shellcheck install.sh and scripts
+        run: shellcheck web/public/install.sh scripts/*.sh
+
+  bctl-dry-run:
+    name: bctl build dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: api/go.mod
+          cache-dependency-path: api/go.sum
+
+      - name: Build archives
+        run: scripts/build-bctl.sh v0.0.0-ci "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" dist
+
+      - name: Check archives and checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          for t in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
+            test -s "bctl_v0.0.0-ci_${t}.tar.gz"
+          done
+          test "$(wc -l < SHA256SUMS)" -eq 4
+          sha256sum -c SHA256SUMS
+          tar -xzf bctl_v0.0.0-ci_linux_amd64.tar.gz
+          ./bctl version --quiet | grep -qx v0.0.0-ci
+
+      - name: Test install.sh against the archives
+        run: scripts/test-install.sh v0.0.0-ci dist
