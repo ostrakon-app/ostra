@@ -2,8 +2,8 @@ name: bctl site check
 
 # Dry run of the bctl downloads served by the web image (BEC-276): build the
 # archives with a dummy version, stage them, build the real web image with the
-# `bctl` named context (the same way release.yml does), run it with the repo's
-# Caddyfile and check /bctl/*, /install.sh and install.sh itself against it.
+# `bctl` named context (the same way release.yml does), run it with the Caddyfile
+# shipped in the image (no mount) and check /bctl/*, /install.sh and install.sh itself against it.
 # No registry login, nothing is pushed. A separate workflow from
 # bctl-release-check.yml: it builds the web bundle, which takes minutes.
 
@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - 'web/Dockerfile'
+      - '.dockerignore'
       - 'web/public/install.sh'
       - 'docker/Caddyfile'
       - 'scripts/**'
@@ -19,6 +20,7 @@ on:
     branches: [main]
     paths:
       - 'web/Dockerfile'
+      - '.dockerignore'
       - 'web/public/install.sh'
       - 'docker/Caddyfile'
       - 'scripts/**'
@@ -74,7 +76,6 @@ jobs:
         run: |
           set -euo pipefail
           docker run -d --name becounted-web-ci -p 8080:80 \
-            -v "${PWD}/docker/Caddyfile:/etc/caddy/Caddyfile:ro" \
             becounted-web:bctl-ci
           for _ in $(seq 1 30); do
             curl -fsS -o /dev/null http://localhost:8080/install.sh && exit 0
@@ -86,6 +87,9 @@ jobs:
 
       - name: Check /bctl/ and install.sh against the running image
         run: scripts/check-bctl-site.sh http://localhost:8080 "${VERSION}" dist
+
+      - name: Check the Caddyfile shipped in the image (validate, metrics, trusted proxies)
+        run: scripts/check-web-caddy.sh becounted-web:bctl-ci
 
       - name: Show the image size
         run: docker images becounted-web:bctl-ci --format '{{.Repository}}:{{.Tag}} {{.Size}}'
