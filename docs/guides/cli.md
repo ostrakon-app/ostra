@@ -22,6 +22,15 @@ Autres voies :
 - **Version plus ancienne** : seule la version déployée est servie. Les anciennes sont dans les releases GitHub pour les personnes qui ont accès au dépôt, sinon `go install`.
 - **Go** : `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (ou `@<commit>`). `@vX.Y.Z` ne fonctionne pas pour ce sous-module : `install.sh` est la voie officielle.
 
+### Mettre à jour bctl
+
+```bash
+bctl update            # installe la version déployée sur le site (vOLD -> vNEW)
+bctl update --check    # regarde seulement : code 10 s'il existe une mise à jour
+```
+
+La commande lit `/bctl/latest/VERSION`, vérifie le checksum de l'archive, puis remplace le binaire en place (écriture à côté, puis renommage). Si le binaire est dans un dossier non inscriptible (chemin système, gestionnaire de paquets), rien n'est modifié : relancez `install.sh` ou utilisez `sudo`. Un build de dev (`dev`, `git describe`) refuse sans `--force`. Seule la version déployée est servie. Pas de mise à jour automatique, `BCTL_BASE_URL` change la racine des téléchargements. Détails : [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md).
+
 ### Complétion du shell
 
 ```bash
@@ -160,3 +169,4 @@ Préférez `bctl` quand vous envoyez depuis un poste de travail ou un hook (alia
 | 5 | Conflit (409) |
 | 6 | Limite de débit (429) |
 | 7 | Délai dépassé (`--timeout`, 10 s par défaut) |
+| 10 | `update --check` : une mise à jour existe (pas une erreur) |

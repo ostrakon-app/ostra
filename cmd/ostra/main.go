@@ -55,7 +55,9 @@ func run(args []string) (code int) {
 	var ee *exitError
 	switch {
 	case errors.As(err, &ee):
-		output.PrintError(outFormat, ee.code, ee.errCode, ee.message)
+		if !ee.silent {
+			output.PrintError(outFormat, ee.code, ee.errCode, ee.message)
+		}
 	case errors.Is(err, client.ErrTimeout):
 		output.PrintError(outFormat, client.ExitTimeout, "timeout", err.Error())
 	default:

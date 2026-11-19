@@ -71,9 +71,15 @@ var rootCmd = &cobra.Command{
 			return fmt.Errorf("timeouts must not be negative")
 		}
 
-		apiKey, source, err := resolveAPIKey()
-		if err != nil && cmd.Parent() != configCmd {
-			return err
+		// update talks to the download site only: it needs no API key, no
+		// token store and no API client, so a missing or broken key must not
+		// block it.
+		var apiKey, source string
+		if cmd != updateCmd {
+			apiKey, source, err = resolveAPIKey()
+			if err != nil && cmd.Parent() != configCmd {
+				return err
+			}
 		}
 
 		// Resolve output format: flag > config > TTY detection
@@ -87,6 +93,10 @@ var rootCmd = &cobra.Command{
 		// back to table output.
 		if err := checkCSVSupport(cmd, outFormat); err != nil {
 			return err
+		}
+
+		if cmd == updateCmd {
+			return nil
 		}
 
 		// Setup token store
@@ -128,6 +138,8 @@ type exitError struct {
 	code    int
 	errCode string
 	message string
+	// silent: the command already printed its result, only the code is wanted.
+	silent bool
 }
 
 func (e *exitError) Error() string { return e.message }

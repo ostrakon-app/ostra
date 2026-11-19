@@ -80,6 +80,30 @@ bctl completion fish > ~/.config/fish/completions/bctl.fish     # every session
 
 `--no-descriptions` drops the descriptions from the generated script. `bctl completion powershell` also exists.
 
+## Updating
+
+```bash
+bctl update            # install the version the site serves, prints vOLD -> vNEW
+bctl update --check    # only report; exit 10 when an update exists
+```
+
+`update` reads `<base>/latest/VERSION`, compares it with the running version (numerically: `v0.10.0` is newer than `v0.9.0`) and, when the site serves a newer one, downloads the archive for the current OS and architecture plus `SHA256SUMS`. The archive is checked against `SHA256SUMS` before anything is extracted, then only the `bctl` entry is written to a temporary file next to the binary and renamed over it (atomic). The downloaded binary is never run. Already up to date, or the site serving an older version than yours: it says so, exits 0 and changes nothing (no downgrade). Nothing runs in the background and no other command checks for updates.
+
+| Flag | Default | Description |
+|------|---------|-------------|
+| `--check` | `false` | Report only. Exit 0 up to date, 10 update available, 1 or 7 error |
+| `--version` | — | Install this version. It must be the one the site currently serves, anything else is refused (older versions: GitHub release for repository members, or `go install`) |
+| `--force` | `false` | Update a dev build; reinstall the served version even when it is not newer |
+
+- **Base URL.** `BCTL_BASE_URL` (default `https://ostrakon.dev/bctl`, same as `install.sh`): the root of the downloads, a trailing slash is fine. It does not depend on `--endpoint` or `BCTL_ENDPOINT`, and there is no config key. `--timeout` and `--connect-timeout` apply (the archive gets at least two minutes). No API key or token is read or sent: `update` works with no config at all.
+- **Dev builds.** A release build is exactly `vMAJOR.MINOR.PATCH`. A build with version `dev`, empty, `git describe` output (`v0.7.0-3-gabcdef-dirty`) or a Go pseudo-version refuses to update unless `--force`.
+- **What is replaced.** The real file behind `os.Executable()` (symlinks resolved), keeping its mode.
+- **Unwritable location.** When the directory of the binary refuses a new file (system path, package manager), nothing is downloaded or modified and the error says to re-run the install script (`curl -fsSL https://ostrakon.dev/install.sh | sh`) or to use `sudo` / your package manager.
+- **Safety.** A checksum mismatch, a missing `SHA256SUMS` entry, a truncated download or a corrupt archive leaves the current binary as it was. Every download is size-capped.
+- `-o json` prints `current`, `latest`, `update_available` and `updated`; `--quiet` prints nothing (use the exit code).
+
+[`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `bctl`. Only the version currently deployed is served, both ways.
+
 ## Auth
 
 BeCounted uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
@@ -212,6 +236,7 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | 5 | Conflict (HTTP 409) |
 | 6 | Rate limited (HTTP 429) |
 | 7 | Timeout (`--timeout` or `--connect-timeout` exceeded) |
+| 10 | `update --check` only: an update is available (not an error) |
 
 `events send --hook` exits 0 whatever happens, unless `--strict` is also set (see below).
 
