@@ -44,8 +44,10 @@ bctl triggers list
 Résolution de l'auth, par ordre de priorité :
 
 1. Flag `--api-key <key>`
-2. Env `BCTL_API_KEY`
-3. Tokens JWT de `~/.config/bctl/auth.json`
+2. Flag `--api-key-file <path>`
+3. Env `BCTL_API_KEY`
+4. `api_key_file` du fichier de config (ou env `BCTL_API_KEY_FILE`), puis `api_key` écrit à la main dans le fichier
+5. Tokens JWT de `~/.config/bctl/auth.json`
 
 Header envoyé : `X-API-Key: <key>` pour une API key, `Authorization: Bearer <token>` pour un JWT.
 
@@ -70,8 +72,11 @@ Révoque tous les refresh tokens (l'ancien OSP ne connecte plus) ; les access to
 | Flag | Court | Défaut | Description |
 |------|-------|--------|-------------|
 | `--output` | `-o` | auto | Format : `json`, `table`, `csv` |
-| `--api-key` | — | — | API key (prioritaire sur `BCTL_API_KEY` et le JWT) |
-| `--endpoint` | — | `http://localhost:3000/api/v1` | URL de base de l'API |
+| `--api-key` | — | — | API key (prioritaire sur tout le reste ; préférer `--api-key-file` ou l'env, argv est visible) |
+| `--api-key-file` | — | — | Fichier contenant la clé (espaces de fin ignorés) |
+| `--endpoint` | — | `https://ostrakon.dev/api/v1` | URL de base de l'API |
+| `--timeout` | — | `10s` | Timeout total d'une requête (`0` = aucun). Dépassement → exit 7 |
+| `--connect-timeout` | — | `5s` | Timeout de connexion TCP/TLS (`0` = aucun) |
 | `--quiet` | `-q` | `false` | Sortie minimale (voir ci-dessous) |
 
 ## Output
@@ -169,12 +174,31 @@ Erreurs affichées sur stderr : `Error: <message>` en TTY, enveloppe JSON sinon.
 
 | Commande | Route | Flags |
 |----------|-------|-------|
-| `bctl events send <trigger-id>` | `POST /triggers/:id/events` | `--meta key=value` (répétable) |
-| `bctl events send <trigger-id> --batch <file.json>` | `POST /triggers/:id/events/batch` | `--batch <file>` |
+| `bctl events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` |
+| `bctl events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
 | `bctl events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
 | `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>` |
 
-- `--meta` est un `StringSlice` : répéter le flag ou séparer par virgule (`--meta a=1,b=2`). Chaque entrée doit être `key=value`.
+- `--meta k=v` (`StringArray`, répétable, les virgules restent dans la valeur). Une valeur qui est du JSON valide (nombre, `true`, `null`, objet, tableau) part typée ; sinon string. `--meta-str k=v` force une string. `--meta-json '{...}'` (ou `-` pour stdin) fournit un objet ; les clés de `--meta`/`--meta-str` l'emportent.
+- Alias : l'argument est un UUID (inchangé) ou un slug résolu via `aliases` du fichier de config (`bctl config set alias.<slug> <uuid>`, `bctl config unset alias.<slug>`, `bctl config list`) ou `--aliases-file` / `aliases_file` (objet `{slug: uuid}`, JSON ou YAML, prioritaire). Slug inconnu → erreur avant tout appel réseau.
+- `-o json` affiche le corps de la réponse de l'API (dans l'enveloppe `data`).
+
+#### Mode hook (`--hook`)
+
+Remplace un `curl` fire-and-forget dans un hook ou un script : silencieux, toujours exit 0, détaché en arrière-plan.
+
+- Échecs (HTTP non 2xx, timeout, alias inconnu, entrée invalide) ajoutés à `$XDG_STATE_HOME/bctl/failed.log` (défaut `~/.local/state/bctl/failed.log`, `0600`), plafonné aux dernières 200 lignes. Flags `--fail-log`, `--fail-log-max-lines` ; config `fail_log`, `fail_log_max_lines`.
+- Métadonnées ajoutées : `host` et `ts` (RFC3339 UTC), sauf si fournies. Corps > 4096 octets (`--max-body`, config `max_body_bytes`) remplacé par `{"truncated": true, "original_bytes": n, host, ts}`.
+- `--sync` : mêmes sémantiques, mais au premier plan. `--strict` : au premier plan, vrais exit codes (échecs toujours loggés). `--sync` et `--strict` exigent `--hook`. `--hook` n'accepte pas `--batch`.
+- Mécanisme : le parent valide, résout l'alias, construit le corps, puis relance `bctl events send <uuid> --hook --sync --payload-stdin` (flag caché) dans une nouvelle session (`Setsid`), corps passé sur stdin par pipe, et retourne tout de suite. La clé `--api-key` passe au fils par l'env, jamais par argv. Mesuré : retour du parent en 6-9 ms.
+
+```bash
+bctl events send pc-hit --hook --meta-str cmd="$cmd" --meta exit=$?
+echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --strict
+```
+
+Exit codes : 0 ok, 1 erreur générique, 2 401, 3 403, 4 404, 5 409, 6 429, 7 timeout.
+
 - Temps : relatif (`now-1h`, `now-7d`) ou absolu (RFC3339).
 - `list` (table) : Time, Metadata (tronqué à 60 caractères) ; si `has_more`, affiche `--cursor <next>`.
 - `stats` (table) : Trigger, Period, Total, puis buckets Time / Count.
@@ -223,7 +247,8 @@ Sortie batch : `Accepted <n>/<total>` (ou JSON avec `--output json`).
 
 | Commande | Description |
 |----------|-------------|
-| `bctl config set <key> <value>` | Écrit une valeur (`endpoint`, `output`) |
+| `bctl config set <key> <value>` | Écrit une valeur (`endpoint`, `output`, `timeout`, `connect_timeout`, `api_key_file`, `aliases_file`, `fail_log`, `fail_log_max_lines`, `max_body_bytes`, `alias.<slug>`) |
+| `bctl config unset <key>` | Supprime un alias ou remet une clé à son défaut |
 | `bctl config get <key>` | Lit une valeur (sortie brute, ignore `--output`) |
 | `bctl config list` | Affiche toute la config (table ou JSON) |
 
@@ -253,18 +278,25 @@ Champs concernés : `name`, `color`, `description`, `group` (→ `group_id`), `t
 
 ## Config
 
-Fichier : `~/.config/bctl/config.yaml` (permissions `0644`).
+Fichier : `~/.config/bctl/config.yaml` (permissions `0600`, resserrées à chaque écriture).
 
 ```yaml
-endpoint: http://localhost:3000/api/v1
+endpoint: https://ostrakon.dev/api/v1
 output: table
+timeout: 10s
+connect_timeout: 5s
+aliases:
+  pc-hit: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 Cascade : flag CLI → env `BCTL_*` → fichier → défaut.
 
 | Paramètre | Flag | Env | Défaut |
 |-----------|------|-----|--------|
-| Endpoint | `--endpoint` | `BCTL_ENDPOINT` | `http://localhost:3000/api/v1` |
+| Endpoint | `--endpoint` | `BCTL_ENDPOINT` | `https://ostrakon.dev/api/v1` |
+| Timeout | `--timeout` | `BCTL_TIMEOUT` | `10s` |
+| Connect timeout | `--connect-timeout` | `BCTL_CONNECT_TIMEOUT` | `5s` |
+| API key file | `--api-key-file` | `BCTL_API_KEY_FILE` | — |
 | Output | `--output` | `BCTL_OUTPUT` | auto (TTY) |
 | API key | `--api-key` | `BCTL_API_KEY` | — (jamais persistée) |
 

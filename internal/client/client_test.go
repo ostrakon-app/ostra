@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -97,4 +98,16 @@ func TestClient_MapExitCode(t *testing.T) {
 	assert.Equal(t, 5, client.MapExitCode(409))
 	assert.Equal(t, 6, client.MapExitCode(429))
 	assert.Equal(t, 1, client.MapExitCode(500))
+}
+
+func TestClient_TimeoutIsErrTimeout(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(300 * time.Millisecond)
+	}))
+	defer srv.Close()
+
+	c := client.New(srv.URL, nil).WithTimeouts(50*time.Millisecond, time.Second)
+	_, err := c.Get("/slow", nil, nil)
+	require.Error(t, err)
+	assert.ErrorIs(t, err, client.ErrTimeout)
 }

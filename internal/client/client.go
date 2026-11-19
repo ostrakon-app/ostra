@@ -3,11 +3,20 @@ package client
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
+	"time"
 )
+
+// ExitTimeout is the exit code of a request that timed out.
+const ExitTimeout = 7
+
+// ErrTimeout wraps request failures caused by the timeout or connect timeout.
+var ErrTimeout = errors.New("request timed out")
 
 // Client is the bctl HTTP client.
 type Client struct {
@@ -24,6 +33,16 @@ func New(baseURL string, auth *AuthResolver) *Client {
 		auth:    auth,
 		http:    &http.Client{},
 	}
+}
+
+// WithTimeouts bounds the whole request (timeout) and the TCP dial plus TLS
+// handshake (connect). Zero disables the corresponding bound.
+func (c *Client) WithTimeouts(timeout, connect time.Duration) *Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.DialContext = (&net.Dialer{Timeout: connect, KeepAlive: 30 * time.Second}).DialContext
+	tr.TLSHandshakeTimeout = connect
+	c.http = &http.Client{Timeout: timeout, Transport: tr}
+	return c
 }
 
 // WithTokenStore attaches a token store used to persist tokens after an
@@ -129,12 +148,18 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 
 	resp, err := c.http.Do(req)
 	if err != nil {
+		if isTimeout(err) {
+			return nil, fmt.Errorf("%w: %w", ErrTimeout, err)
+		}
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
 	defer resp.Body.Close()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
+		if isTimeout(err) {
+			return nil, fmt.Errorf("%w: %w", ErrTimeout, err)
+		}
 		return nil, fmt.Errorf("read response: %w", err)
 	}
 
@@ -150,6 +175,11 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 	}
 
 	return result, nil
+}
+
+func isTimeout(err error) bool {
+	var ne net.Error
+	return errors.As(err, &ne) && ne.Timeout()
 }
 
 // refreshRequest mirrors dto.RefreshRequest without coupling the CLI client to
