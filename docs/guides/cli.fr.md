@@ -149,6 +149,23 @@ bctl events stats "$TRIGGER" --from now-24h --interval 1h
 
 La lecture demande le scope `trigger:stats:<id>`. Quand la sortie est redirigée (pipe), `bctl` écrit du JSON ; dans un terminal, un tableau. `-o json`, `-o table` ou `-o csv` (commandes tabulaires) forcent le format.
 
+## Définir son nom d'affichage
+
+Les membres de vos organisations et les personnes que vous invitez voient votre identifiant de compte par défaut. Un nom d'affichage le remplace. Il est optionnel, de 20 caractères maximum (lettres, chiffres, espace, `-`, `_`, `.`), et non unique.
+
+```bash
+# curl (BC_TOKEN: the access token of your login session)
+curl -X PATCH -H "Authorization: Bearer $BC_TOKEN" -H "Content-Type: application/json" \
+  -d '{"display_name": "Alice"}' "$BC_URL/auth/me"
+
+# bctl
+bctl account set-name Alice
+bctl account set-name --clear
+bctl account me
+```
+
+Définir le nom demande un JWT : avec une clé API, `bctl account set-name` échoue en local avec le code de sortie 3. `bctl account me` affiche le nom quand il y en a un.
+
 ## Suivre les événements en direct
 
 ```bash

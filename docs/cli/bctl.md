@@ -252,8 +252,9 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | `bctl logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
 | `bctl auth status` | `GET /auth/me` | Account, plan, auth method and source, expiry, limits |
 | `bctl auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
-| `bctl account me` | `GET /auth/me` | ID, plan, RPM, max triggers, retention, creation date |
+| `bctl account me` | `GET /auth/me` | ID, name (when set), plan, RPM, max triggers, retention, creation date |
 | `bctl account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
+| `bctl account set-name <name>` / `--clear` | `PATCH /auth/me` | Sets or clears the display name shown to tenant members (JWT only) |
 
 ### Triggers
 
