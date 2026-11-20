@@ -234,6 +234,17 @@ func (c *Client) Stream(ctx context.Context, path string, query map[string]strin
 	return resp, nil
 }
 
+// LocalError is a failure on the local machine (config or token file write,
+// permission, disk). Retrying cannot fix it, unlike a network or server error.
+type LocalError struct {
+	// Path is the file that could not be written.
+	Path string
+	Err  error
+}
+
+func (e *LocalError) Error() string { return fmt.Sprintf("%s: %v", e.Path, e.Err) }
+func (e *LocalError) Unwrap() error { return e.Err }
+
 func isTimeout(err error) bool {
 	var ne net.Error
 	return errors.As(err, &ne) && ne.Timeout()
@@ -284,7 +295,7 @@ func (c *Client) refreshIfNeeded() error {
 	// persistence fails below.
 	c.auth.UpdateTokens(refreshed)
 	if err := c.tokenStore.Save(refreshed); err != nil {
-		return fmt.Errorf("save refreshed tokens: %w", err)
+		return &LocalError{Path: c.tokenStore.path, Err: fmt.Errorf("save refreshed tokens: %w", err)}
 	}
 	return nil
 }

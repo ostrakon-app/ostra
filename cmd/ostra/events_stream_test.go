@@ -141,6 +141,9 @@ func TestEventsStream_AuthErrorsExitNonZero(t *testing.T) {
 		require.Error(t, err)
 		assert.Equal(t, code, exitCodeFor(err))
 		assert.Contains(t, err.Error(), "missing scope")
+		if status == 401 {
+			assert.Contains(t, err.Error(), "bctl auth login")
+		}
 		assert.Equal(t, 1, s.conns, "auth errors must not be retried")
 	}
 }

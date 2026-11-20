@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/hokanosekai/becounted/api/internal/cli/client"
 )
 
 // maxLine caps one SSE line (a frame carries one JSON event).
@@ -109,7 +111,8 @@ type Options struct {
 // exponential backoff when the connection fails or ends (network drop, server
 // restart). Last-Event-ID is sent on reconnect once the server has sent an ID.
 // It returns nil when ctx is cancelled, a *StatusError on a non-retryable HTTP
-// status (anything but 429 and 5xx), or the error of handle.
+// status (anything but 429 and 5xx), a *client.LocalError when the open hits a
+// local failure (retrying cannot fix it), or the error of handle.
 func Follow(ctx context.Context, open Opener, handle func(Event) error, opt Options) error {
 	if opt.MinBackoff <= 0 {
 		opt.MinBackoff = time.Second
@@ -159,6 +162,10 @@ func Follow(ctx context.Context, open Opener, handle func(Event) error, opt Opti
 func session(ctx context.Context, open Opener, handle func(Event) error, lastID *string) (error, error) {
 	resp, err := open(ctx, *lastID)
 	if err != nil {
+		var le *client.LocalError
+		if errors.As(err, &le) {
+			return nil, err
+		}
 		return err, nil
 	}
 	defer resp.Body.Close()

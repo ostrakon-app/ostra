@@ -162,7 +162,7 @@ bctl events stream commits
 bctl events stream commits --json | jq -r '.metadata.cmd'
 ```
 
-A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `bctl` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad key 2. `--timeout` does not apply to the stream itself.
+A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `bctl` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. A local failure (the refreshed token cannot be written to disk) stops with exit code 1 and names the file, with no retry. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad or expired key 2 (run `bctl auth login`). `--timeout` does not apply to the stream itself.
 
 ## When to prefer curl
 

@@ -3,6 +3,7 @@ package stream_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -14,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/hokanosekai/becounted/api/internal/cli/client"
 	"github.com/hokanosekai/becounted/api/internal/cli/stream"
 )
 
@@ -180,4 +182,23 @@ func TestFollow_HandlerErrorStops(t *testing.T) {
 	boom := errors.New("boom")
 	err := stream.Follow(context.Background(), opener(srv), func(stream.Event) error { return boom }, fast)
 	assert.ErrorIs(t, err, boom)
+}
+
+func TestFollow_LocalErrorIsFatal(t *testing.T) {
+	var opens, retries int
+	opt := fast
+	opt.OnRetry = func(error, time.Duration) { retries++ }
+	local := &client.LocalError{Path: "/cfg/auth.json", Err: errors.New("permission denied")}
+	open := func(context.Context, string) (*http.Response, error) {
+		opens++
+		return nil, fmt.Errorf("open: %w", local)
+	}
+
+	err := stream.Follow(context.Background(), open, func(stream.Event) error { return nil }, opt)
+
+	var le *client.LocalError
+	require.ErrorAs(t, err, &le)
+	assert.Equal(t, "/cfg/auth.json", le.Path)
+	assert.Equal(t, 1, opens, "a local error must not be retried")
+	assert.Zero(t, retries)
 }

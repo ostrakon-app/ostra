@@ -1,6 +1,7 @@
 package client_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -214,4 +215,35 @@ func TestClient_AutoRefresh_TimeoutIsErrTimeoutAndSkipsOriginal(t *testing.T) {
 	require.Error(t, err)
 	assert.ErrorIs(t, err, client.ErrTimeout)
 	assert.Zero(t, atomic.LoadInt32(&originalCalled))
+}
+
+func TestClient_Stream_RefreshSaveFailureIsLocalError(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/auth/refresh" {
+			t.Errorf("unexpected request: %s %s", r.Method, r.URL.Path)
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]interface{}{
+			"access_token": "new-access", "refresh_token": "new-refresh", "expires_in": int64(900),
+		})
+	}))
+	defer srv.Close()
+
+	// A regular file where the auth directory should be: the save cannot succeed.
+	blocker := filepath.Join(t.TempDir(), "blocker")
+	require.NoError(t, os.WriteFile(blocker, nil, 0o600))
+	authPath := filepath.Join(blocker, "auth.json")
+	tokens := &client.Tokens{
+		AccessToken: "old", RefreshToken: "refresh-123", ExpiresIn: 900,
+		SavedAt: time.Now().Add(-2 * time.Hour),
+	}
+	c := client.New(srv.URL+"/api/v1", client.NewAuthResolver("", "", tokens)).
+		WithTokenStore(client.NewTokenStore(authPath))
+
+	_, err := c.Stream(context.Background(), "/events/stream", nil, "")
+
+	var le *client.LocalError
+	require.ErrorAs(t, err, &le)
+	assert.Equal(t, authPath, le.Path)
+	assert.Contains(t, err.Error(), authPath)
 }

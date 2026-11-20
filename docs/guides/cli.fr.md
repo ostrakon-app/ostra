@@ -162,7 +162,7 @@ bctl events stream commits
 bctl events stream commits --json | jq -r '.metadata.cmd'
 ```
 
-Une ligne par événement dans un terminal : heure, nom du trigger, résumé des métadonnées (un batch apparaît en une ligne `batch of <n> events`). `--json` (ou une sortie redirigée) écrit les messages du serveur au fil de l'eau, un par ligne. Les heartbeats ne sont jamais affichés. Après une coupure réseau ou un redémarrage du serveur, `bctl` se reconnecte avec un délai croissant (1 s à 30 s) et le signale sur stderr (`-q` le coupe). Le serveur ne numérote pas ses événements : la reprise par `Last-Event-ID` est impossible, ce qui s'est passé pendant la coupure n'est pas rejoué. Ctrl+C s'arrête avec le code 0 ; un scope manquant sort en 3, une clé invalide en 2. `--timeout` ne s'applique pas au flux lui-même.
+Une ligne par événement dans un terminal : heure, nom du trigger, résumé des métadonnées (un batch apparaît en une ligne `batch of <n> events`). `--json` (ou une sortie redirigée) écrit les messages du serveur au fil de l'eau, un par ligne. Les heartbeats ne sont jamais affichés. Après une coupure réseau ou un redémarrage du serveur, `bctl` se reconnecte avec un délai croissant (1 s à 30 s) et le signale sur stderr (`-q` le coupe). Le serveur ne numérote pas ses événements : la reprise par `Last-Event-ID` est impossible, ce qui s'est passé pendant la coupure n'est pas rejoué. Une erreur locale (le token rafraîchi ne peut pas être écrit sur disque) arrête avec le code 1 en nommant le fichier, sans nouvelle tentative. Ctrl+C s'arrête avec le code 0 ; un scope manquant sort en 3, une clé invalide ou expirée en 2 (lancer `bctl auth login`). `--timeout` ne s'applique pas au flux lui-même.
 
 ## Quand préférer curl
 

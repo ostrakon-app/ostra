@@ -93,7 +93,12 @@ Ctrl+C stops the stream with exit code 0.`,
 		err := stream.Follow(ctx, open, handle, opts)
 		var se *stream.StatusError
 		if errors.As(err, &se) {
-			return handleAPIError(&client.Response{StatusCode: se.Status, Body: se.Body})
+			herr := handleAPIError(&client.Response{StatusCode: se.Status, Body: se.Body})
+			var ee *exitError
+			if se.Status == http.StatusUnauthorized && errors.As(herr, &ee) {
+				ee.message += " (run `bctl auth login` to sign in again)"
+			}
+			return herr
 		}
 		return err
 	},
