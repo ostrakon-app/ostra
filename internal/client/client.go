@@ -2,6 +2,7 @@ package client
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -107,19 +108,9 @@ func (c *Client) do(method, path string, query map[string]string, body interface
 // doOnce performs a single request. applyAuth controls whether the resolved
 // auth method is attached; the refresh request itself runs unauthenticated.
 func (c *Client) doOnce(method, path string, query map[string]string, body interface{}, out interface{}, applyAuth bool) (*Response, error) {
-	u, err := url.Parse(c.baseURL + path)
+	u, err := c.buildURL(path, query)
 	if err != nil {
-		return nil, fmt.Errorf("parse url: %w", err)
-	}
-
-	if query != nil {
-		q := u.Query()
-		for k, v := range query {
-			if v != "" {
-				q.Set(k, v)
-			}
-		}
-		u.RawQuery = q.Encode()
+		return nil, err
 	}
 
 	var bodyReader io.Reader
@@ -131,7 +122,7 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 		bodyReader = bytes.NewReader(data)
 	}
 
-	req, err := http.NewRequest(method, u.String(), bodyReader)
+	req, err := http.NewRequest(method, u, bodyReader)
 	if err != nil {
 		return nil, fmt.Errorf("create request: %w", err)
 	}
@@ -141,14 +132,8 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 	}
 	req.Header.Set("Accept", "application/json")
 
-	if applyAuth && c.auth != nil {
-		authMethod, value := c.auth.Resolve()
-		switch authMethod {
-		case "jwt":
-			req.Header.Set("Authorization", "Bearer "+value)
-		case "api-key":
-			req.Header.Set("X-API-Key", value)
-		}
+	if applyAuth {
+		c.setAuth(req)
 	}
 
 	resp, err := c.http.Do(req)
@@ -180,6 +165,73 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 	}
 
 	return result, nil
+}
+
+// buildURL joins the base URL, the path and the non-empty query values.
+func (c *Client) buildURL(path string, query map[string]string) (string, error) {
+	u, err := url.Parse(c.baseURL + path)
+	if err != nil {
+		return "", fmt.Errorf("parse url: %w", err)
+	}
+	if query != nil {
+		q := u.Query()
+		for k, v := range query {
+			if v != "" {
+				q.Set(k, v)
+			}
+		}
+		u.RawQuery = q.Encode()
+	}
+	return u.String(), nil
+}
+
+// setAuth attaches the resolved auth method to the request, as headers only:
+// the credential never goes in the URL.
+func (c *Client) setAuth(req *http.Request) {
+	if c.auth == nil {
+		return
+	}
+	authMethod, value := c.auth.Resolve()
+	switch authMethod {
+	case "jwt":
+		req.Header.Set("Authorization", "Bearer "+value)
+	case "api-key":
+		req.Header.Set("X-API-Key", value)
+	}
+}
+
+// Stream opens a long-lived GET (SSE) and returns the response with its body
+// unread; the caller closes it. The overall request timeout does not apply
+// (it would cut the stream), the connect timeout still does. A non-empty
+// lastEventID is sent as the Last-Event-ID header. An expired JWT is
+// refreshed first, as for the other requests.
+func (c *Client) Stream(ctx context.Context, path string, query map[string]string, lastEventID string) (*http.Response, error) {
+	if err := c.refreshIfNeeded(); err != nil {
+		return nil, err
+	}
+	u, err := c.buildURL(path, query)
+	if err != nil {
+		return nil, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create request: %w", err)
+	}
+	req.Header.Set("Accept", "text/event-stream")
+	req.Header.Set("Cache-Control", "no-cache")
+	if lastEventID != "" {
+		req.Header.Set("Last-Event-ID", lastEventID)
+	}
+	c.setAuth(req)
+
+	resp, err := (&http.Client{Transport: c.http.Transport}).Do(req)
+	if err != nil {
+		if isTimeout(err) {
+			return nil, fmt.Errorf("%w: %w", ErrTimeout, err)
+		}
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	return resp, nil
 }
 
 func isTimeout(err error) bool {

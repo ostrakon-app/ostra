@@ -149,6 +149,21 @@ bctl events stats "$TRIGGER" --from now-24h --interval 1h
 
 Reading requires the `trigger:stats:<id>` scope. When the output is redirected (pipe), `bctl` writes JSON; in a terminal, a table. `-o json`, `-o table` or `-o csv` (tabular commands) force the format.
 
+## Follow events live
+
+```bash
+# Every trigger you can read (trigger:stats scope on all triggers)
+bctl events stream
+
+# One trigger, by alias or UUID
+bctl events stream commits
+
+# One JSON object per line, for jq
+bctl events stream commits --json | jq -r '.metadata.cmd'
+```
+
+A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `bctl` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad key 2. `--timeout` does not apply to the stream itself.
+
 ## When to prefer curl
 
 - A server or container where you cannot install anything: `curl` is enough, it is the same API.

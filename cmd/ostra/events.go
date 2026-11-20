@@ -157,6 +157,6 @@ func init() {
 	eventsStatsCmd.Flags().StringVar(&statsInterval, "interval", "", "Bucket interval (e.g. 5m, 1h)")
 	eventsStatsCmd.Flags().StringVar(&statsFilter, "filter", "", "Metadata filter (JSON)")
 
-	eventsCmd.AddCommand(eventsSendCmd, eventsListCmd, eventsStatsCmd)
+	eventsCmd.AddCommand(eventsSendCmd, eventsListCmd, eventsStatsCmd, eventsStreamCmd)
 	rootCmd.AddCommand(eventsCmd)
 }
