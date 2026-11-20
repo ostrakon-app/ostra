@@ -279,7 +279,7 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | `bctl events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
 | `bctl events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
 | `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>` |
-| `bctl events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json` |
+| `bctl events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json`, `--events` |
 
 The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:*`); reading events (and streaming one trigger) needs `trigger:stats:<id>`; streaming all triggers needs `trigger:stats:*`.
 
@@ -329,15 +329,17 @@ echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --hook --strict
 - Auth: the same JWT or API key as the other commands, sent as headers (`Authorization` / `X-API-Key`), never in the URL. An expired JWT is refreshed before each connection.
 - Human output: `<time>  <trigger name>  <k=v ...>`, metadata sorted and cut at 100 characters; a batch ingest is one `batch of <n> events` line. The trigger name comes from `GET /triggers/:id`, once per trigger (falls back to the argument or the first 8 characters of the ID).
 - `--json` or `--output json` (the default when stdout is piped): one JSON object per line (NDJSON), the SSE `data` of the `event` frames as sent (`type` is `event` or `batch_event`). `--output csv` is refused.
-- `connected` frames, heartbeats and comments are never printed.
+- `--events`: per-event stream (`?mode=events`) for debugging hooks and integrations, like `tail -f`. One line per event (`<time>  <trigger>  <k=v ...>`); with `--json`, the full event (`id`, `trigger_id`, `event_time`, `metadata`, `source`) as NDJSON. The server caps it per connection (`sse.event_stream_max_rate`, 100 events/s by default): above the cap events are dropped and `server dropped <n> events` goes to stderr (`-q` silences it); a connection that stays over the cap is closed and the client reconnects. Events sent in the instant you connect can be missed. Without `--events` the stream stays aggregated.
+- `connected` and `dropped` frames, heartbeats and comments are never printed as lines.
 - Reconnect: on a network drop, a server restart, HTTP 429 or 5xx, the delay doubles from 1 s to 30 s (reset after a connection that held 10 s). Notices go to stderr (`-q` silences them).
-- Last-Event-ID: the client sends it when the server has sent an `id:`, but the BeCounted SSE handler sends none and ignores the header. Events emitted while disconnected are lost, not replayed.
+- Last-Event-ID: the client sends it when the server has sent an `id:` (per-event streams do), but the BeCounted SSE handler ignores the header. Events emitted while disconnected are lost, not replayed.
 - Exit codes: Ctrl+C or SIGTERM exits 0; 401 exits 2 and 403 exits 3 with the server message, without retrying; other 4xx are not retried either. `--timeout` does not bound the stream (`--connect-timeout` still applies to each connection).
 - Limit: the connection cap per user is enforced server-side (503, retried).
 
 ```bash
 bctl events stream pc-hit
 bctl events stream --json | jq -r 'select(.type == "event") | .metadata'
+bctl events stream pc-hit --events --json | jq -c '{id, metadata}'
 ```
 
 #### Reading

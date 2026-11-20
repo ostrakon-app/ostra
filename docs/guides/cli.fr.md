@@ -160,9 +160,12 @@ bctl events stream commits
 
 # One JSON object per line, for jq
 bctl events stream commits --json | jq -r '.metadata.cmd'
+
+# Each event on its own, with its id and full metadata (debugging a hook)
+bctl events stream commits --events --json
 ```
 
-Une ligne par événement dans un terminal : heure, nom du trigger, résumé des métadonnées (un batch apparaît en une ligne `batch of <n> events`). `--json` (ou une sortie redirigée) écrit les messages du serveur au fil de l'eau, un par ligne. Les heartbeats ne sont jamais affichés. Après une coupure réseau ou un redémarrage du serveur, `bctl` se reconnecte avec un délai croissant (1 s à 30 s) et le signale sur stderr (`-q` le coupe). Le serveur ne numérote pas ses événements : la reprise par `Last-Event-ID` est impossible, ce qui s'est passé pendant la coupure n'est pas rejoué. Une erreur locale (le token rafraîchi ne peut pas être écrit sur disque) arrête avec le code 1 en nommant le fichier, sans nouvelle tentative. Ctrl+C s'arrête avec le code 0 ; un scope manquant sort en 3, une clé invalide ou expirée en 2 (lancer `bctl auth login`). `--timeout` ne s'applique pas au flux lui-même.
+Une ligne par événement dans un terminal : heure, nom du trigger, résumé des métadonnées (un batch apparaît en une ligne `batch of <n> events`). `--json` (ou une sortie redirigée) écrit les messages du serveur au fil de l'eau, un par ligne. Les heartbeats ne sont jamais affichés. Après une coupure réseau ou un redémarrage du serveur, `bctl` se reconnecte avec un délai croissant (1 s à 30 s) et le signale sur stderr (`-q` le coupe). Le serveur ne numérote pas ses événements : la reprise par `Last-Event-ID` est impossible, ce qui s'est passé pendant la coupure n'est pas rejoué. `--events` suit chaque événement individuellement (une ligne par événement, `--json` pour l'événement complet avec son `id` et ses `metadata`) au lieu des batchs agrégés, comme `tail -f` : le serveur plafonne chaque connexion (100 événements par seconde par défaut), affiche `server dropped <n> events` sur stderr quand il en écarte, et les événements envoyés à l'instant de la connexion peuvent être manqués. Une erreur locale (le token rafraîchi ne peut pas être écrit sur disque) arrête avec le code 1 en nommant le fichier, sans nouvelle tentative. Ctrl+C s'arrête avec le code 0 ; un scope manquant sort en 3, une clé invalide ou expirée en 2 (lancer `bctl auth login`). `--timeout` ne s'applique pas au flux lui-même.
 
 ## Quand préférer curl
 

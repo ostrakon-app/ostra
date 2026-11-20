@@ -22,7 +22,7 @@ import (
 	"github.com/hokanosekai/becounted/api/internal/cli/stream"
 )
 
-var eventsStreamJSON bool
+var eventsStreamJSON, eventsStreamEvents bool
 
 // streamOpts is the reconnect tuning of events stream. Tests shorten it.
 var streamOpts stream.Options
@@ -45,9 +45,17 @@ Human output is one line per event: time, trigger, metadata summary.
 object per line, as sent by the server, for jq. A batch ingest arrives as one
 batch_event line carrying the event count.
 
+--events switches to the per-event stream (?mode=events): one line per event
+with its id, trigger, time and full metadata (--json), meant to debug hooks and
+integrations like tail -f. The server caps it per connection (sse.event_stream_max_rate,
+100 events/s by default): above the cap events are dropped, and a notice with the
+count goes to stderr. A client that stays over the cap is disconnected and
+reconnects. Events sent in the instant you connect can be missed.
+
 On a network drop or a server restart the stream reconnects with a growing
 delay (1s to 30s); notices go to stderr. The server does not number its
-frames, so events emitted while disconnected are not replayed.
+frames, so events emitted while disconnected are not replayed (Last-Event-ID is
+not supported, also with --events).
 Ctrl+C stops the stream with exit code 0.`,
 	Args: cobra.MaximumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -72,10 +80,17 @@ Ctrl+C stops the stream with exit code 0.`,
 		asJSON := eventsStreamJSON || outFormat == "json"
 		names := &triggerNames{cache: map[string]string{}, fallback: fallback}
 
+		var query map[string]string
+		if eventsStreamEvents {
+			query = map[string]string{"mode": "events"}
+		}
 		open := func(ctx context.Context, lastID string) (*http.Response, error) {
-			return apiClient.Stream(ctx, path, nil, lastID)
+			return apiClient.Stream(ctx, path, query, lastID)
 		}
 		handle := func(ev stream.Event) error {
+			if ev.Type == "dropped" {
+				return noticeDropped(ev.Data)
+			}
 			if ev.Type != "event" {
 				// connected and heartbeat frames are protocol noise.
 				return nil
@@ -102,6 +117,18 @@ Ctrl+C stops the stream with exit code 0.`,
 		}
 		return err
 	},
+}
+
+// noticeDropped tells on stderr how many events the server did not deliver.
+func noticeDropped(data string) error {
+	var d struct {
+		Dropped int64 `json:"dropped"`
+	}
+	if json.Unmarshal([]byte(data), &d) != nil || d.Dropped == 0 || flagQuiet {
+		return nil
+	}
+	_, err := fmt.Fprintf(os.Stderr, "server dropped %d events (rate cap, see sse.event_stream_max_rate)\n", d.Dropped)
+	return err
 }
 
 // streamMessage is the subset of BroadcastMessage / BatchBroadcastMessage the
@@ -202,5 +229,6 @@ func (n *triggerNames) name(id string) string {
 }
 
 func init() {
+	eventsStreamCmd.Flags().BoolVar(&eventsStreamEvents, "events", false, "Follow each event individually (id, metadata) instead of aggregated batches")
 	eventsStreamCmd.Flags().BoolVar(&eventsStreamJSON, "json", false, "One JSON object per line (same as --output json)")
 }

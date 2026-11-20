@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -22,11 +24,15 @@ const streamFrames = ": hello\n\n" +
 	"event: event\ndata: {\"id\":\"1\",\"type\":\"event\",\"trigger_id\":\"" + testTrigger + "\",\"event_time\":\"2026-11-20T10:00:00Z\",\"metadata\":{\"b\":2,\"a\":\"x y\"}}\n\n" +
 	"event: event\ndata: {\"id\":\"2\",\"type\":\"batch_event\",\"trigger_id\":\"" + testTrigger + "\",\"event_count\":5,\"event_time\":\"2026-11-20T10:00:01Z\"}\n\n"
 
+// streamPayload is what the test server writes on each connection.
+var streamPayload = streamFrames
+
 type streamServer struct {
-	mu    sync.Mutex
-	paths []string
-	keys  []string
-	conns int
+	mu      sync.Mutex
+	queries []string
+	paths   []string
+	keys    []string
+	conns   int
 }
 
 // newStreamEnv serves streamFrames on the first connection (then drops it),
@@ -48,6 +54,7 @@ func newStreamEnv(t *testing.T, status int) (*streamServer, context.Context, con
 		}
 		s.mu.Lock()
 		s.paths = append(s.paths, r.URL.Path)
+		s.queries = append(s.queries, r.URL.RawQuery)
 		s.keys = append(s.keys, r.Header.Get("X-API-Key"))
 		s.conns++
 		n := s.conns
@@ -58,7 +65,7 @@ func newStreamEnv(t *testing.T, status int) (*streamServer, context.Context, con
 			return
 		}
 		w.Header().Set("Content-Type", "text/event-stream")
-		_, _ = w.Write([]byte(streamFrames))
+		_, _ = w.Write([]byte(streamPayload))
 		w.(http.Flusher).Flush()
 		if n >= 2 {
 			// Second connection delivered: end the command like Ctrl+C would.
@@ -76,6 +83,10 @@ func runStreamCmd(t *testing.T, ctx context.Context, args ...string) (string, er
 	t.Helper()
 	// cobra keeps the context of a subcommand between Execute calls.
 	eventsStreamCmd.SetContext(ctx)
+	t.Cleanup(func() {
+		eventsStreamCmd.SetContext(context.Background())
+		rootCmd.SetContext(context.Background())
+	})
 	rootCmd.SetArgs(append([]string{"events", "stream"}, args...))
 	var err error
 	out := captureStdout(t, func() { err = rootCmd.ExecuteContext(ctx) })
@@ -146,4 +157,71 @@ func TestEventsStream_AuthErrorsExitNonZero(t *testing.T) {
 		}
 		assert.Equal(t, 1, s.conns, "auth errors must not be retried")
 	}
+}
+
+// perEventFrames is what ?mode=events sends: an id: line per event and a dropped
+// notice when the server's rate cap refused some.
+const perEventFrames = "event: connected\ndata: {\"type\":\"connected\",\"client_id\":\"c\",\"subscriptions\":[]}\n\n" +
+	"id: 5d1c\nevent: event\ndata: {\"id\":\"5d1c\",\"type\":\"event\",\"trigger_id\":\"" + testTrigger + "\",\"event_time\":\"2026-11-20T10:00:00Z\",\"metadata\":{\"marker\":\"m-1\",\"n\":3}}\n\n" +
+	"event: dropped\ndata: {\"type\":\"dropped\",\"dropped\":7}\n\n"
+
+func useStreamPayload(t *testing.T, payload string) {
+	t.Helper()
+	old := streamPayload
+	streamPayload = payload
+	t.Cleanup(func() { streamPayload = old })
+}
+
+func TestEventsStream_EventsFlagAsksForPerEventMode(t *testing.T) {
+	t.Run("with --events", func(t *testing.T) {
+		useStreamPayload(t, perEventFrames)
+		s, ctx, _ := newStreamEnv(t, 0)
+		_, err := runStreamCmd(t, ctx, testTrigger, "--events", "--json")
+		require.NoError(t, err)
+		assert.Equal(t, "mode=events", s.queries[0])
+	})
+	t.Run("default stays aggregated", func(t *testing.T) {
+		s, ctx, _ := newStreamEnv(t, 0)
+		_, err := runStreamCmd(t, ctx, testTrigger, "--json")
+		require.NoError(t, err)
+		assert.Empty(t, s.queries[0])
+	})
+}
+
+func TestEventsStream_PerEventFramesHumanAndJSON(t *testing.T) {
+	useStreamPayload(t, perEventFrames)
+
+	_, ctx, _ := newStreamEnv(t, 0)
+	out, err := runStreamCmd(t, ctx, testTrigger, "--events", "--output", "table")
+	require.NoError(t, err)
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	require.Len(t, lines, 2, out) // 1 event x 2 connections; the dropped notice is not a line
+	assert.Contains(t, lines[0], "signups  marker=m-1 n=3")
+
+	_, ctx, _ = newStreamEnv(t, 0)
+	out, err = runStreamCmd(t, ctx, testTrigger, "--events", "--json")
+	require.NoError(t, err)
+	lines = strings.Split(strings.TrimSpace(out), "\n")
+	require.Len(t, lines, 2, out)
+	assert.JSONEq(t, `{"id":"5d1c","type":"event","trigger_id":"`+testTrigger+`","event_time":"2026-11-20T10:00:00Z","metadata":{"marker":"m-1","n":3}}`, lines[0])
+	assert.NotContains(t, out, "dropped")
+}
+
+func TestNoticeDropped(t *testing.T) {
+	read := func(data string) string {
+		old := os.Stderr
+		r, w, err := os.Pipe()
+		require.NoError(t, err)
+		os.Stderr = w
+		require.NoError(t, noticeDropped(data))
+		os.Stderr = old
+		require.NoError(t, w.Close())
+		out, err := io.ReadAll(r)
+		require.NoError(t, err)
+		return string(out)
+	}
+
+	assert.Contains(t, read(`{"type":"dropped","dropped":7}`), "server dropped 7 events")
+	assert.Empty(t, read(`{"type":"dropped","dropped":0}`))
+	assert.Empty(t, read(`not json`))
 }
