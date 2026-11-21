@@ -1,0 +1,86 @@
+package main
+
+import (
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/spf13/cobra"
+	"github.com/stretchr/testify/require"
+
+	"github.com/hokanosekai/becounted/api/internal/cli/client"
+)
+
+// recordedRequest is one request seen by the stubbed API.
+type recordedRequest struct {
+	Method string
+	Path   string
+	Body   string
+}
+
+type authMode int
+
+const (
+	authAPIKey authMode = iota
+	authJWT
+)
+
+// resetCommandTree puts every flag of cmd and its descendants back to default.
+func resetCommandTree(cmd *cobra.Command) {
+	resetFlagSet(cmd)
+	for _, c := range cmd.Commands() {
+		resetCommandTree(c)
+	}
+}
+
+// runAgainstStub runs bctl with args against a stubbed API. reply maps a
+// request to its status and JSON body. It returns the requests the stub saw,
+// stdout, and the command error.
+func runAgainstStub(t *testing.T, mode authMode, stdinData string, reply func(r *http.Request) (int, string), args ...string) ([]recordedRequest, string, error) {
+	t.Helper()
+	resetSendState(t)
+	resetCommandTree(tenantsCmd)
+	resetCommandTree(panesCmd)
+	stdin = strings.NewReader(stdinData)
+
+	var mu sync.Mutex
+	var seen []recordedRequest
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		seen = append(seen, recordedRequest{Method: r.Method, Path: r.URL.Path, Body: string(b)})
+		mu.Unlock()
+		status, body := reply(r)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(status)
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(srv.Close)
+	t.Setenv("BCTL_ENDPOINT", srv.URL)
+
+	switch mode {
+	case authAPIKey:
+		t.Setenv("BCTL_API_KEY", "sk_test")
+	case authJWT:
+		require.NoError(t, client.NewTokenStore(client.DefaultTokenPath()).Save(&client.Tokens{
+			AccessToken:  "jwt-token",
+			RefreshToken: "refresh",
+			ExpiresIn:    900,
+			SavedAt:      time.Now(),
+		}))
+	}
+
+	rootCmd.SetArgs(args)
+	var err error
+	out := captureStdout(t, func() { err = rootCmd.Execute() })
+	return seen, out, err
+}
+
+// replyWith answers every request with the same status and body.
+func replyWith(status int, body string) func(*http.Request) (int, string) {
+	return func(*http.Request) (int, string) { return status, body }
+}

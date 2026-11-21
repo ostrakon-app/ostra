@@ -159,9 +159,11 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 	}
 
 	if out != nil && len(respBody) > 0 {
-		if err := json.Unmarshal(respBody, out); err != nil {
+		if err := json.Unmarshal(respBody, out); err != nil && result.OK() {
 			return result, fmt.Errorf("decode response: %w", err)
 		}
+		// A non-2xx body is an error object: it does not fit the success type
+		// (a list for instance). The caller reads it from result.Body.
 	}
 
 	return result, nil

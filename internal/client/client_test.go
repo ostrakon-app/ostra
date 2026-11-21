@@ -111,3 +111,20 @@ func TestClient_TimeoutIsErrTimeout(t *testing.T) {
 	require.Error(t, err)
 	assert.ErrorIs(t, err, client.ErrTimeout)
 }
+
+// An error body is an object: decoding it into a list must not mask the
+// status, the caller renders the API error from resp.Body.
+func TestClient_ErrorBodyDoesNotFitListOut(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusForbidden)
+		_, _ = w.Write([]byte(`{"error":"forbidden","message":"insufficient permissions"}`))
+	}))
+	defer srv.Close()
+
+	c := client.New(srv.URL, nil)
+	var result []map[string]string
+	resp, err := c.Get("/tenants", nil, &result)
+	require.NoError(t, err)
+	assert.Equal(t, 403, resp.StatusCode)
+	assert.Contains(t, string(resp.Body), "insufficient permissions")
+}
