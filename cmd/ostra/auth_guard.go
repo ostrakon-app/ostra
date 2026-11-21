@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+
 	"github.com/spf13/cobra"
 
 	"github.com/hokanosekai/becounted/api/internal/cli/client"
@@ -12,6 +14,9 @@ const (
 	authRequirementKey = "bctl.auth.requirement"
 	// authRequirementJWT marks a command whose server route is JWT-only.
 	authRequirementJWT = "jwt"
+	// authRequirementMessageKey optionally replaces the generic JWT-required
+	// message, for commands whose reason is not the default one.
+	authRequirementMessageKey = "bctl.auth.requirement.message"
 )
 
 // checkJWTAuth returns an error when cmd declares a JWT-only requirement and
@@ -22,5 +27,9 @@ func checkJWTAuth(cmd *cobra.Command, c *client.Client) error {
 	if cmd.Annotations[authRequirementKey] != authRequirementJWT {
 		return nil
 	}
-	return c.RequireJWT()
+	err := c.RequireJWT()
+	if err != nil && cmd.Annotations[authRequirementMessageKey] != "" {
+		return errors.New(cmd.Annotations[authRequirementMessageKey])
+	}
+	return err
 }

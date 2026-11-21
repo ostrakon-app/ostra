@@ -1,0 +1,295 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/url"
+	"os"
+
+	"github.com/google/uuid"
+	"github.com/spf13/cobra"
+
+	"github.com/hokanosekai/becounted/api/internal/adapter/api/dto"
+	"github.com/hokanosekai/becounted/api/internal/cli/output"
+	"github.com/hokanosekai/becounted/api/internal/core/domain"
+)
+
+// panesAuthMessage is the local error of every panes command run with an API
+// key: the routes are JWT-only server-side.
+const panesAuthMessage = "panes require a login session (bctl auth login), API keys are not accepted"
+
+// paneAnnotations marks a panes command as JWT-only with the panes message.
+func paneAnnotations(csv bool) map[string]string {
+	a := map[string]string{
+		authRequirementKey:        authRequirementJWT,
+		authRequirementMessageKey: panesAuthMessage,
+	}
+	if csv {
+		a[outputCSVKey] = outputCSVSupported
+	}
+	return a
+}
+
+var panesCmd = &cobra.Command{
+	Use:   "panes",
+	Short: "Manage Explore panes (login session required)",
+}
+
+func paneRows(panes []dto.PaneResponse) [][]string {
+	rows := make([][]string, len(panes))
+	for i, p := range panes {
+		rows[i] = []string{p.ID.String(), p.Name, p.ScopeType, p.ScopeID.String(), string(p.Config.Viz), p.Config.Dimension, p.Width, fmt.Sprintf("%d", p.Position)}
+	}
+	return rows
+}
+
+var (
+	paneListTrigger string
+	paneListGroup   string
+)
+
+var panesListCmd = &cobra.Command{
+	Use:         "list",
+	Short:       "List your panes (all, or those of a trigger or a group)",
+	Annotations: paneAnnotations(true),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if paneListTrigger != "" && paneListGroup != "" {
+			return fmt.Errorf("--trigger and --group are mutually exclusive")
+		}
+		path := "/panes"
+		switch {
+		case paneListTrigger != "":
+			path = "/triggers/" + url.PathEscape(paneListTrigger) + "/panes"
+		case paneListGroup != "":
+			path = "/groups/" + url.PathEscape(paneListGroup) + "/panes"
+		}
+
+		var resp []dto.PaneResponse
+		httpResp, err := apiClient.Get(path, nil, &resp)
+		if err != nil {
+			return err
+		}
+		if httpResp.StatusCode != 200 {
+			return handleAPIError(httpResp)
+		}
+
+		if outFormat == "json" {
+			return output.NewJSONFormatter(os.Stdout, flagQuiet).WriteList(resp, nil)
+		}
+		headers := []string{"ID", "Name", "Scope", "Scope ID", "Viz", "Dimension", "Width", "Position"}
+		if outFormat == "csv" {
+			return output.NewCSVFormatter(os.Stdout).WriteTable(headers, paneRows(resp))
+		}
+		if err := output.NewTableFormatter(os.Stdout).WriteTable(headers, paneRows(resp)); err != nil {
+			return err
+		}
+		if !flagQuiet {
+			fmt.Printf("%d pane(s)\n", len(resp))
+		}
+		return nil
+	},
+}
+
+// paneConfigFlags registers the flags that map onto the fields of a pane
+// config; create and update share them.
+func paneConfigFlags(cmd *cobra.Command) {
+	f := cmd.Flags()
+	f.String("viz", "", "Visualization: heatmap, punchcard, map, bars, donut, cols, line, table, stack")
+	f.String("dimension", "", "Dimension, e.g. metadata.hour")
+	f.String("cross", "", "Second dimension (empty clears it)")
+	f.String("range", "", "Range: 1h, 6h, 24h, 7d, 30d (empty follows the page)")
+	f.String("interval", "", "Bucket size: 1m, 5m, 30m, 1h, 6h, 1d")
+	f.String("filters", "", "Filters as a JSON object")
+}
+
+// applyPaneConfigFlags overlays the config flags that were passed onto cfg.
+func applyPaneConfigFlags(cmd *cobra.Command, cfg *domain.PaneConfig) error {
+	f := cmd.Flags()
+	if f.Changed("viz") {
+		v, _ := f.GetString("viz")
+		cfg.Viz = domain.PaneViz(v)
+	}
+	if f.Changed("dimension") {
+		cfg.Dimension, _ = f.GetString("dimension")
+	}
+	if f.Changed("cross") {
+		cfg.Cross, _ = f.GetString("cross")
+	}
+	if f.Changed("range") {
+		v, _ := f.GetString("range")
+		cfg.Range = domain.PaneRange(v)
+	}
+	if f.Changed("interval") {
+		v, _ := f.GetString("interval")
+		cfg.Interval = domain.PaneInterval(v)
+	}
+	if f.Changed("filters") {
+		raw, _ := f.GetString("filters")
+		var filters map[string]any
+		if err := json.Unmarshal([]byte(raw), &filters); err != nil {
+			return fmt.Errorf("--filters must be a JSON object: %w", err)
+		}
+		cfg.Filters = filters
+	}
+	return nil
+}
+
+func paneConfigChanged(cmd *cobra.Command) bool {
+	for _, name := range []string{"viz", "dimension", "cross", "range", "interval", "filters"} {
+		if cmd.Flags().Changed(name) {
+			return true
+		}
+	}
+	return false
+}
+
+var (
+	paneCreateTrigger string
+	paneCreateGroup   string
+	paneCreateName    string
+)
+
+var panesCreateCmd = &cobra.Command{
+	Use:         "create",
+	Short:       "Create a pane on a trigger or a group",
+	Annotations: paneAnnotations(false),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if (paneCreateTrigger == "") == (paneCreateGroup == "") {
+			return fmt.Errorf("pass exactly one of --trigger or --group")
+		}
+		scopeType, scopeID := string(domain.PaneScopeTrigger), paneCreateTrigger
+		if paneCreateGroup != "" {
+			scopeType, scopeID = string(domain.PaneScopeGroup), paneCreateGroup
+		}
+		id, err := uuid.Parse(scopeID)
+		if err != nil {
+			return fmt.Errorf("invalid %s id: %w", scopeType, err)
+		}
+
+		var cfg domain.PaneConfig
+		if err := applyPaneConfigFlags(cmd, &cfg); err != nil {
+			return err
+		}
+
+		body := dto.CreatePaneRequest{ScopeType: scopeType, ScopeID: id, Name: paneCreateName, Config: cfg}
+		var resp dto.PaneResponse
+		httpResp, err := apiClient.Post("/panes", body, &resp)
+		if err != nil {
+			return err
+		}
+		if httpResp.StatusCode != 201 {
+			return handleAPIError(httpResp)
+		}
+
+		if flagQuiet {
+			fmt.Println(resp.ID)
+			return nil
+		}
+		if outFormat == "json" {
+			return output.NewJSONFormatter(os.Stdout, false).WriteObject(resp)
+		}
+		fmt.Printf("Created pane %s (%s)\n", resp.Name, resp.ID)
+		return nil
+	},
+}
+
+var panesUpdateCmd = &cobra.Command{
+	Use:   "update <id>",
+	Short: "Update a pane",
+	Long: "Update a pane. The API replaces the whole config, so when a config flag is passed " +
+		"bctl reads the current config (GET /panes) and sends it back with your changes.",
+	Args:        cobra.ExactArgs(1),
+	Annotations: paneAnnotations(false),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		body := patchBody{}
+		body.SetStringDirect(cmd, "name", "name")
+		body.SetStringDirect(cmd, "width", "width")
+
+		if paneConfigChanged(cmd) {
+			var panes []dto.PaneResponse
+			httpResp, err := apiClient.Get("/panes", nil, &panes)
+			if err != nil {
+				return err
+			}
+			if httpResp.StatusCode != 200 {
+				return handleAPIError(httpResp)
+			}
+			var current *dto.PaneResponse
+			for i := range panes {
+				if panes[i].ID.String() == args[0] {
+					current = &panes[i]
+					break
+				}
+			}
+			if current == nil {
+				return newExitError(4, "not_found", "pane not found")
+			}
+			cfg := current.Config
+			if err := applyPaneConfigFlags(cmd, &cfg); err != nil {
+				return err
+			}
+			body["config"] = cfg
+		}
+
+		if len(body) == 0 {
+			return fmt.Errorf("no fields to update — use flags like --name, --width, --viz, --dimension")
+		}
+
+		var resp dto.PaneResponse
+		httpResp, err := apiClient.Patch("/panes/"+url.PathEscape(args[0]), body, &resp)
+		if err != nil {
+			return err
+		}
+		if httpResp.StatusCode != 200 {
+			return handleAPIError(httpResp)
+		}
+
+		if outFormat == "json" {
+			return output.NewJSONFormatter(os.Stdout, flagQuiet).WriteObject(resp)
+		}
+		fmt.Printf("Updated pane %s\n", resp.ID)
+		return nil
+	},
+}
+
+var panesDeleteCmd = &cobra.Command{
+	Use:         "delete <id>",
+	Short:       "Delete a pane",
+	Args:        cobra.ExactArgs(1),
+	Annotations: paneAnnotations(false),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		httpResp, err := apiClient.Delete("/panes/"+url.PathEscape(args[0]), nil, nil)
+		if err != nil {
+			return err
+		}
+		if httpResp.StatusCode != 200 && httpResp.StatusCode != 204 {
+			return handleAPIError(httpResp)
+		}
+
+		if !flagQuiet {
+			fmt.Printf("Deleted pane %s\n", args[0])
+		}
+		return nil
+	},
+}
+
+func init() {
+	panesListCmd.Flags().StringVar(&paneListTrigger, "trigger", "", "Only the panes of this trigger")
+	panesListCmd.Flags().StringVar(&paneListGroup, "group", "", "Only the panes of this group")
+
+	panesCreateCmd.Flags().StringVar(&paneCreateTrigger, "trigger", "", "Trigger to attach the pane to (scope_type trigger)")
+	panesCreateCmd.Flags().StringVar(&paneCreateGroup, "group", "", "Group to attach the pane to (scope_type group)")
+	panesCreateCmd.Flags().StringVar(&paneCreateName, "name", "", "Pane name (required)")
+	panesCreateCmd.MarkFlagRequired("name")
+	paneConfigFlags(panesCreateCmd)
+	for _, req := range []string{"viz", "dimension", "interval"} {
+		panesCreateCmd.MarkFlagRequired(req)
+	}
+
+	panesUpdateCmd.Flags().String("name", "", "Pane name")
+	panesUpdateCmd.Flags().String("width", "", "Width: half or full")
+	paneConfigFlags(panesUpdateCmd)
+
+	panesCmd.AddCommand(panesListCmd, panesCreateCmd, panesUpdateCmd, panesDeleteCmd)
+	rootCmd.AddCommand(panesCmd)
+}
