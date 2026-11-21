@@ -122,7 +122,7 @@ bctl logout --all             # POST /auth/logout-all, then removes the local to
 - Tokens are written to `~/.config/bctl/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
 - `register` prints the OSP but **does not store it**: keep it, it is the only way back in.
 - **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `bctl login` again. API-key auth is never refreshed.
-- **JWT-only commands are checked locally.** `bctl auth rotate` and every `bctl api-keys` command fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
+- **JWT-only commands are checked locally.** `bctl auth rotate`, every `bctl api-keys` command and every `bctl panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
 
 ### Agent flow (API key)
 
@@ -183,7 +183,7 @@ An unknown `--output` value is not rejected: commands that render tables print t
 
 ### CSV
 
-CSV exists for tabular commands only: `triggers list`, `triggers metadata`, `events list`, `events stats`, `groups list`, `groups triggers`, `groups stats`, `api-keys list`, `account usage`, `config list`.
+CSV exists for tabular commands only: `triggers list`, `triggers metadata`, `events list`, `events stats`, `groups list`, `groups triggers`, `groups stats`, `tenants list`, `tenants members list`, `tenants invitations list`, `panes list`, `api-keys list`, `account usage`, `config list`.
 
 Any other command fails with `csv output is not supported for this command` (exit 1) instead of silently printing a table. This applies whether csv comes from `--output`, the config file or `BCTL_OUTPUT`.
 
@@ -219,10 +219,11 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | Command | Output |
 |---------|--------|
 | `register`, `auth rotate` | the OSP only |
-| `triggers create`, `groups create` | the created ID only |
+| `triggers create`, `groups create`, `tenants create`, `panes create` | the created ID only |
+| `tenants invitations create` | the invitation token only |
 | `api-keys create` | the key only |
 | `version` | the version only |
-| `login`, `logout`, `events send`, `delete`, `revoke` | nothing |
+| `login`, `logout`, `events send`, `delete`, `revoke`, `leave`, `remove`, `accept`, `set-role` | nothing |
 | list commands (json) | bare JSON array, no envelope |
 
 ### Exit codes
@@ -377,6 +378,52 @@ Batch output: `Accepted <n>/<total> events` (or JSON with `--output json`).
 - `list` (table): ID (8 chars), Name, Color, Icon, Triggers, Events.
 - `groups update` needs at least one flag.
 
+### Tenants
+
+Routes under `/tenants`, JWT or API key (each route checks its scope or the role in the tenant). Tenant, member and invitation IDs are printed in full, so they can be pasted into the next command.
+
+| Command | Route | Flags |
+|---------|-------|-------|
+| `bctl tenants list` | `GET /tenants` | — |
+| `bctl tenants get <id>` | `GET /tenants/:id` | — |
+| `bctl tenants create` | `POST /tenants` | `--name` (required), `--slug`, `--description`, `--color` |
+| `bctl tenants update <id>` | `PATCH /tenants/:id` | `--name`, `--description`, `--color` |
+| `bctl tenants delete <id>` | `DELETE /tenants/:id` | `--yes` / `-y` (skip confirmation), `--transfer-triggers` |
+| `bctl tenants leave <tenant>` | `POST /tenants/:id/leave` | — |
+| `bctl tenants members list <tenant>` | `GET /tenants/:id/members` | — |
+| `bctl tenants members set-role <tenant> <member> <role>` | `PATCH /tenants/:id/members/:mid` | — |
+| `bctl tenants members remove <tenant> <member>` | `DELETE /tenants/:id/members/:mid` | — |
+| `bctl tenants invitations list <tenant>` | `GET /tenants/:id/invitations` | — |
+| `bctl tenants invitations create <tenant>` | `POST /tenants/:id/invitations` | `--role` (admin, member, viewer; default member), `--expires-in <hours>` (default 168) |
+| `bctl tenants invitations revoke <tenant> <invitation>` | `DELETE /tenants/:id/invitations/:iid` | — |
+| `bctl tenants invitations show <token>` | `GET /tenants/invitations/:token` | — |
+| `bctl tenants invitations accept <token>` | `POST /tenants/invitations/:token/accept` | — |
+
+- `<member>` is the **member ID** (first column of `members list`), not the account ID. Roles are `admin`, `member`, `viewer`; the owner cannot be changed, removed or leave.
+- `delete` is owner-only and always asks `[y/N]` on stdin unless `--yes` is given (an unanswered prompt cancels, exit 0, nothing is sent). Without `--transfer-triggers` the tenant's triggers are deleted with their events; with it they move to your personal account (409 `trigger_name_conflict` if a name is already taken there).
+- `update` needs at least one flag. `--description ""` and `--color ""` clear the value (sent as an empty string, the API cannot tell a JSON `null` from an absent field there). An empty `--name` fails locally.
+- `invitations create` prints the token, the in-app link path (`/#/invitations/<token>`) and the accept command. The token is only shown at creation; `list` shows a preview, the expiry and a status (`pending`, `used`, `expired`).
+- `invitations show` previews the tenant, the role and the expiry before accepting.
+- A 403 (missing scope, insufficient role) prints the API message and exits 3.
+
+### Panes
+
+Explore panes (saved charts of a trigger or a group). The routes are **JWT-only**: with an API key every `panes` command fails locally before any request, exit 3, `panes require a login session (bctl auth login), API keys are not accepted`.
+
+| Command | Route | Flags |
+|---------|-------|-------|
+| `bctl panes list` | `GET /panes` | — |
+| `bctl panes list --trigger <id>` | `GET /triggers/:id/panes` | — |
+| `bctl panes list --group <id>` | `GET /groups/:id/panes` | — |
+| `bctl panes create` | `POST /panes` | `--trigger <id>` or `--group <id>` (exactly one), `--name`, `--viz`, `--dimension`, `--interval` (required), `--cross`, `--range`, `--filters '<json>'` |
+| `bctl panes update <id>` | `PATCH /panes/:id` | `--name`, `--width half\|full`, `--viz`, `--dimension`, `--cross`, `--range`, `--interval`, `--filters` |
+| `bctl panes delete <id>` | `DELETE /panes/:id` | — |
+
+- `list` (table) ends with a `<n> pane(s)` line; `--trigger` and `--group` are mutually exclusive.
+- Config flags map onto the pane `config` (`viz`, `dimension`, `cross`, `range`, `interval`, `filters`); `--filters` takes a JSON object. `viz`: `heatmap`, `punchcard`, `map`, `bars`, `donut`, `cols`, `line`, `table`, `stack`. `interval`: `1m`, `5m`, `30m`, `1h`, `6h`, `1d`. `range`: `1h`, `6h`, `24h`, `7d`, `30d`, or empty to follow the page.
+- The API replaces the whole config on update: when a config flag is passed, `update` first reads the pane (`GET /panes`) and sends its config back with your changes, so unchanged fields stay. `--cross ""` clears the cross dimension.
+- Reordering panes (`PUT .../panes/order`) is not in bctl.
+
 ### API keys
 
 All three commands need JWT auth (`bctl login`).
@@ -426,6 +473,8 @@ The version comes from `main.Version` (set at build with `-ldflags`, `dev` other
 | flag omitted | field absent |
 
 Fields: `name`, `color`, `description`, `group` (as `group_id`), `tags` (empty becomes `null`, otherwise split on commas).
+
+`tenants update` sends plain values (an empty string clears `description` and `color`), see [Tenants](#tenants).
 
 `groups update` sends the same three-state values for `name` and `color`. An icon is required and cannot be cleared: `--icon ""` fails locally (exit 1, `an icon cannot be cleared: pass an icon name`) without any request.
 

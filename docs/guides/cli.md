@@ -184,6 +184,55 @@ bctl events stream commits --events --json
 
 A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `bctl` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. `--events` follows each event individually (one line per event, `--json` for the full event with its `id` and `metadata`) instead of aggregated batches, like `tail -f`: the server caps it per connection (100 events per second by default), prints `server dropped <n> events` on stderr when it drops some, and events sent in the instant you connect can be missed. A local failure (the refreshed token cannot be written to disk) stops with exit code 1 and names the file, with no retry. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad or expired key 2 (run `bctl auth login`). `--timeout` does not apply to the stream itself.
 
+## Manage organizations
+
+`bctl tenants` covers organizations, their members and their invitations, with the same routes as the app (see [Organizations (Tenants)](/docs/guides/tenants)). It works with a login session or an API key, each route checking its scope or your role in the organization: a refusal prints the API message and exits with code 3.
+
+```bash
+# Organizations you belong to, then one in detail
+bctl tenants list
+bctl tenants get "$TENANT"
+
+# Create, rename, delete (asks for confirmation, --yes for scripts)
+bctl tenants create --name "Acme" --color "#6366f1"
+bctl tenants update "$TENANT" --name "Acme Corp"
+bctl tenants delete "$TENANT" --transfer-triggers
+
+# Members: the first column of "members list" is the member id
+bctl tenants members list "$TENANT"
+bctl tenants members set-role "$TENANT" "$MEMBER" viewer
+bctl tenants members remove "$TENANT" "$MEMBER"
+bctl tenants leave "$TENANT"
+
+# Invitations: create prints the token and the link, the invitee accepts
+bctl tenants invitations create "$TENANT" --role member --expires-in 48
+bctl tenants invitations list "$TENANT"
+bctl tenants invitations revoke "$TENANT" "$INVITATION"
+bctl tenants invitations show "$TOKEN"
+bctl tenants invitations accept "$TOKEN"
+```
+
+`tenants delete` asks `[y/N]` unless you pass `--yes`; without `--transfer-triggers` the triggers are deleted with their events. `--description ""` and `--color ""` clear the value. The owner cannot leave: delete the organization instead.
+
+## Manage panes
+
+`bctl panes` lists, creates, updates and deletes the Explore panes (see [Panes](/docs/guides/panes)). Panes are JWT only: with an API key, every `bctl panes` command fails locally with `panes require a login session (bctl auth login), API keys are not accepted` (exit code 3), run `bctl login` first.
+
+```bash
+# All your panes, or those of one trigger or group
+bctl panes list
+bctl panes list --trigger "$TRIGGER"
+bctl panes list --group "$GROUP"
+
+# Create, change, delete
+bctl panes create --trigger "$TRIGGER" --name "Hourly activity" \
+  --viz heatmap --dimension metadata.hour --cross metadata.weekday --interval 1h
+bctl panes update "$PANE" --width full --range 7d
+bctl panes delete "$PANE"
+```
+
+`panes update` keeps the fields of the config you do not pass (it reads the pane first, the API replaces the whole config). Reordering panes is only available in the app.
+
 ## When to prefer curl
 
 - A server or container where you cannot install anything: `curl` is enough, it is the same API.

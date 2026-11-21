@@ -184,6 +184,55 @@ bctl events stream commits --events --json
 
 Une ligne par événement dans un terminal : heure, nom du trigger, résumé des métadonnées (un batch apparaît en une ligne `batch of <n> events`). `--json` (ou une sortie redirigée) écrit les messages du serveur au fil de l'eau, un par ligne. Les heartbeats ne sont jamais affichés. Après une coupure réseau ou un redémarrage du serveur, `bctl` se reconnecte avec un délai croissant (1 s à 30 s) et le signale sur stderr (`-q` le coupe). Le serveur ne numérote pas ses événements : la reprise par `Last-Event-ID` est impossible, ce qui s'est passé pendant la coupure n'est pas rejoué. `--events` suit chaque événement individuellement (une ligne par événement, `--json` pour l'événement complet avec son `id` et ses `metadata`) au lieu des batchs agrégés, comme `tail -f` : le serveur plafonne chaque connexion (100 événements par seconde par défaut), affiche `server dropped <n> events` sur stderr quand il en écarte, et les événements envoyés à l'instant de la connexion peuvent être manqués. Une erreur locale (le token rafraîchi ne peut pas être écrit sur disque) arrête avec le code 1 en nommant le fichier, sans nouvelle tentative. Ctrl+C s'arrête avec le code 0 ; un scope manquant sort en 3, une clé invalide ou expirée en 2 (lancer `bctl auth login`). `--timeout` ne s'applique pas au flux lui-même.
 
+## Gérer les organisations
+
+`bctl tenants` couvre les organisations, leurs membres et leurs invitations, avec les mêmes routes que l'app (voir [Organisations (Tenants)](/docs/guides/tenants)). Il fonctionne avec une session de connexion ou une clé API, chaque route vérifiant son scope ou votre rôle dans l'organisation : un refus affiche le message de l'API et sort avec le code 3.
+
+```bash
+# Organizations you belong to, then one in detail
+bctl tenants list
+bctl tenants get "$TENANT"
+
+# Create, rename, delete (asks for confirmation, --yes for scripts)
+bctl tenants create --name "Acme" --color "#6366f1"
+bctl tenants update "$TENANT" --name "Acme Corp"
+bctl tenants delete "$TENANT" --transfer-triggers
+
+# Members: the first column of "members list" is the member id
+bctl tenants members list "$TENANT"
+bctl tenants members set-role "$TENANT" "$MEMBER" viewer
+bctl tenants members remove "$TENANT" "$MEMBER"
+bctl tenants leave "$TENANT"
+
+# Invitations: create prints the token and the link, the invitee accepts
+bctl tenants invitations create "$TENANT" --role member --expires-in 48
+bctl tenants invitations list "$TENANT"
+bctl tenants invitations revoke "$TENANT" "$INVITATION"
+bctl tenants invitations show "$TOKEN"
+bctl tenants invitations accept "$TOKEN"
+```
+
+`tenants delete` demande `[y/N]` sauf avec `--yes` ; sans `--transfer-triggers`, les triggers sont supprimés avec leurs événements. `--description ""` et `--color ""` effacent la valeur. Le propriétaire ne peut pas quitter : supprimez l'organisation à la place.
+
+## Gérer les panes
+
+`bctl panes` liste, crée, modifie et supprime les panes d'Explore (voir [Panes](/docs/guides/panes)). Les panes sont réservés au JWT : avec une clé API, chaque commande `bctl panes` échoue en local avec `panes require a login session (bctl auth login), API keys are not accepted` (code de sortie 3), lancez d'abord `bctl login`.
+
+```bash
+# All your panes, or those of one trigger or group
+bctl panes list
+bctl panes list --trigger "$TRIGGER"
+bctl panes list --group "$GROUP"
+
+# Create, change, delete
+bctl panes create --trigger "$TRIGGER" --name "Hourly activity" \
+  --viz heatmap --dimension metadata.hour --cross metadata.weekday --interval 1h
+bctl panes update "$PANE" --width full --range 7d
+bctl panes delete "$PANE"
+```
+
+`panes update` conserve les champs de la config que vous ne passez pas (il lit d'abord le pane, l'API remplace toute la config). Le réordonnancement des panes n'existe que dans l'app.
+
 ## Quand préférer curl
 
 - Un serveur ou un conteneur où vous ne pouvez rien installer : `curl` suffit, c'est la même API.
