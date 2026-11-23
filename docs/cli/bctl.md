@@ -401,6 +401,7 @@ Routes under `/tenants`, JWT or API key (each route checks its scope or the role
 
 - `<member>` is the **member ID** (first column of `members list`), not the account ID. Roles are `admin`, `member`, `viewer`; the owner cannot be changed, removed or leave.
 - `delete` is owner-only and always asks `[y/N]` on stdin unless `--yes` is given (an unanswered prompt cancels, exit 0, nothing is sent). Without `--transfer-triggers` the tenant's triggers are deleted with their events; with it they move to your personal account (409 `trigger_name_conflict` if a name is already taken there).
+- Flag naming: `tenants delete` skips its confirmation with `--yes` / `-y`, while `triggers delete` and `groups delete` use `--force`. The two names are not interchangeable, mind it in scripts.
 - `update` needs at least one flag. `--description ""` and `--color ""` clear the value (sent as an empty string, the API cannot tell a JSON `null` from an absent field there). An empty `--name` fails locally.
 - `invitations create` prints the token, the in-app link path (`/#/invitations/<token>`) and the accept command. The token is only shown at creation; `list` shows a preview, the expiry and a status (`pending`, `used`, `expired`).
 - `invitations show` previews the tenant, the role and the expiry before accepting.
