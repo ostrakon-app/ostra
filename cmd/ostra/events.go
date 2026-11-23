@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/spf13/cobra"
 
@@ -91,6 +92,7 @@ var (
 	statsTo       string
 	statsInterval string
 	statsFilter   string
+	statsMeasure  string
 )
 
 var eventsStatsCmd = &cobra.Command{
@@ -106,6 +108,7 @@ var eventsStatsCmd = &cobra.Command{
 			"to":       statsTo,
 			"interval": statsInterval,
 			"filter":   statsFilter,
+			"measure":  statsMeasure,
 		}
 
 		var resp dto.StatsResponse
@@ -123,23 +126,50 @@ var eventsStatsCmd = &cobra.Command{
 			return f.WriteObject(resp)
 		case "csv":
 			f := output.NewCSVFormatter(os.Stdout)
-			rows := make([][]string, len(resp.Buckets))
-			for i, b := range resp.Buckets {
-				rows[i] = []string{b.Time, fmt.Sprintf("%d", b.Count)}
-			}
-			return f.WriteTable([]string{"Time", "Count"}, rows)
+			header, rows := statsRows(resp)
+			return f.WriteTable(header, rows)
 		default:
 			fmt.Printf("Trigger: %s\n", resp.TriggerID)
 			fmt.Printf("Period:  %s → %s\n", resp.From, resp.To)
-			fmt.Printf("Total:   %d\n\n", resp.Total)
-			f := output.NewTableFormatter(os.Stdout)
-			rows := make([][]string, len(resp.Buckets))
-			for i, b := range resp.Buckets {
-				rows[i] = []string{b.Time, fmt.Sprintf("%d", b.Count)}
+			if resp.TotalValue != nil {
+				fmt.Printf("Measure: %s\n", resp.Measure)
+				fmt.Printf("Sum:     %s\n", formatMeasureValue(*resp.TotalValue))
+				fmt.Printf("Events:  %d\n\n", resp.Total)
+			} else {
+				fmt.Printf("Total:   %d\n\n", resp.Total)
 			}
-			return f.WriteTable([]string{"Time", "Count"}, rows)
+			f := output.NewTableFormatter(os.Stdout)
+			header, rows := statsRows(resp)
+			return f.WriteTable(header, rows)
 		}
 	},
+}
+
+// statsRows lays out the buckets: Time and Count, plus Value with --measure sum:<key>
+// (Count is then the number of events summed).
+func statsRows(resp dto.StatsResponse) ([]string, [][]string) {
+	summed := resp.TotalValue != nil
+	header := []string{"Time", "Count"}
+	if summed {
+		header = append(header, "Value")
+	}
+	rows := make([][]string, len(resp.Buckets))
+	for i, b := range resp.Buckets {
+		rows[i] = []string{b.Time, fmt.Sprintf("%d", b.Count)}
+		if summed {
+			value := ""
+			if b.Value != nil {
+				value = formatMeasureValue(*b.Value)
+			}
+			rows[i] = append(rows[i], value)
+		}
+	}
+	return header, rows
+}
+
+// formatMeasureValue prints a sum without exponent or trailing zeros.
+func formatMeasureValue(v float64) string {
+	return strconv.FormatFloat(v, 'f', -1, 64)
 }
 
 func init() {
@@ -156,6 +186,7 @@ func init() {
 	eventsStatsCmd.Flags().StringVar(&statsTo, "to", "", "End time")
 	eventsStatsCmd.Flags().StringVar(&statsInterval, "interval", "", "Bucket interval (e.g. 5m, 1h)")
 	eventsStatsCmd.Flags().StringVar(&statsFilter, "filter", "", "Metadata filter (JSON)")
+	eventsStatsCmd.Flags().StringVar(&statsMeasure, "measure", "", "Measure: count (default) or sum:<metadata key> (e.g. sum:cost_usd)")
 
 	eventsCmd.AddCommand(eventsSendCmd, eventsListCmd, eventsStatsCmd, eventsStreamCmd)
 	rootCmd.AddCommand(eventsCmd)

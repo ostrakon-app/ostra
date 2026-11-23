@@ -19,6 +19,7 @@ import (
 type recordedRequest struct {
 	Method string
 	Path   string
+	Query  string
 	Body   string
 }
 
@@ -52,7 +53,7 @@ func runAgainstStub(t *testing.T, mode authMode, stdinData string, reply func(r 
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(r.Body)
 		mu.Lock()
-		seen = append(seen, recordedRequest{Method: r.Method, Path: r.URL.Path, Body: string(b)})
+		seen = append(seen, recordedRequest{Method: r.Method, Path: r.URL.Path, Query: r.URL.RawQuery, Body: string(b)})
 		mu.Unlock()
 		status, body := reply(r)
 		w.Header().Set("Content-Type", "application/json")
