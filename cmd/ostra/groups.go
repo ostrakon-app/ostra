@@ -92,8 +92,10 @@ var (
 )
 
 var groupsCreateCmd = &cobra.Command{
-	Use:   "create",
-	Short: "Create a group",
+	Use:     "create [name]",
+	Short:   "Create a group",
+	Args:    cobra.MaximumNArgs(1),
+	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		body := dto.CreateGroupRequest{
 			Name:  groupCreateName,
@@ -302,7 +304,7 @@ var groupsStatsCmd = &cobra.Command{
 }
 
 func init() {
-	groupsCreateCmd.Flags().StringVar(&groupCreateName, "name", "", "Group name (required)")
+	groupsCreateCmd.Flags().StringVar(&groupCreateName, "name", "", "Group name (required, or pass it as an argument)")
 	groupsCreateCmd.MarkFlagRequired("name")
 	groupsCreateCmd.Flags().StringVar(&groupCreateColor, "color", "", "Color hex code (required)")
 	groupsCreateCmd.MarkFlagRequired("color")

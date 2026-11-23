@@ -109,8 +109,10 @@ var (
 )
 
 var tenantsCreateCmd = &cobra.Command{
-	Use:   "create",
-	Short: "Create a tenant",
+	Use:     "create [name]",
+	Short:   "Create a tenant",
+	Args:    cobra.MaximumNArgs(1),
+	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		body := dto.CreateTenantRequest{
 			Name:  tenantCreateName,
@@ -502,7 +504,7 @@ var tenantsInvitationsAcceptCmd = &cobra.Command{
 }
 
 func init() {
-	tenantsCreateCmd.Flags().StringVar(&tenantCreateName, "name", "", "Tenant name (required)")
+	tenantsCreateCmd.Flags().StringVar(&tenantCreateName, "name", "", "Tenant name (required, or pass it as an argument)")
 	tenantsCreateCmd.MarkFlagRequired("name")
 	tenantsCreateCmd.Flags().StringVar(&tenantCreateSlug, "slug", "", "URL slug (3-50 lowercase alphanumerics and hyphens, generated when omitted)")
 	tenantsCreateCmd.Flags().StringVar(&tenantCreateDescription, "description", "", "Description")

@@ -121,8 +121,10 @@ var (
 )
 
 var triggersCreateCmd = &cobra.Command{
-	Use:   "create",
-	Short: "Create a trigger",
+	Use:     "create [name]",
+	Short:   "Create a trigger",
+	Args:    cobra.MaximumNArgs(1),
+	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		body := dto.CreateTriggerRequest{
 			Name: triggerCreateName,
@@ -286,7 +288,7 @@ var triggersMetadataCmd = &cobra.Command{
 }
 
 func init() {
-	triggersCreateCmd.Flags().StringVar(&triggerCreateName, "name", "", "Trigger name (required)")
+	triggersCreateCmd.Flags().StringVar(&triggerCreateName, "name", "", "Trigger name (required, or pass it as an argument)")
 	triggersCreateCmd.MarkFlagRequired("name")
 	triggersCreateCmd.Flags().StringVar(&triggerCreateColor, "color", "", "Color hex code")
 	triggersCreateCmd.Flags().StringVar(&triggerCreateDesc, "description", "", "Description")
