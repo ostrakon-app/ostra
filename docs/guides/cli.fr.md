@@ -194,7 +194,7 @@ bctl tenants list
 bctl tenants get "$TENANT"
 
 # Create, rename, delete (asks for confirmation, --yes for scripts)
-bctl tenants create --name "Acme" --color "#6366f1"
+bctl tenants create "Acme" --color "#6366f1"
 bctl tenants update "$TENANT" --name "Acme Corp"
 bctl tenants delete "$TENANT" --transfer-triggers
 
@@ -212,7 +212,7 @@ bctl tenants invitations show "$TOKEN"
 bctl tenants invitations accept "$TOKEN"
 ```
 
-`tenants delete` demande `[y/N]` sauf avec `--yes` ; sans `--transfer-triggers`, les triggers sont supprimés avec leurs événements. `--description ""` et `--color ""` effacent la valeur. Le propriétaire ne peut pas quitter : supprimez l'organisation à la place.
+`tenants create` prend le nom en argument, `--name` fonctionne toujours (les deux avec des valeurs différentes est une erreur). `tenants delete` demande `[y/N]` sauf avec `--yes` ; sans `--transfer-triggers`, les triggers sont supprimés avec leurs événements. `--description ""` et `--color ""` effacent la valeur. Le propriétaire ne peut pas quitter : supprimez l'organisation à la place.
 
 ## Gérer les panes
 

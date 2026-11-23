@@ -194,7 +194,7 @@ bctl tenants list
 bctl tenants get "$TENANT"
 
 # Create, rename, delete (asks for confirmation, --yes for scripts)
-bctl tenants create --name "Acme" --color "#6366f1"
+bctl tenants create "Acme" --color "#6366f1"
 bctl tenants update "$TENANT" --name "Acme Corp"
 bctl tenants delete "$TENANT" --transfer-triggers
 
@@ -212,7 +212,7 @@ bctl tenants invitations show "$TOKEN"
 bctl tenants invitations accept "$TOKEN"
 ```
 
-`tenants delete` asks `[y/N]` unless you pass `--yes`; without `--transfer-triggers` the triggers are deleted with their events. `--description ""` and `--color ""` clear the value. The owner cannot leave: delete the organization instead.
+`tenants create` takes the name as an argument, `--name` still works (both with different values is an error). `tenants delete` asks `[y/N]` unless you pass `--yes`; without `--transfer-triggers` the triggers are deleted with their events. `--description ""` and `--color ""` clear the value. The owner cannot leave: delete the organization instead.
 
 ## Manage panes
 

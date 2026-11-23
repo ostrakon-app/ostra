@@ -263,13 +263,14 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 |---------|-------|-------|
 | `bctl triggers list` | `GET /triggers` | — |
 | `bctl triggers get <id>` | `GET /triggers/:id` | — |
-| `bctl triggers create` | `POST /triggers` | `--name` (required), `--color`, `--description`, `--tags a,b` |
+| `bctl triggers create [name]` | `POST /triggers` | the name, as the argument or `--name` (required), `--color`, `--description`, `--tags a,b` |
 | `bctl triggers update <id>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
 | `bctl triggers delete <id>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
 | `bctl triggers metadata <id>` | `GET /triggers/:id/metadata` | — |
 
 - `list` (table): ID truncated to 8 characters, Name, Events, Group.
 - A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
+- `triggers create`, `groups create` and `tenants create` take the name as an optional positional argument (`bctl groups create Work --color ... --icon ...`). `--name` still works. Both with different values fail locally before any request; neither keeps the usual `required flag(s) "name" not set` error.
 - `delete` asks for confirmation only when stdout is a terminal; `--force` skips it.
 - `update` needs at least one flag.
 
@@ -369,7 +370,7 @@ Batch output: `Accepted <n>/<total> events` (or JSON with `--output json`).
 |---------|-------|-------|
 | `bctl groups list` | `GET /groups` | — |
 | `bctl groups get <id>` | `GET /groups/:id` | — |
-| `bctl groups create` | `POST /groups` | `--name`, `--color`, `--icon` (all required) |
+| `bctl groups create [name]` | `POST /groups` | the name (argument or `--name`), `--color`, `--icon` (all required) |
 | `bctl groups update <id>` | `PATCH /groups/:id` | `--name`, `--color`, `--icon` |
 | `bctl groups delete <id>` | `DELETE /groups/:id` | `--force` |
 | `bctl groups triggers <id>` | `GET /groups/:id/triggers` | — |
@@ -386,7 +387,7 @@ Routes under `/tenants`, JWT or API key (each route checks its scope or the role
 |---------|-------|-------|
 | `bctl tenants list` | `GET /tenants` | — |
 | `bctl tenants get <id>` | `GET /tenants/:id` | — |
-| `bctl tenants create` | `POST /tenants` | `--name` (required), `--slug`, `--description`, `--color` |
+| `bctl tenants create [name]` | `POST /tenants` | the name, as the argument or `--name` (required), `--slug`, `--description`, `--color` |
 | `bctl tenants update <id>` | `PATCH /tenants/:id` | `--name`, `--description`, `--color` |
 | `bctl tenants delete <id>` | `DELETE /tenants/:id` | `--yes` / `-y` (skip confirmation), `--transfer-triggers` |
 | `bctl tenants leave <tenant>` | `POST /tenants/:id/leave` | — |
