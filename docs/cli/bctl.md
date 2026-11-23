@@ -244,6 +244,8 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 ## Commands
 
+`triggers create`, `groups create` and `tenants create` take the name as an optional positional argument (`bctl groups create Work --color ... --icon ...`). `--name` still works. Giving both with different values fails locally before any request; giving neither keeps the usual `required flag(s) "name" not set` error.
+
 ### Accounts
 
 | Command | Route | Description |
@@ -270,7 +272,6 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 - `list` (table): ID truncated to 8 characters, Name, Events, Group.
 - A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
-- `triggers create`, `groups create` and `tenants create` take the name as an optional positional argument (`bctl groups create Work --color ... --icon ...`). `--name` still works. Both with different values fail locally before any request; neither keeps the usual `required flag(s) "name" not set` error.
 - `delete` asks for confirmation only when stdout is a terminal; `--force` skips it.
 - `update` needs at least one flag.
 
