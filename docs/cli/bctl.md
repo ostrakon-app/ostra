@@ -282,7 +282,7 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | `bctl events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` and its flags |
 | `bctl events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
 | `bctl events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
-| `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>` |
+| `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>`, `--measure count\|sum:<key>` |
 | `bctl events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json`, `--events` |
 
 The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:*`); reading events (and streaming one trigger) needs `trigger:stats:<id>`; streaming all triggers needs `trigger:stats:*`.

@@ -145,7 +145,12 @@ curl -H "X-API-Key: $BC_KEY" "$BC_URL/triggers/$TRIGGER/stats?from=now-24h&inter
 
 # bctl
 bctl events stats "$TRIGGER" --from now-24h --interval 1h
+
+# sum a numeric metadata key (BEC-312): the value column holds the sum
+bctl events stats "$TRIGGER" --from now-168h --interval 1d --measure sum:cost_usd
 ```
+
+`--measure` prend `count` (par défaut) ou `sum:<clé>` : avec une somme, le tableau et le CSV ont une colonne `Value` et l'en-tête affiche le total. Une mesure invalide est signalée avec le message de l'API (`400`).
 
 La lecture demande le scope `trigger:stats:<id>`. Quand la sortie est redirigée (pipe), `bctl` écrit du JSON ; dans un terminal, un tableau. `-o json`, `-o table` ou `-o csv` (commandes tabulaires) forcent le format.
 
