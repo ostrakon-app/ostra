@@ -214,9 +214,13 @@ var panesUpdateCmd = &cobra.Command{
 			if httpResp.StatusCode != 200 {
 				return handleAPIError(httpResp)
 			}
+			wantID, err := uuid.Parse(args[0])
+			if err != nil {
+				return newExitError(4, "not_found", "pane not found")
+			}
 			var current *dto.PaneResponse
 			for i := range panes {
-				if panes[i].ID.String() == args[0] {
+				if panes[i].ID == wantID {
 					current = &panes[i]
 					break
 				}

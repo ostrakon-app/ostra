@@ -32,7 +32,7 @@ func printTenant(t dto.TenantResponse, role string) {
 	fmt.Printf("ID:          %s\n", t.ID)
 	fmt.Printf("Name:        %s\n", t.Name)
 	fmt.Printf("Slug:        %s\n", t.Slug)
-	if t.Description != nil {
+	if t.Description != nil && *t.Description != "" {
 		fmt.Printf("Description: %s\n", *t.Description)
 	}
 	if t.Color != "" {

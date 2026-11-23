@@ -2,6 +2,7 @@ package main
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -146,17 +147,46 @@ func TestPanesUpdate(t *testing.T) {
 	})
 
 	t.Run("config flag merges into the current config", func(t *testing.T) {
+		full := strings.Replace(paneJSON, `"interval":"1h"}`, `"interval":"1h","range":"7d","filters":{"env":"prod","tier":1}}`, 1)
 		reply := func(r *http.Request) (int, string) {
 			if r.Method == "GET" {
-				return 200, `[` + paneJSON + `]`
+				return 200, `[` + full + `]`
 			}
-			return 200, paneJSON
+			return 200, full
 		}
+
 		reqs, _, err := runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--interval", "6h", "--cross", "", "-o", "table")
 		require.NoError(t, err)
 		require.Len(t, reqs, 2)
 		assert.Equal(t, "/panes", reqs[0].Path)
-		assert.JSONEq(t, `{"config":{"viz":"heatmap","dimension":"metadata.hour","interval":"6h"}}`, reqs[1].Body)
+		assert.JSONEq(t, `{"config":{"viz":"heatmap","dimension":"metadata.hour","interval":"6h","range":"7d","filters":{"env":"prod","tier":1}}}`, reqs[1].Body)
+
+		reqs, _, err = runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--filters", `{"region":"eu"}`, "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 2)
+		assert.JSONEq(t, `{"config":{"viz":"heatmap","dimension":"metadata.hour","cross":"metadata.weekday","interval":"1h","range":"7d","filters":{"region":"eu"}}}`, reqs[1].Body)
+
+		reqs, _, err = runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--range", "", "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 2)
+		assert.JSONEq(t, `{"config":{"viz":"heatmap","dimension":"metadata.hour","cross":"metadata.weekday","interval":"1h","filters":{"env":"prod","tier":1}}}`, reqs[1].Body)
+	})
+
+	t.Run("uppercase pane id is accepted", func(t *testing.T) {
+		// testPaneID is all digits, so use an id where case matters.
+		const lowerID = "abcdefab-5555-5555-5555-555555555555"
+		upper := strings.ToUpper(lowerID)
+		pane := strings.Replace(paneJSON, testPaneID, lowerID, 1)
+		reply := func(r *http.Request) (int, string) {
+			if r.Method == "GET" {
+				return 200, `[` + pane + `]`
+			}
+			return 200, pane
+		}
+		reqs, _, err := runAgainstStub(t, authJWT, "", reply, "panes", "update", upper, "--interval", "6h", "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 2)
+		assert.Equal(t, "PATCH", reqs[1].Method)
 	})
 
 	t.Run("unknown pane", func(t *testing.T) {

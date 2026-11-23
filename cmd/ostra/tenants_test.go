@@ -220,10 +220,48 @@ func TestTenants_ForbiddenIsReadable(t *testing.T) {
 	reply := func(*http.Request) (int, string) {
 		return 403, `{"error":"forbidden","message":"insufficient permissions"}`
 	}
-	_, _, err := runAgainstStub(t, authAPIKey, "", reply, "tenants", "members", "remove", testTenantID, testMemberID)
-	var ee *exitError
-	require.ErrorAs(t, err, &ee)
-	assert.Equal(t, 3, ee.code)
-	assert.Equal(t, "forbidden", ee.errCode)
-	assert.Equal(t, "insufficient permissions", ee.message)
+	cases := []struct {
+		name string
+		args []string
+	}{
+		{"tenants list", []string{"tenants", "list"}},
+		{"tenants get", []string{"tenants", "get", testTenantID}},
+		{"tenants create", []string{"tenants", "create", "--name", "Acme"}},
+		{"tenants update", []string{"tenants", "update", testTenantID, "--name", "Acme"}},
+		{"tenants delete", []string{"tenants", "delete", testTenantID, "--yes"}},
+		{"tenants leave", []string{"tenants", "leave", testTenantID}},
+		{"members list", []string{"tenants", "members", "list", testTenantID}},
+		{"members set-role", []string{"tenants", "members", "set-role", testTenantID, testMemberID, "viewer"}},
+		{"members remove", []string{"tenants", "members", "remove", testTenantID, testMemberID}},
+		{"invitations list", []string{"tenants", "invitations", "list", testTenantID}},
+		{"invitations create", []string{"tenants", "invitations", "create", testTenantID}},
+		{"invitations revoke", []string{"tenants", "invitations", "revoke", testTenantID, testMemberID}},
+		{"invitations show", []string{"tenants", "invitations", "show", "tok"}},
+		{"invitations accept", []string{"tenants", "invitations", "accept", "tok"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, _, err := runAgainstStub(t, authAPIKey, "", reply, tc.args...)
+			var ee *exitError
+			require.ErrorAs(t, err, &ee)
+			assert.Equal(t, 3, ee.code)
+			assert.Equal(t, "forbidden", ee.errCode)
+			assert.Equal(t, "insufficient permissions", ee.message)
+		})
+	}
+}
+
+func TestTenantsGet_HidesEmptyDescription(t *testing.T) {
+	for name, desc := range map[string]string{"absent": "", "empty": `,"description":""`, "set": `,"description":"Our team"`} {
+		t.Run(name, func(t *testing.T) {
+			body := tenantJSON[:len(tenantJSON)-1] + desc + `}`
+			_, out, err := runAgainstStub(t, authAPIKey, "", replyWith(200, body), "tenants", "get", testTenantID, "-o", "table")
+			require.NoError(t, err)
+			if name == "set" {
+				assert.Contains(t, out, "Description: Our team")
+			} else {
+				assert.NotContains(t, out, "Description:")
+			}
+		})
+	}
 }
