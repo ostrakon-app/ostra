@@ -1,4 +1,4 @@
-// Package faillog is the capped failure log used by bctl hook mode.
+// Package faillog is the capped failure log used by ostra hook mode.
 package faillog
 
 import (
@@ -11,14 +11,14 @@ import (
 	"unicode"
 )
 
-// DefaultPath returns $XDG_STATE_HOME/bctl/failed.log, falling back to
-// ~/.local/state/bctl/failed.log.
+// DefaultPath returns $XDG_STATE_HOME/ostra/failed.log, falling back to
+// ~/.local/state/ostra/failed.log.
 func DefaultPath() string {
 	if dir := os.Getenv("XDG_STATE_HOME"); dir != "" {
-		return filepath.Join(dir, "bctl", "failed.log")
+		return filepath.Join(dir, "ostra", "failed.log")
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".local", "state", "bctl", "failed.log")
+	return filepath.Join(home, ".local", "state", "ostra", "failed.log")
 }
 
 // Append writes one line to the log and trims it to the last maxLines lines

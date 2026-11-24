@@ -3,7 +3,9 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -23,10 +25,21 @@ var (
 )
 
 func main() {
+	warnLegacyName(os.Args[0], os.Stderr)
 	os.Exit(run(os.Args[1:]))
 }
 
-// run executes bctl and returns the exit code. With `events send --hook` and no
+// warnLegacyName prints a deprecation notice on w when the binary is invoked
+// under its former name (a bctl symlink or copy of ostra shipped for the
+// transition). It goes to stderr so stdout stays machine readable.
+func warnLegacyName(argv0 string, w io.Writer) {
+	name := strings.TrimSuffix(filepath.Base(argv0), ".exe")
+	if name == "bctl" {
+		fmt.Fprintln(w, "bctl is deprecated and will be removed: it was renamed to ostra. Use `ostra` instead.")
+	}
+}
+
+// run executes ostra and returns the exit code. With `events send --hook` and no
 // --strict it returns 0 whatever happens (config load, flag parsing, argument
 // validation, panic): the failure goes to the failure log instead.
 func run(args []string) (code int) {

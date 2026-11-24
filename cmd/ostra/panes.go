@@ -16,7 +16,7 @@ import (
 
 // panesAuthMessage is the local error of every panes command run with an API
 // key: the routes are JWT-only server-side.
-const panesAuthMessage = "panes require a login session (bctl auth login), API keys are not accepted"
+const panesAuthMessage = "panes require a login session (ostra auth login), API keys are not accepted"
 
 // paneAnnotations marks a panes command as JWT-only with the panes message.
 func paneAnnotations(csv bool) map[string]string {
@@ -197,7 +197,7 @@ var panesUpdateCmd = &cobra.Command{
 	Use:   "update <id>",
 	Short: "Update a pane",
 	Long: "Update a pane. The API replaces the whole config, so when a config flag is passed " +
-		"bctl reads the current config (GET /panes) and sends it back with your changes.",
+		"ostra reads the current config (GET /panes) and sends it back with your changes.",
 	Args:        cobra.ExactArgs(1),
 	Annotations: paneAnnotations(false),
 	RunE: func(cmd *cobra.Command, args []string) error {

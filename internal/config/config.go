@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	// DefaultEndpoint is the hosted BeCounted API.
+	// DefaultEndpoint is the hosted Ostrakon API.
 	DefaultEndpoint = "https://ostrakon.dev/api/v1"
 	// DefaultTimeout bounds a whole request.
 	DefaultTimeout = 10 * time.Second
@@ -28,7 +28,7 @@ const (
 	aliasPrefix = "alias."
 )
 
-// Config holds bctl CLI configuration.
+// Config holds ostra CLI configuration.
 type Config struct {
 	Endpoint        string            `yaml:"endpoint"`
 	Output          string            `yaml:"output,omitempty"`
@@ -55,10 +55,9 @@ type Entry struct {
 	Value string
 }
 
-// DefaultPath returns ~/.config/bctl/config.yaml.
+// DefaultPath returns ~/.config/ostra/config.yaml, where the config is saved.
 func DefaultPath() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".config", "bctl", "config.yaml")
+	return filepath.Join(Dir(), "config.yaml")
 }
 
 // New returns a Config with defaults.
@@ -88,9 +87,10 @@ func LoadFrom(path string) (*Config, error) {
 	return cfg, nil
 }
 
-// Load reads from the default path.
+// Load reads the default path, or the legacy ~/.config/ostra/config.yaml when
+// that is the only one that exists (see FilePath).
 func Load() (*Config, error) {
-	return LoadFrom(DefaultPath())
+	return LoadFrom(FilePath("config.yaml"))
 }
 
 // SaveTo writes the config to a YAML file, creating parent dirs. The data goes

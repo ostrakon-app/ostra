@@ -10,7 +10,7 @@ import (
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
-// versionInfo is what `bctl version` reports.
+// versionInfo is what `ostra version` reports.
 type versionInfo struct {
 	Version   string `json:"version"`
 	Commit    string `json:"commit,omitempty"`
@@ -19,7 +19,7 @@ type versionInfo struct {
 
 // resolveVersion returns the build identity. ldflags values win; when Version is
 // empty or "dev" the module version and vcs.* settings of the Go build info fill
-// the gaps (go install github.com/.../cmd/bctl@<ref> has no ldflags).
+// the gaps (go install github.com/.../cmd/ostra@<ref> has no ldflags).
 func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionInfo {
 	info := versionInfo{Version: version, Commit: commit, BuildDate: date}
 
@@ -54,7 +54,7 @@ func resolveVersion(version, commit, date string, bi *debug.BuildInfo) versionIn
 
 var versionCmd = &cobra.Command{
 	Use:   "version",
-	Short: "Print the bctl version",
+	Short: "Print the ostra version",
 	RunE: func(cmd *cobra.Command, args []string) error {
 		bi, _ := debug.ReadBuildInfo()
 		v := resolveVersion(Version, Commit, BuildDate, bi)

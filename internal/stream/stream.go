@@ -1,4 +1,4 @@
-// Package stream reads a Server-Sent Events feed for bctl: a frame parser and
+// Package stream reads a Server-Sent Events feed for ostra: a frame parser and
 // a follow loop that reconnects with backoff.
 package stream
 

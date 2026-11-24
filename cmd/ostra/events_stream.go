@@ -111,7 +111,7 @@ Ctrl+C stops the stream with exit code 0.`,
 			herr := handleAPIError(&client.Response{StatusCode: se.Status, Body: se.Body})
 			var ee *exitError
 			if se.Status == http.StatusUnauthorized && errors.As(herr, &ee) {
-				ee.message += " (run `bctl auth login` to sign in again)"
+				ee.message += " (run `ostra auth login` to sign in again)"
 			}
 			return herr
 		}

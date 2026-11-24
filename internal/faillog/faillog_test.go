@@ -39,7 +39,7 @@ func TestAppend_FlattensNewlines(t *testing.T) {
 
 func TestDefaultPath_XDG(t *testing.T) {
 	t.Setenv("XDG_STATE_HOME", "/x/state")
-	assert.Equal(t, "/x/state/bctl/failed.log", faillog.DefaultPath())
+	assert.Equal(t, "/x/state/ostra/failed.log", faillog.DefaultPath())
 }
 
 func TestAppend_SanitizesTriggerAndMessage(t *testing.T) {

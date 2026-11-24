@@ -11,12 +11,12 @@ import (
 const (
 	// authRequirementKey is the command annotation key that declares which
 	// auth method a command's server route requires.
-	authRequirementKey = "bctl.auth.requirement"
+	authRequirementKey = "ostra.auth.requirement"
 	// authRequirementJWT marks a command whose server route is JWT-only.
 	authRequirementJWT = "jwt"
 	// authRequirementMessageKey optionally replaces the generic JWT-required
 	// message, for commands whose reason is not the default one.
-	authRequirementMessageKey = "bctl.auth.requirement.message"
+	authRequirementMessageKey = "ostra.auth.requirement.message"
 )
 
 // checkJWTAuth returns an error when cmd declares a JWT-only requirement and

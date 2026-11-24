@@ -74,7 +74,7 @@ func TestJSONFormatter_Error(t *testing.T) {
 	var buf bytes.Buffer
 	f := output.NewJSONFormatter(&buf, false)
 
-	err := f.WriteError("auth_expired", "Session expired, run bctl login")
+	err := f.WriteError("auth_expired", "Session expired, run ostra login")
 	require.NoError(t, err)
 
 	var result map[string]interface{}

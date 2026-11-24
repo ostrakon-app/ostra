@@ -45,7 +45,7 @@ var eventsSendCmd = &cobra.Command{
 	Use:   "send <trigger-or-alias>",
 	Short: "Send an event (single or batch)",
 	Long: `Send an event to a trigger. The argument is a trigger UUID or an alias
-(bctl config set alias.<slug> <uuid>, or --aliases-file).
+(ostra config set alias.<slug> <uuid>, or --aliases-file).
 
 Metadata: --meta-json sets a JSON object ('-' reads stdin); --meta k=v adds
 keys (a value that parses as JSON is sent typed, otherwise as a string);
@@ -83,7 +83,7 @@ func initEventsSendFlags() {
 	f.BoolVar(&eventHook, "hook", false, "Fire-and-forget: quiet, exit 0, failures logged, sent in the background")
 	f.BoolVar(&eventSync, "sync", false, "With --hook: run in the foreground")
 	f.BoolVar(&eventStrict, "strict", false, "With --hook: foreground, real exit codes (failures still logged)")
-	f.StringVar(&eventFailLog, "fail-log", "", "With --hook: failure log path (default $XDG_STATE_HOME/bctl/failed.log)")
+	f.StringVar(&eventFailLog, "fail-log", "", "With --hook: failure log path (default $XDG_STATE_HOME/ostra/failed.log)")
 	f.IntVar(&eventFailLogMax, "fail-log-max-lines", 0, "With --hook: failure log line cap (default 200)")
 	f.IntVar(&eventMaxBody, "max-body", 0, "With --hook: body size cap in bytes before truncation (default 4096)")
 	f.BoolVar(&eventPayloadStdin, "payload-stdin", false, "internal: read the final event body from stdin")
@@ -121,7 +121,7 @@ func resolveTrigger(arg string) (string, error) {
 	}
 	id, ok := aliases[arg]
 	if !ok {
-		return "", fmt.Errorf("unknown trigger alias %q — pass a UUID or run bctl config set alias.%s <uuid>", arg, arg)
+		return "", fmt.Errorf("unknown trigger alias %q — pass a UUID or run ostra config set alias.%s <uuid>", arg, arg)
 	}
 	if _, err := uuid.Parse(id); err != nil {
 		return "", fmt.Errorf("alias %q points to %q, which is not a UUID", arg, id)

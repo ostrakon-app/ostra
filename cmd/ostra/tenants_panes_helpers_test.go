@@ -38,7 +38,7 @@ func resetCommandTree(cmd *cobra.Command) {
 	}
 }
 
-// runAgainstStub runs bctl with args against a stubbed API. reply maps a
+// runAgainstStub runs ostra with args against a stubbed API. reply maps a
 // request to its status and JSON body. It returns the requests the stub saw,
 // stdout, and the command error.
 func runAgainstStub(t *testing.T, mode authMode, stdinData string, reply func(r *http.Request) (int, string), args ...string) ([]recordedRequest, string, error) {

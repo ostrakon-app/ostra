@@ -7,12 +7,14 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
 )
 
 // ErrJWTAuthRequired is returned when an operation requires JWT auth but the
 // resolved auth method is an API key. JWT-only endpoints reject API keys
 // server-side; the CLI fails locally instead of sending a doomed 403 request.
-var ErrJWTAuthRequired = errors.New("this command requires JWT auth — run bctl login (API keys cannot manage API keys)")
+var ErrJWTAuthRequired = errors.New("this command requires JWT auth — run ostra login (API keys cannot manage API keys)")
 
 // Tokens holds stored authentication tokens.
 type Tokens struct {
@@ -45,10 +47,10 @@ type TokenStore struct {
 	path string
 }
 
-// DefaultTokenPath returns ~/.config/bctl/auth.json.
+// DefaultTokenPath returns ~/.config/ostra/auth.json, or the legacy
+// ~/.config/bctl/auth.json when that is the only one that exists.
 func DefaultTokenPath() string {
-	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".config", "bctl", "auth.json")
+	return config.FilePath("auth.json")
 }
 
 // NewTokenStore creates a token store at the given path.

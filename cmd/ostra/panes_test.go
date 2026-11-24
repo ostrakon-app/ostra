@@ -32,7 +32,7 @@ func TestPanes_APIKeyFailsLocally(t *testing.T) {
 			require.ErrorAs(t, err, &ee)
 			assert.Equal(t, 3, ee.code)
 			assert.Equal(t, "forbidden", ee.errCode)
-			assert.Equal(t, "panes require a login session (bctl auth login), API keys are not accepted", ee.message)
+			assert.Equal(t, "panes require a login session (ostra auth login), API keys are not accepted", ee.message)
 			assert.Empty(t, reqs, "no request must be sent")
 		})
 	}

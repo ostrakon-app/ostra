@@ -106,7 +106,7 @@ var logoutCmd = &cobra.Command{
 				return fmt.Errorf("not logged in")
 			}
 			if apiClient.RequireJWT() != nil {
-				return newExitError(client.MapExitCode(http.StatusForbidden), "forbidden", "logout --all needs a login session, run bctl login (an API key is in use)")
+				return newExitError(client.MapExitCode(http.StatusForbidden), "forbidden", "logout --all needs a login session, run ostra login (an API key is in use)")
 			}
 
 			httpResp, err := apiClient.Post("/auth/logout-all", nil, nil)

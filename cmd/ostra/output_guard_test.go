@@ -76,7 +76,7 @@ func TestConfigList_CSV(t *testing.T) {
 	resetRootFlags(t)
 
 	// Hermetic HOME so config loading uses defaults instead of the
-	// developer's real ~/.config/bctl.
+	// developer's real ~/.config/ostra.
 	t.Setenv("HOME", t.TempDir())
 
 	rootCmd.SetArgs([]string{"config", "list", "--output", "csv"})

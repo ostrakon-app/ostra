@@ -30,7 +30,7 @@ func editFileConfig(change func(*config.Config) error) error {
 
 var configCmd = &cobra.Command{
 	Use:   "config",
-	Short: "Manage bctl configuration",
+	Short: "Manage ostra configuration",
 }
 
 var configSetCmd = &cobra.Command{

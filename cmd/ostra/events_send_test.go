@@ -54,7 +54,7 @@ func (r *recorder) metadata(t *testing.T) map[string]any {
 }
 
 // newSendEnv starts an httptest API answering with status (after delay) and
-// points bctl at it with a hermetic HOME / XDG_STATE_HOME.
+// points ostra at it with a hermetic HOME / XDG_STATE_HOME.
 func newSendEnv(t *testing.T, status int, delay time.Duration) (*recorder, string) {
 	t.Helper()
 	resetSendState(t)
@@ -80,7 +80,7 @@ func newSendEnv(t *testing.T, status int, delay time.Duration) (*recorder, strin
 
 	t.Setenv("BCTL_ENDPOINT", srv.URL)
 	t.Setenv("BCTL_API_KEY", "sk_test")
-	return rec, filepath.Join(os.Getenv("XDG_STATE_HOME"), "bctl", "failed.log")
+	return rec, filepath.Join(os.Getenv("XDG_STATE_HOME"), "ostra", "failed.log")
 }
 
 // resetSendState clears flag values (they persist across Execute calls),

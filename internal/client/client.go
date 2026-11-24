@@ -19,7 +19,7 @@ const ExitTimeout = 7
 // ErrTimeout wraps request failures caused by the timeout or connect timeout.
 var ErrTimeout = errors.New("request timed out")
 
-// Client is the bctl HTTP client.
+// Client is the ostra HTTP client.
 type Client struct {
 	baseURL    string
 	auth       *AuthResolver
@@ -27,7 +27,7 @@ type Client struct {
 	http       *http.Client
 }
 
-// New creates a new bctl client.
+// New creates a new ostra client.
 func New(baseURL string, auth *AuthResolver) *Client {
 	return &Client{
 		baseURL: baseURL,

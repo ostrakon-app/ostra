@@ -18,7 +18,7 @@ type Cursor struct {
 
 // --- JSON Formatter ---
 
-// JSONFormatter writes JSON output with the bctl envelope.
+// JSONFormatter writes JSON output with the ostra envelope.
 type JSONFormatter struct {
 	w     io.Writer
 	quiet bool

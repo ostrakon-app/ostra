@@ -425,7 +425,7 @@ var tenantsInvitationsCreateCmd = &cobra.Command{
 		fmt.Printf("Token:   %s\n", resp.Token)
 		fmt.Printf("Link:    /#/invitations/%s (on the web app)\n", resp.Token)
 		fmt.Println()
-		fmt.Println("Share the link or the token. Accept with: bctl tenants invitations accept <token>")
+		fmt.Println("Share the link or the token. Accept with: ostra tenants invitations accept <token>")
 		return nil
 	},
 }

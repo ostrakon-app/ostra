@@ -37,9 +37,9 @@ var (
 )
 
 var rootCmd = &cobra.Command{
-	Use:   "bctl",
-	Short: "BeCounted CLI — manage triggers, events, and stats",
-	Long:  "bctl is the command-line client for BeCounted event tracking.",
+	Use:   "ostra",
+	Short: "Ostrakon CLI — manage triggers, events, and stats",
+	Long:  "ostra is the command-line client for Ostrakon event tracking.",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		// set/unset edit the file only: env, flags and the key file do not
 		// apply, and a bad override must not block them.

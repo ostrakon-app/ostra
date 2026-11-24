@@ -41,7 +41,7 @@ func TestCheckJWTAuth(t *testing.T) {
 
 func TestJWTAuthGuard_BlocksCommand(t *testing.T) {
 	// Hermetic HOME so config and token loading use a temp dir instead of the
-	// developer's real ~/.config/bctl.
+	// developer's real ~/.config/ostra.
 	t.Setenv("HOME", t.TempDir())
 
 	var requests int32
@@ -81,7 +81,7 @@ func TestLogoutAll_RefusesAPIKey(t *testing.T) {
 	var ee *exitError
 	require.ErrorAs(t, err, &ee)
 	assert.Equal(t, "forbidden", ee.errCode)
-	assert.Contains(t, ee.message, "bctl login")
+	assert.Contains(t, ee.message, "ostra login")
 	assert.Equal(t, int32(0), atomic.LoadInt32(&requests))
 
 	tokens, loadErr := client.NewTokenStore(tokenPath).Load()
