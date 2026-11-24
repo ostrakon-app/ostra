@@ -1271,9 +1271,19 @@ type DtoSystemInfoResponse struct {
 	// Commit Example: bcd0d51a3f9e2c7b8d4e5f6a7b8c9d0e1f2a3b4c
 	Commit string `json:"commit"`
 
+	// Edition Edition is "community" (self-hosted, no plan limits) or "saas".
+	//
+	// Example: community
+	Edition string `json:"edition"`
+
 	// Environment Example: prod
 	Environment string                     `json:"environment"`
 	Migration   DtoMigrationStatusResponse `json:"migration"`
+
+	// PlansEnabled PlansEnabled tells whether plan limits and quotas apply on this instance.
+	//
+	// Example: false
+	PlansEnabled bool `json:"plans_enabled"`
 
 	// TimescaledbVersion Example: 2.24.0
 	TimescaledbVersion string `json:"timescaledb_version"`
@@ -2733,7 +2743,7 @@ type ClientInterface interface {
 
 	// GetSystemInfo System info
 	//
-	// Returns the build identity (version, commit, build date), the environment, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+	// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
 	//
 	// Corresponds with GET /system/info (the `GetSystemInfo` operationId).
 	GetSystemInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4352,7 +4362,7 @@ func (c *Client) GetStats(ctx context.Context, params *GetStatsParams, reqEditor
 
 // GetSystemInfo System info
 //
-// Returns the build identity (version, commit, build date), the environment, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
 //
 // Corresponds with GET /system/info (the `GetSystemInfo` operationId).
 func (c *Client) GetSystemInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10757,7 +10767,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetSystemInfoWithResponse System info
 	//
-	// Returns the build identity (version, commit, build date), the environment, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+	// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -18290,7 +18300,7 @@ func (c *ClientWithResponses) GetStatsWithResponse(ctx context.Context, params *
 
 // GetSystemInfoWithResponse System info
 //
-// Returns the build identity (version, commit, build date), the environment, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
 //
 // Returns a wrapper object for the known response body format(s).
 //
