@@ -20,28 +20,28 @@ import (
 
 // Defines values for DomainPaneInterval.
 const (
-	PaneInterval1d  DomainPaneInterval = "1d"
-	PaneInterval1h  DomainPaneInterval = "1h"
-	PaneInterval1m  DomainPaneInterval = "1m"
-	PaneInterval30m DomainPaneInterval = "30m"
-	PaneInterval5m  DomainPaneInterval = "5m"
-	PaneInterval6h  DomainPaneInterval = "6h"
+	PaneInterval1D  DomainPaneInterval = "1d"
+	PaneInterval1H  DomainPaneInterval = "1h"
+	PaneInterval1M  DomainPaneInterval = "1m"
+	PaneInterval30M DomainPaneInterval = "30m"
+	PaneInterval5M  DomainPaneInterval = "5m"
+	PaneInterval6H  DomainPaneInterval = "6h"
 )
 
 // Valid indicates whether the value is a known member of the DomainPaneInterval enum.
 func (e DomainPaneInterval) Valid() bool {
 	switch e {
-	case PaneInterval1d:
+	case PaneInterval1D:
 		return true
-	case PaneInterval1h:
+	case PaneInterval1H:
 		return true
-	case PaneInterval1m:
+	case PaneInterval1M:
 		return true
-	case PaneInterval30m:
+	case PaneInterval30M:
 		return true
-	case PaneInterval5m:
+	case PaneInterval5M:
 		return true
-	case PaneInterval6h:
+	case PaneInterval6H:
 		return true
 	default:
 		return false
@@ -50,26 +50,26 @@ func (e DomainPaneInterval) Valid() bool {
 
 // Defines values for DomainPaneRange.
 const (
-	PaneRange1h         DomainPaneRange = "1h"
-	PaneRange24h        DomainPaneRange = "24h"
-	PaneRange30d        DomainPaneRange = "30d"
-	PaneRange6h         DomainPaneRange = "6h"
-	PaneRange7d         DomainPaneRange = "7d"
+	PaneRange1H         DomainPaneRange = "1h"
+	PaneRange24H        DomainPaneRange = "24h"
+	PaneRange30D        DomainPaneRange = "30d"
+	PaneRange6H         DomainPaneRange = "6h"
+	PaneRange7D         DomainPaneRange = "7d"
 	PaneRangeFollowPage DomainPaneRange = ""
 )
 
 // Valid indicates whether the value is a known member of the DomainPaneRange enum.
 func (e DomainPaneRange) Valid() bool {
 	switch e {
-	case PaneRange1h:
+	case PaneRange1H:
 		return true
-	case PaneRange24h:
+	case PaneRange24H:
 		return true
-	case PaneRange30d:
+	case PaneRange30D:
 		return true
-	case PaneRange6h:
+	case PaneRange6H:
 		return true
-	case PaneRange7d:
+	case PaneRange7D:
 		return true
 	case PaneRangeFollowPage:
 		return true
@@ -120,7 +120,7 @@ func (e DomainPaneViz) Valid() bool {
 // Defines values for DtoCreateGroupRequestOwner.
 const (
 	DtoCreateGroupRequestOwnerPersonal DtoCreateGroupRequestOwner = "personal"
-	DtoCreateGroupRequestOwnerTenantid DtoCreateGroupRequestOwner = "tenant:<id>"
+	DtoCreateGroupRequestOwnerTenantID DtoCreateGroupRequestOwner = "tenant:<id>"
 )
 
 // Valid indicates whether the value is a known member of the DtoCreateGroupRequestOwner enum.
@@ -128,7 +128,7 @@ func (e DtoCreateGroupRequestOwner) Valid() bool {
 	switch e {
 	case DtoCreateGroupRequestOwnerPersonal:
 		return true
-	case DtoCreateGroupRequestOwnerTenantid:
+	case DtoCreateGroupRequestOwnerTenantID:
 		return true
 	default:
 		return false
@@ -159,7 +159,7 @@ func (e DtoCreateTriggerRequestEventMode) Valid() bool {
 // Defines values for DtoCreateTriggerRequestOwner.
 const (
 	DtoCreateTriggerRequestOwnerPersonal DtoCreateTriggerRequestOwner = "personal"
-	DtoCreateTriggerRequestOwnerTenantid DtoCreateTriggerRequestOwner = "tenant:<id>"
+	DtoCreateTriggerRequestOwnerTenantID DtoCreateTriggerRequestOwner = "tenant:<id>"
 )
 
 // Valid indicates whether the value is a known member of the DtoCreateTriggerRequestOwner enum.
@@ -167,7 +167,7 @@ func (e DtoCreateTriggerRequestOwner) Valid() bool {
 	switch e {
 	case DtoCreateTriggerRequestOwnerPersonal:
 		return true
-	case DtoCreateTriggerRequestOwnerTenantid:
+	case DtoCreateTriggerRequestOwnerTenantID:
 		return true
 	default:
 		return false
@@ -347,8 +347,8 @@ type DtoAPIKeyCreatedResponse struct {
 	// CreatedAt Example: 2024-01-15T10:30:00Z
 	CreatedAt time.Time `json:"created_at"`
 
-	// Id Example: sk_abc123
-	Id string `json:"id"`
+	// ID Example: sk_abc123
+	ID string `json:"id"`
 
 	// Key Full key, only shown once
 	//
@@ -367,8 +367,8 @@ type DtoAPIKeyResponse struct {
 	// CreatedAt Example: 2024-01-15T10:30:00Z
 	CreatedAt time.Time `json:"created_at"`
 
-	// Id Example: sk_abc123
-	Id string `json:"id"`
+	// ID Example: sk_abc123
+	ID string `json:"id"`
 
 	// LastUsedAt Example: 2024-01-15T10:30:00Z
 	LastUsedAt *time.Time `json:"last_used_at,omitempty"`
@@ -383,10 +383,10 @@ type DtoAPIKeyResponse struct {
 // DtoAPIRequestsMetric defines model for dto.APIRequestsMetric.
 type DtoAPIRequestsMetric struct {
 	// CurrentRpm Example: 45
-	CurrentRpm int `json:"current_rpm"`
+	CurrentRpm int64 `json:"current_rpm"`
 
 	// MaxRpm Example: 600
-	MaxRpm int `json:"max_rpm"`
+	MaxRpm int64 `json:"max_rpm"`
 }
 
 // DtoAccessListResponse defines model for dto.AccessListResponse.
@@ -404,8 +404,8 @@ type DtoAccountResponse struct {
 	// Example: Alice
 	DisplayName *string `json:"display_name,omitempty"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id     openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID     openapi_types.UUID `json:"id"`
 	Limits DtoLimitsResponse  `json:"limits"`
 
 	// Plan Example: free
@@ -415,10 +415,10 @@ type DtoAccountResponse struct {
 // DtoBatchEventResponse defines model for dto.BatchEventResponse.
 type DtoBatchEventResponse struct {
 	// Accepted Example: 95
-	Accepted int `json:"accepted"`
+	Accepted int64 `json:"accepted"`
 
 	// Total Example: 100
-	Total int `json:"total"`
+	Total int64 `json:"total"`
 }
 
 // DtoBreakdownBucketResponse defines model for dto.BreakdownBucketResponse.
@@ -426,7 +426,7 @@ type DtoBreakdownBucketResponse struct {
 	// Count Count is the number of events (with measure=sum:<key>, of those carrying a numeric key).
 	//
 	// Example: 1234
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 
 	// Key Example: /home
 	Key string `json:"key"`
@@ -434,13 +434,13 @@ type DtoBreakdownBucketResponse struct {
 	// Value Value is the sum of the key, present with measure=sum:<key> only.
 	//
 	// Example: 12.5
-	Value *float32 `json:"value,omitempty"`
+	Value *float64 `json:"value,omitempty"`
 }
 
 // DtoBreakdownPairResponse defines model for dto.BreakdownPairResponse.
 type DtoBreakdownPairResponse struct {
 	// Count Example: 42
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 
 	// CrossKey CrossKey is null for the cross values beyond the limit, gathered together.
 	//
@@ -453,7 +453,7 @@ type DtoBreakdownPairResponse struct {
 	// Value Value is the sum of the key, present with measure=sum:<key> only.
 	//
 	// Example: 3.2
-	Value *float32 `json:"value,omitempty"`
+	Value *float64 `json:"value,omitempty"`
 }
 
 // DtoBucketResponse defines model for dto.BucketResponse.
@@ -461,7 +461,7 @@ type DtoBucketResponse struct {
 	// Count Count is the number of events (with measure=sum:<key>, of those carrying a numeric key).
 	//
 	// Example: 152
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 
 	// Time Example: 2024-01-15T10:00:00Z
 	Time string `json:"time"`
@@ -469,7 +469,7 @@ type DtoBucketResponse struct {
 	// Value Value is the sum of the key over the bucket, present with measure=sum:<key> only.
 	//
 	// Example: 1.25
-	Value *float32 `json:"value,omitempty"`
+	Value *float64 `json:"value,omitempty"`
 }
 
 // DtoCreateAPIKeyRequest defines model for dto.CreateAPIKeyRequest.
@@ -489,7 +489,7 @@ type DtoCreateBatchEventRequest struct {
 // DtoCreateEventRequest defines model for dto.CreateEventRequest.
 type DtoCreateEventRequest struct {
 	// Metadata Metadata contains custom event data as a JSON object
-	Metadata *map[string]interface{} `json:"metadata,omitempty"`
+	Metadata *json.RawMessage `json:"metadata,omitempty"`
 }
 
 // DtoCreateGroupRequest defines model for dto.CreateGroupRequest.
@@ -513,7 +513,7 @@ type DtoCreateGroupRequestOwner string
 // DtoCreateInvitationRequest defines model for dto.CreateInvitationRequest.
 type DtoCreateInvitationRequest struct {
 	// ExpiresInHours 1h to 7 days
-	ExpiresInHours int `json:"expires_in_hours"`
+	ExpiresInHours int64 `json:"expires_in_hours"`
 
 	// Permissions read=metadata, stats=data, hit=events, manage=all
 	Permissions []string `json:"permissions"`
@@ -526,8 +526,8 @@ type DtoCreatePaneRequest struct {
 	// Name Example: Hourly activity
 	Name string `json:"name"`
 
-	// ScopeId Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	ScopeId openapi_types.UUID `json:"scope_id"`
+	// ScopeID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ScopeID openapi_types.UUID `json:"scope_id"`
 
 	// ScopeType Example: trigger
 	ScopeType string `json:"scope_type"`
@@ -538,7 +538,7 @@ type DtoCreateTenantInvitationRequest struct {
 	// ExpiresIn hours, default 168 (7 days)
 	//
 	// Example: 168
-	ExpiresIn *int `json:"expires_in,omitempty"`
+	ExpiresIn *int64 `json:"expires_in,omitempty"`
 
 	// Role Example: member
 	Role string `json:"role"`
@@ -576,11 +576,11 @@ type DtoCreateTriggerRequest struct {
 	// EventMode Example: both
 	EventMode *DtoCreateTriggerRequestEventMode `json:"event_mode,omitempty"`
 
-	// GroupId Example: 550e8400-e29b-41d4-a716-446655440000
-	GroupId *openapi_types.UUID `json:"group_id,omitempty"`
+	// GroupID Example: 550e8400-e29b-41d4-a716-446655440000
+	GroupID *openapi_types.UUID `json:"group_id,omitempty"`
 
 	// MaxBatchSize Example: 50
-	MaxBatchSize *int `json:"max_batch_size,omitempty"`
+	MaxBatchSize *int64 `json:"max_batch_size,omitempty"`
 
 	// Name Example: user-signups
 	Name string `json:"name"`
@@ -635,13 +635,13 @@ type DtoErrorResponse struct {
 
 // DtoEventResponse defines model for dto.EventResponse.
 type DtoEventResponse struct {
-	Metadata map[string]interface{} `json:"metadata"`
+	Metadata json.RawMessage `json:"metadata"`
 
 	// Time Example: 2024-01-15T10:30:00Z
 	Time time.Time `json:"time"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoEventsListResponse defines model for dto.EventsListResponse.
@@ -656,20 +656,20 @@ type DtoEventsListResponse struct {
 	// Example: 2024-01-15T10:29:00Z|48213
 	NextCursor *string `json:"next_cursor,omitempty"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoGeoCityResponse defines model for dto.GeoCityResponse.
 type DtoGeoCityResponse struct {
 	// Count Example: 42
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 
 	// Lat Example: 48.1173
-	Lat float32 `json:"lat"`
+	Lat float64 `json:"lat"`
 
 	// Lon Example: -1.6778
-	Lon float32 `json:"lon"`
+	Lon float64 `json:"lon"`
 
 	// Name Example: Rennes
 	Name string `json:"name"`
@@ -682,13 +682,13 @@ type DtoGeoStatsResponse struct {
 	// Countries Example: {"FR":120,"US":45}
 	Countries map[string]int64 `json:"countries"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoGrantAccessRequest defines model for dto.GrantAccessRequest.
 type DtoGrantAccessRequest struct {
-	AccountId string `json:"account_id"`
+	AccountID string `json:"account_id"`
 
 	// Permissions read=metadata, stats=data, hit=events, manage=all
 	Permissions []string `json:"permissions"`
@@ -701,8 +701,8 @@ type DtoGroupGeoStatsResponse struct {
 	// Countries Example: {"FR":120,"US":45}
 	Countries map[string]int64 `json:"countries"`
 
-	// GroupId Example: 550e8400-e29b-41d4-a716-446655440000
-	GroupId openapi_types.UUID `json:"group_id"`
+	// GroupID Example: 550e8400-e29b-41d4-a716-446655440000
+	GroupID openapi_types.UUID `json:"group_id"`
 }
 
 // DtoGroupResponse defines model for dto.GroupResponse.
@@ -710,17 +710,17 @@ type DtoGroupResponse struct {
 	Color     string             `json:"color"`
 	CreatedAt time.Time          `json:"created_at"`
 	Icon      string             `json:"icon"`
-	Id        openapi_types.UUID `json:"id"`
+	ID        openapi_types.UUID `json:"id"`
 	Name      string             `json:"name"`
-	OwnerId   openapi_types.UUID `json:"owner_id"`
+	OwnerID   openapi_types.UUID `json:"owner_id"`
 
 	// OwnerName organization name, only set by owner=all
 	//
 	// Example: Acme
 	OwnerName    *string   `json:"owner_name,omitempty"`
 	OwnerType    string    `json:"owner_type"`
-	TotalEvents  int       `json:"total_events"`
-	TriggerCount int       `json:"trigger_count"`
+	TotalEvents  int64     `json:"total_events"`
+	TriggerCount int64     `json:"trigger_count"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }
 
@@ -728,9 +728,9 @@ type DtoGroupResponse struct {
 type DtoGroupStatsResponse struct {
 	Buckets []PortStatsBucket  `json:"buckets"`
 	From    string             `json:"from"`
-	GroupId openapi_types.UUID `json:"group_id"`
+	GroupID openapi_types.UUID `json:"group_id"`
 	To      string             `json:"to"`
-	Total   int                `json:"total"`
+	Total   int64              `json:"total"`
 }
 
 // DtoInvitationListResponse defines model for dto.InvitationListResponse.
@@ -751,8 +751,8 @@ type DtoInvitationPreviewResponse struct {
 	// Role Example: member
 	Role string `json:"role"`
 
-	// TenantId Example: 550e8400-e29b-41d4-a716-446655440000
-	TenantId openapi_types.UUID `json:"tenant_id"`
+	// TenantID Example: 550e8400-e29b-41d4-a716-446655440000
+	TenantID openapi_types.UUID `json:"tenant_id"`
 
 	// TenantName Example: My Organization
 	TenantName string `json:"tenant_name"`
@@ -765,7 +765,7 @@ type DtoInvitationPreviewResponse struct {
 type DtoInvitationResponse struct {
 	CreatedAt   string   `json:"created_at"`
 	ExpiresAt   string   `json:"expires_at"`
-	Id          string   `json:"id"`
+	ID          string   `json:"id"`
 	Permissions []string `json:"permissions"`
 
 	// Token Only returned at creation time
@@ -773,7 +773,7 @@ type DtoInvitationResponse struct {
 
 	// TokenPreview First 8 chars for listing
 	TokenPreview *string `json:"token_preview,omitempty"`
-	TriggerId    string  `json:"trigger_id"`
+	TriggerID    string  `json:"trigger_id"`
 	Used         bool    `json:"used"`
 	UsedAt       *string `json:"used_at,omitempty"`
 	UsedBy       *string `json:"used_by,omitempty"`
@@ -785,13 +785,13 @@ type DtoLimitsResponse struct {
 	IsUnlimited bool `json:"is_unlimited"`
 
 	// MaxTriggers Example: 5
-	MaxTriggers int `json:"max_triggers"`
+	MaxTriggers int64 `json:"max_triggers"`
 
 	// Retention Example: 7 days
 	Retention string `json:"retention"`
 
 	// Rpm Example: 600
-	Rpm int `json:"rpm"`
+	Rpm int64 `json:"rpm"`
 }
 
 // DtoLoginEventResponse defines model for dto.LoginEventResponse.
@@ -805,11 +805,11 @@ type DtoLoginEventResponse struct {
 	// EventType Example: login
 	EventType string `json:"event_type"`
 
-	// Id Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ID openapi_types.UUID `json:"id"`
 
-	// Ip Example: 203.0.113.7
-	Ip string `json:"ip"`
+	// IP Example: 203.0.113.7
+	IP string `json:"ip"`
 
 	// Success Example: true
 	Success bool `json:"success"`
@@ -838,7 +838,7 @@ type DtoLoginResponse struct {
 	AccessToken string `json:"access_token"`
 
 	// ExpiresIn Example: 900
-	ExpiresIn int `json:"expires_in"`
+	ExpiresIn int64 `json:"expires_in"`
 
 	// RefreshToken Example: a1b2c3d4e5f6g7h8i9j0...
 	RefreshToken *string `json:"refresh_token,omitempty"`
@@ -853,7 +853,7 @@ type DtoLogoutRequest struct {
 // DtoMetadataFacetItem defines model for dto.MetadataFacetItem.
 type DtoMetadataFacetItem struct {
 	// Count Example: 420
-	Count int `json:"count"`
+	Count int64 `json:"count"`
 
 	// Value Example: FR
 	Value string `json:"value"`
@@ -868,23 +868,23 @@ type DtoMetadataFacetsResponse struct {
 	From string `json:"from"`
 
 	// Max Example: 99
-	Max *float32 `json:"max,omitempty"`
+	Max *float64 `json:"max,omitempty"`
 
 	// Min Example: 1
-	Min *float32 `json:"min,omitempty"`
+	Min *float64 `json:"min,omitempty"`
 
 	// Present Example: 14000
-	Present int `json:"present"`
+	Present int64 `json:"present"`
 
 	// To Example: 2026-01-16T10:30:00Z
 	To  string                 `json:"to"`
 	Top []DtoMetadataFacetItem `json:"top"`
 
 	// TotalEvents Example: 15234
-	TotalEvents int `json:"total_events"`
+	TotalEvents int64 `json:"total_events"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoMetadataSchemaResponse defines model for dto.MetadataSchemaResponse.
@@ -893,42 +893,42 @@ type DtoMetadataSchemaResponse struct {
 	Fields map[string]string `json:"fields"`
 
 	// TotalEventsAnalyzed Example: 15234
-	TotalEventsAnalyzed int `json:"total_events_analyzed"`
+	TotalEventsAnalyzed int64 `json:"total_events_analyzed"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoMigrationStatusResponse defines model for dto.MigrationStatusResponse.
 type DtoMigrationStatusResponse struct {
 	// Applied Example: 42
-	Applied int `json:"applied"`
+	Applied int64 `json:"applied"`
 
 	// Dirty Example: false
 	Dirty bool `json:"dirty"`
 
 	// Expected Example: 42
-	Expected int `json:"expected"`
+	Expected int64 `json:"expected"`
 }
 
 // DtoPaneResponse defines model for dto.PaneResponse.
 type DtoPaneResponse struct {
-	// AccountId Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	AccountId openapi_types.UUID `json:"account_id"`
+	// AccountID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	AccountID openapi_types.UUID `json:"account_id"`
 	Config    DomainPaneConfig   `json:"config"`
 	CreatedAt time.Time          `json:"created_at"`
 
-	// Id Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ID openapi_types.UUID `json:"id"`
 
 	// Name Example: Hourly activity
 	Name string `json:"name"`
 
 	// Position Example: 0
-	Position int `json:"position"`
+	Position int64 `json:"position"`
 
-	// ScopeId Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	ScopeId openapi_types.UUID `json:"scope_id"`
+	// ScopeID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ScopeID openapi_types.UUID `json:"scope_id"`
 
 	// ScopeType Example: trigger
 	ScopeType string    `json:"scope_type"`
@@ -944,37 +944,37 @@ type DtoPaneResponseWidth string
 // DtoPublicQuotaRequest defines model for dto.PublicQuotaRequest.
 type DtoPublicQuotaRequest struct {
 	// DailyLimit Example: 1000
-	DailyLimit *int `json:"daily_limit,omitempty"`
+	DailyLimit *int64 `json:"daily_limit,omitempty"`
 
 	// HourlyLimit Example: 100
-	HourlyLimit *int `json:"hourly_limit,omitempty"`
+	HourlyLimit *int64 `json:"hourly_limit,omitempty"`
 }
 
 // DtoPublicQuotaResponse defines model for dto.PublicQuotaResponse.
 type DtoPublicQuotaResponse struct {
 	// CurrentDaily Example: 523
-	CurrentDaily int `json:"current_daily"`
+	CurrentDaily int64 `json:"current_daily"`
 
 	// CurrentHourly Example: 42
-	CurrentHourly int `json:"current_hourly"`
+	CurrentHourly int64 `json:"current_hourly"`
 
 	// DailyLimit Example: 1000
-	DailyLimit int `json:"daily_limit"`
+	DailyLimit int64 `json:"daily_limit"`
 
 	// HourlyLimit Example: 100
-	HourlyLimit int `json:"hourly_limit"`
+	HourlyLimit int64 `json:"hourly_limit"`
 }
 
 // DtoPublicTriggerListResponse defines model for dto.PublicTriggerListResponse.
 type DtoPublicTriggerListResponse struct {
 	// Limit Example: 20
-	Limit int `json:"limit"`
+	Limit int64 `json:"limit"`
 
 	// Offset Example: 0
-	Offset int `json:"offset"`
+	Offset int64 `json:"offset"`
 
 	// Total Example: 42
-	Total    int                        `json:"total"`
+	Total    int64                      `json:"total"`
 	Triggers []DtoPublicTriggerResponse `json:"triggers"`
 }
 
@@ -992,11 +992,11 @@ type DtoPublicTriggerResponse struct {
 	// EventMode Example: both
 	EventMode string `json:"event_mode"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// MaxBatchSize Example: 50
-	MaxBatchSize *int `json:"max_batch_size,omitempty"`
+	MaxBatchSize *int64 `json:"max_batch_size,omitempty"`
 
 	// Name Example: user-signups
 	Name string `json:"name"`
@@ -1014,7 +1014,7 @@ type DtoPublicTriggerResponse struct {
 	Tags []string `json:"tags"`
 
 	// TotalEvents Example: 15234
-	TotalEvents *int `json:"total_events,omitempty"`
+	TotalEvents *int64 `json:"total_events,omitempty"`
 }
 
 // DtoRefreshRequest defines model for dto.RefreshRequest.
@@ -1025,8 +1025,8 @@ type DtoRefreshRequest struct {
 
 // DtoRegisterResponse defines model for dto.RegisterResponse.
 type DtoRegisterResponse struct {
-	// AccountId Example: 550e8400-e29b-41d4-a716-446655440000
-	AccountId openapi_types.UUID `json:"account_id"`
+	// AccountID Example: 550e8400-e29b-41d4-a716-446655440000
+	AccountID openapi_types.UUID `json:"account_id"`
 
 	// Osp Example: 7a3b9c4d8e2f1a6b
 	Osp string `json:"osp"`
@@ -1081,12 +1081,12 @@ type DtoScopedBreakdownResponse struct {
 	// window; Total minus the sum of Buckets is what the limit cut. Zero with cross.
 	//
 	// Example: 15234
-	Total int `json:"total"`
+	Total int64 `json:"total"`
 
 	// TotalValue TotalValue is the sum behind Total, present with measure=sum:<key> only.
 	//
 	// Example: 812.4
-	TotalValue *float32 `json:"total_value,omitempty"`
+	TotalValue *float64 `json:"total_value,omitempty"`
 
 	// Truncated Truncated is true when the scope holds more readable triggers than the cap
 	// (10000 for scope=all, 500 otherwise): only the oldest ones are read.
@@ -1130,13 +1130,13 @@ type DtoScopedFacetsResponse struct {
 	From string `json:"from"`
 
 	// Max Example: 99
-	Max *float32 `json:"max,omitempty"`
+	Max *float64 `json:"max,omitempty"`
 
 	// Min Example: 1
-	Min *float32 `json:"min,omitempty"`
+	Min *float64 `json:"min,omitempty"`
 
 	// Present Example: 14000
-	Present int `json:"present"`
+	Present int64 `json:"present"`
 
 	// SkippedTriggerIds SkippedTriggerIDs lists the requested trigger_ids that do not exist or that the
 	// caller may not read (the two cases are not told apart). Empty for the other scopes.
@@ -1149,7 +1149,7 @@ type DtoScopedFacetsResponse struct {
 	Top []DtoMetadataFacetItem `json:"top"`
 
 	// TotalEvents Example: 15234
-	TotalEvents int `json:"total_events"`
+	TotalEvents int64 `json:"total_events"`
 
 	// Truncated Truncated is true when the scope holds more readable triggers than the cap
 	// (10000 for scope=all, 500 otherwise): only the oldest ones are read.
@@ -1176,7 +1176,7 @@ type DtoScopedSchemaResponse struct {
 	// last 30 days), not the number of events of the triggers.
 	//
 	// Example: 15234
-	TotalEventsAnalyzed int `json:"total_events_analyzed"`
+	TotalEventsAnalyzed int64 `json:"total_events_analyzed"`
 
 	// Truncated Truncated is true when the scope holds more readable triggers than the cap
 	// (10000 for scope=all, 500 otherwise): only the oldest ones are read.
@@ -1217,11 +1217,11 @@ type DtoSessionResponse struct {
 	// ExpiresAt Example: 2026-11-22T10:30:00Z
 	ExpiresAt time.Time `json:"expires_at"`
 
-	// Id Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ID openapi_types.UUID `json:"id"`
 
-	// Ip Example: 203.0.113.7
-	Ip string `json:"ip"`
+	// IP Example: 203.0.113.7
+	IP string `json:"ip"`
 
 	// LastSeenAt Example: 2026-11-15T11:02:00Z
 	LastSeenAt time.Time `json:"last_seen_at"`
@@ -1243,15 +1243,15 @@ type DtoStatsResponse struct {
 	To string `json:"to"`
 
 	// Total Example: 1523
-	Total int `json:"total"`
+	Total int64 `json:"total"`
 
 	// TotalValue TotalValue is the sum over the window, present with measure=sum:<key> only.
 	//
 	// Example: 12.5
-	TotalValue *float32 `json:"total_value,omitempty"`
+	TotalValue *float64 `json:"total_value,omitempty"`
 
-	// TriggerId Example: 550e8400-e29b-41d4-a716-446655440000
-	TriggerId openapi_types.UUID `json:"trigger_id"`
+	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
+	TriggerID openapi_types.UUID `json:"trigger_id"`
 }
 
 // DtoSuccessResponse defines model for dto.SuccessResponse.
@@ -1293,14 +1293,14 @@ type DtoTenantInvitationResponse struct {
 	// ExpiresAt Example: 2024-01-22T10:30:00Z
 	ExpiresAt time.Time `json:"expires_at"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// Role Example: member
 	Role string `json:"role"`
 
-	// TenantId Example: 550e8400-e29b-41d4-a716-446655440000
-	TenantId openapi_types.UUID `json:"tenant_id"`
+	// TenantID Example: 550e8400-e29b-41d4-a716-446655440000
+	TenantID openapi_types.UUID `json:"tenant_id"`
 
 	// Token Example: abc123...
 	Token *string `json:"token,omitempty"`
@@ -1317,16 +1317,16 @@ type DtoTenantInvitationResponse struct {
 
 // DtoTenantMemberResponse defines model for dto.TenantMemberResponse.
 type DtoTenantMemberResponse struct {
-	// AccountId Example: 550e8400-e29b-41d4-a716-446655440000
-	AccountId openapi_types.UUID `json:"account_id"`
+	// AccountID Example: 550e8400-e29b-41d4-a716-446655440000
+	AccountID openapi_types.UUID `json:"account_id"`
 
 	// DisplayName DisplayName is the optional account display name; absent when unset.
 	//
 	// Example: Alice
 	DisplayName *string `json:"display_name,omitempty"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// InvitedBy Example: 550e8400-e29b-41d4-a716-446655440000
 	InvitedBy *openapi_types.UUID `json:"invited_by,omitempty"`
@@ -1337,8 +1337,8 @@ type DtoTenantMemberResponse struct {
 	// Role Example: member
 	Role string `json:"role"`
 
-	// TenantId Example: 550e8400-e29b-41d4-a716-446655440000
-	TenantId openapi_types.UUID `json:"tenant_id"`
+	// TenantID Example: 550e8400-e29b-41d4-a716-446655440000
+	TenantID openapi_types.UUID `json:"tenant_id"`
 }
 
 // DtoTenantResponse defines model for dto.TenantResponse.
@@ -1355,14 +1355,14 @@ type DtoTenantResponse struct {
 	// Description Example: My organization description
 	Description *string `json:"description,omitempty"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// Name Example: My Organization
 	Name string `json:"name"`
 
-	// OwnerId Example: 550e8400-e29b-41d4-a716-446655440000
-	OwnerId openapi_types.UUID `json:"owner_id"`
+	// OwnerID Example: 550e8400-e29b-41d4-a716-446655440000
+	OwnerID openapi_types.UUID `json:"owner_id"`
 
 	// Plan Example: free
 	Plan string `json:"plan"`
@@ -1371,7 +1371,7 @@ type DtoTenantResponse struct {
 	Slug string `json:"slug"`
 
 	// TriggerCount Example: 3
-	TriggerCount int `json:"trigger_count"`
+	TriggerCount int64 `json:"trigger_count"`
 
 	// UpdatedAt Example: 2024-01-15T10:30:00Z
 	UpdatedAt time.Time `json:"updated_at"`
@@ -1391,14 +1391,14 @@ type DtoTenantWithRoleResponse struct {
 	// Description Example: My organization description
 	Description *string `json:"description,omitempty"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// Name Example: My Organization
 	Name string `json:"name"`
 
-	// OwnerId Example: 550e8400-e29b-41d4-a716-446655440000
-	OwnerId openapi_types.UUID `json:"owner_id"`
+	// OwnerID Example: 550e8400-e29b-41d4-a716-446655440000
+	OwnerID openapi_types.UUID `json:"owner_id"`
 
 	// Plan Example: free
 	Plan string `json:"plan"`
@@ -1410,7 +1410,7 @@ type DtoTenantWithRoleResponse struct {
 	Slug string `json:"slug"`
 
 	// TriggerCount Example: 3
-	TriggerCount int `json:"trigger_count"`
+	TriggerCount int64 `json:"trigger_count"`
 
 	// UpdatedAt Example: 2024-01-15T10:30:00Z
 	UpdatedAt time.Time `json:"updated_at"`
@@ -1418,8 +1418,8 @@ type DtoTenantWithRoleResponse struct {
 
 // DtoTransferTriggerRequest defines model for dto.TransferTriggerRequest.
 type DtoTransferTriggerRequest struct {
-	// TargetId Example: 550e8400-e29b-41d4-a716-446655440000
-	TargetId openapi_types.UUID `json:"target_id"`
+	// TargetID Example: 550e8400-e29b-41d4-a716-446655440000
+	TargetID openapi_types.UUID `json:"target_id"`
 
 	// TargetType "account" or "tenant"
 	//
@@ -1429,12 +1429,12 @@ type DtoTransferTriggerRequest struct {
 
 // DtoTriggerAccessResponse defines model for dto.TriggerAccessResponse.
 type DtoTriggerAccessResponse struct {
-	AccountId   string   `json:"account_id"`
+	AccountID   string   `json:"account_id"`
 	GrantedAt   string   `json:"granted_at"`
 	GrantedBy   string   `json:"granted_by"`
-	Id          string   `json:"id"`
+	ID          string   `json:"id"`
 	Permissions []string `json:"permissions"`
-	TriggerId   string   `json:"trigger_id"`
+	TriggerID   string   `json:"trigger_id"`
 }
 
 // DtoTriggerBucketsResponse defines model for dto.TriggerBucketsResponse.
@@ -1457,8 +1457,8 @@ type DtoTriggerNameConflictResponse struct {
 
 // DtoTriggerResponse defines model for dto.TriggerResponse.
 type DtoTriggerResponse struct {
-	// AccountId Example: 550e8400-e29b-41d4-a716-446655440000
-	AccountId openapi_types.UUID `json:"account_id"`
+	// AccountID Example: 550e8400-e29b-41d4-a716-446655440000
+	AccountID openapi_types.UUID `json:"account_id"`
 
 	// AllowPublicEvents Example: false
 	AllowPublicEvents bool `json:"allow_public_events"`
@@ -1474,19 +1474,19 @@ type DtoTriggerResponse struct {
 
 	// EventMode Example: both
 	EventMode string              `json:"event_mode"`
-	GroupId   *openapi_types.UUID `json:"group_id,omitempty"`
+	GroupID   *openapi_types.UUID `json:"group_id,omitempty"`
 
-	// Id Example: 550e8400-e29b-41d4-a716-446655440000
-	Id openapi_types.UUID `json:"id"`
+	// ID Example: 550e8400-e29b-41d4-a716-446655440000
+	ID openapi_types.UUID `json:"id"`
 
 	// MaxBatchSize Example: 50
-	MaxBatchSize *int `json:"max_batch_size,omitempty"`
+	MaxBatchSize *int64 `json:"max_batch_size,omitempty"`
 
 	// Name Example: user-signups
 	Name string `json:"name"`
 
-	// OwnerId Example: 550e8400-e29b-41d4-a716-446655440000
-	OwnerId openapi_types.UUID `json:"owner_id"`
+	// OwnerID Example: 550e8400-e29b-41d4-a716-446655440000
+	OwnerID openapi_types.UUID `json:"owner_id"`
 
 	// OwnerName organization name, only set by owner=all
 	//
@@ -1504,7 +1504,7 @@ type DtoTriggerResponse struct {
 	Tags []string `json:"tags"`
 
 	// TotalEvents Example: 15234
-	TotalEvents *int `json:"total_events,omitempty"`
+	TotalEvents *int64 `json:"total_events,omitempty"`
 
 	// UpdatedAt version for optimistic locking on PATCH
 	//
@@ -1582,10 +1582,10 @@ type DtoUpdateTriggerRequest struct {
 
 	// EventMode Example: click
 	EventMode *DtoUpdateTriggerRequestEventMode `json:"event_mode,omitempty"`
-	GroupId   *string                           `json:"group_id,omitempty"`
+	GroupID   *string                           `json:"group_id,omitempty"`
 
 	// MaxBatchSize Example: 50
-	MaxBatchSize *int `json:"max_batch_size,omitempty"`
+	MaxBatchSize *int64 `json:"max_batch_size,omitempty"`
 
 	// Name Example: user-registrations
 	Name        *string                `json:"name,omitempty"`
@@ -1616,15 +1616,15 @@ type DtoUpdateTriggerRequestVisibility string
 // DtoUsageMetric defines model for dto.UsageMetric.
 type DtoUsageMetric struct {
 	// Current Example: 7
-	Current int `json:"current"`
+	Current int64 `json:"current"`
 
 	// Max Example: 10
-	Max int `json:"max"`
+	Max int64 `json:"max"`
 }
 
 // DtoUsageResponse defines model for dto.UsageResponse.
 type DtoUsageResponse struct {
-	ApiRequests DtoAPIRequestsMetric `json:"api_requests"`
+	APIRequests DtoAPIRequestsMetric `json:"api_requests"`
 	Events      DtoUsageMetric       `json:"events"`
 
 	// Period Example: 2026-01
@@ -1634,17 +1634,17 @@ type DtoUsageResponse struct {
 
 // PortStatsBucket defines model for port.StatsBucket.
 type PortStatsBucket struct {
-	Count int    `json:"count"`
+	Count int64  `json:"count"`
 	Time  string `json:"time"`
 
 	// Value Value is the sum of the key over the bucket; nil unless the query set SumKey.
-	Value *float32 `json:"value,omitempty"`
+	Value *float64 `json:"value,omitempty"`
 }
 
 // GetAuthLoginHistoryParams defines parameters for GetAuthLoginHistory.
 type GetAuthLoginHistoryParams struct {
 	// Limit Page size (default: 20, max: 100)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Opaque cursor from next_cursor (<RFC3339>|<uuid>)
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -1658,8 +1658,8 @@ type GetEventsParams struct {
 	// Scope Scope: all
 	Scope *string `form:"scope,omitempty" json:"scope,omitempty"`
 
-	// GroupId Scope: group ID (UUID)
-	GroupId *string `form:"group_id,omitempty" json:"group_id,omitempty"`
+	// GroupID Scope: group ID (UUID)
+	GroupID *string `form:"group_id,omitempty" json:"group_id,omitempty"`
 
 	// TriggerIds Scope: comma-separated trigger IDs (50 max)
 	TriggerIds *string `form:"trigger_ids,omitempty" json:"trigger_ids,omitempty"`
@@ -1677,7 +1677,7 @@ type GetEventsParams struct {
 	Sort *string `form:"sort,omitempty" json:"sort,omitempty"`
 
 	// Limit Max number of events (default: 100, max: 200)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Opaque pagination cursor: next_cursor value of the previous page
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -1691,8 +1691,8 @@ type GetEventsBreakdownParams struct {
 	// Scope Scope: all
 	Scope *string `form:"scope,omitempty" json:"scope,omitempty"`
 
-	// GroupId Scope: group ID (UUID)
-	GroupId *string `form:"group_id,omitempty" json:"group_id,omitempty"`
+	// GroupID Scope: group ID (UUID)
+	GroupID *string `form:"group_id,omitempty" json:"group_id,omitempty"`
 
 	// TriggerIds Scope: comma-separated trigger IDs (50 max)
 	TriggerIds *string `form:"trigger_ids,omitempty" json:"trigger_ids,omitempty"`
@@ -1719,7 +1719,7 @@ type GetEventsBreakdownParams struct {
 	Measure *string `form:"measure,omitempty" json:"measure,omitempty"`
 
 	// Limit Max number of values per metadata axis (default: 20, max: 50)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // GetEventsFacetsParams defines parameters for GetEventsFacets.
@@ -1730,8 +1730,8 @@ type GetEventsFacetsParams struct {
 	// Scope Scope: all
 	Scope *string `form:"scope,omitempty" json:"scope,omitempty"`
 
-	// GroupId Scope: group ID (UUID)
-	GroupId *string `form:"group_id,omitempty" json:"group_id,omitempty"`
+	// GroupID Scope: group ID (UUID)
+	GroupID *string `form:"group_id,omitempty" json:"group_id,omitempty"`
 
 	// TriggerIds Scope: comma-separated trigger IDs (50 max)
 	TriggerIds *string `form:"trigger_ids,omitempty" json:"trigger_ids,omitempty"`
@@ -1749,7 +1749,7 @@ type GetEventsFacetsParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Limit Max number of values (default: 5, max: 50, 0 skips them)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // GetEventsSchemaParams defines parameters for GetEventsSchema.
@@ -1760,8 +1760,8 @@ type GetEventsSchemaParams struct {
 	// Scope Scope: all
 	Scope *string `form:"scope,omitempty" json:"scope,omitempty"`
 
-	// GroupId Scope: group ID (UUID)
-	GroupId *string `form:"group_id,omitempty" json:"group_id,omitempty"`
+	// GroupID Scope: group ID (UUID)
+	GroupID *string `form:"group_id,omitempty" json:"group_id,omitempty"`
 
 	// TriggerIds Scope: comma-separated trigger IDs (50 max)
 	TriggerIds *string `form:"trigger_ids,omitempty" json:"trigger_ids,omitempty"`
@@ -1779,8 +1779,8 @@ type GetEventsStreamParams struct {
 	Mode *string `form:"mode,omitempty" json:"mode,omitempty"`
 }
 
-// GetEventsStreamIdParams defines parameters for GetEventsStreamId.
-type GetEventsStreamIdParams struct {
+// GetEventsStreamIDParams defines parameters for GetEventsStreamID.
+type GetEventsStreamIDParams struct {
 	// Token JWT token (fallback for EventSource)
 	Token *string `form:"token,omitempty" json:"token,omitempty"`
 
@@ -1794,8 +1794,8 @@ type GetGroupsParams struct {
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty"`
 }
 
-// GetGroupsIdGeoParams defines parameters for GetGroupsIdGeo.
-type GetGroupsIdGeoParams struct {
+// GetGroupsIDGeoParams defines parameters for GetGroupsIDGeo.
+type GetGroupsIDGeoParams struct {
 	// From Start time (default: now-24h). Supports relative time: now-1h, now-24h
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1806,8 +1806,8 @@ type GetGroupsIdGeoParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
-// GetGroupsIdStatsParams defines parameters for GetGroupsIdStats.
-type GetGroupsIdStatsParams struct {
+// GetGroupsIDStatsParams defines parameters for GetGroupsIDStats.
+type GetGroupsIDStatsParams struct {
 	// From Start time (default: now-1h)
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1842,10 +1842,10 @@ type GetPublicStatsParams struct {
 // GetPublicTriggersParams defines parameters for GetPublicTriggers.
 type GetPublicTriggersParams struct {
 	// Limit Number of results per page (default: 20)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Offset Pagination offset (default: 0)
-	Offset *int `form:"offset,omitempty" json:"offset,omitempty"`
+	Offset *int64 `form:"offset,omitempty" json:"offset,omitempty"`
 
 	// Tags Filter by tags (comma-separated)
 	Tags *string `form:"tags,omitempty" json:"tags,omitempty"`
@@ -1857,8 +1857,8 @@ type GetPublicTriggersParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
-// GetPublicTriggersIdEventsParams defines parameters for GetPublicTriggersIdEvents.
-type GetPublicTriggersIdEventsParams struct {
+// GetPublicTriggersIDEventsParams defines parameters for GetPublicTriggersIDEvents.
+type GetPublicTriggersIDEventsParams struct {
 	// From Start (default: now-1h)
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1872,14 +1872,14 @@ type GetPublicTriggersIdEventsParams struct {
 	Sort *string `form:"sort,omitempty" json:"sort,omitempty"`
 
 	// Limit Max number of events (default: 100, max: 1000)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Opaque pagination cursor: next_cursor value of the previous page (a bare RFC3339 timestamp is deprecated)
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
-// GetPublicTriggersIdGeoParams defines parameters for GetPublicTriggersIdGeo.
-type GetPublicTriggersIdGeoParams struct {
+// GetPublicTriggersIDGeoParams defines parameters for GetPublicTriggersIDGeo.
+type GetPublicTriggersIDGeoParams struct {
 	// From Start (default: now-24h)
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1890,8 +1890,8 @@ type GetPublicTriggersIdGeoParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
-// GetPublicTriggersIdStatsParams defines parameters for GetPublicTriggersIdStats.
-type GetPublicTriggersIdStatsParams struct {
+// GetPublicTriggersIDStatsParams defines parameters for GetPublicTriggersIDStats.
+type GetPublicTriggersIDStatsParams struct {
 	// From Start (default: now-1h)
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1913,8 +1913,8 @@ type GetStatsParams struct {
 	// Scope Scope: all
 	Scope *string `form:"scope,omitempty" json:"scope,omitempty"`
 
-	// GroupId Scope: group ID (UUID)
-	GroupId *string `form:"group_id,omitempty" json:"group_id,omitempty"`
+	// GroupID Scope: group ID (UUID)
+	GroupID *string `form:"group_id,omitempty" json:"group_id,omitempty"`
 
 	// TriggerIds Scope: comma-separated trigger IDs (50 max)
 	TriggerIds *string `form:"trigger_ids,omitempty" json:"trigger_ids,omitempty"`
@@ -1944,8 +1944,8 @@ type GetTriggersParams struct {
 	Owner *string `form:"owner,omitempty" json:"owner,omitempty"`
 }
 
-// GetTriggersIdEventsParams defines parameters for GetTriggersIdEvents.
-type GetTriggersIdEventsParams struct {
+// GetTriggersIDEventsParams defines parameters for GetTriggersIDEvents.
+type GetTriggersIDEventsParams struct {
 	// From Start (default: now-1h). Supports relative time: now-1h, now-24h
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1959,26 +1959,26 @@ type GetTriggersIdEventsParams struct {
 	Sort *string `form:"sort,omitempty" json:"sort,omitempty"`
 
 	// Limit Max number of events (default: 100, max: 1000)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 
 	// Cursor Opaque pagination cursor: next_cursor value of the previous page (a bare RFC3339 timestamp is deprecated)
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
 
-// PostTriggersIdEventsParams defines parameters for PostTriggersIdEvents.
-type PostTriggersIdEventsParams struct {
-	// XBecountedClientId Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
-	XBecountedClientId *string `json:"X-Becounted-Client-Id,omitempty"`
+// PostTriggersIDEventsParams defines parameters for PostTriggersIDEvents.
+type PostTriggersIDEventsParams struct {
+	// XBecountedClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
+	XBecountedClientID *string `json:"X-Becounted-Client-Id,omitempty"`
 }
 
-// PostTriggersIdEventsBatchParams defines parameters for PostTriggersIdEventsBatch.
-type PostTriggersIdEventsBatchParams struct {
-	// XBecountedClientId Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
-	XBecountedClientId *string `json:"X-Becounted-Client-Id,omitempty"`
+// PostTriggersIDEventsBatchParams defines parameters for PostTriggersIDEventsBatch.
+type PostTriggersIDEventsBatchParams struct {
+	// XBecountedClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
+	XBecountedClientID *string `json:"X-Becounted-Client-Id,omitempty"`
 }
 
-// GetTriggersIdEventsExportParams defines parameters for GetTriggersIdEventsExport.
-type GetTriggersIdEventsExportParams struct {
+// GetTriggersIDEventsExportParams defines parameters for GetTriggersIDEventsExport.
+type GetTriggersIDEventsExportParams struct {
 	// From Start (default: now-1h). Supports relative time: now-1h, now-24h
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -1989,8 +1989,8 @@ type GetTriggersIdEventsExportParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
-// GetTriggersIdGeoParams defines parameters for GetTriggersIdGeo.
-type GetTriggersIdGeoParams struct {
+// GetTriggersIDGeoParams defines parameters for GetTriggersIDGeo.
+type GetTriggersIDGeoParams struct {
 	// From Start (default: now-24h). Supports relative time: now-1h, now-24h
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -2001,8 +2001,8 @@ type GetTriggersIdGeoParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 }
 
-// GetTriggersIdMetadataFacetsParams defines parameters for GetTriggersIdMetadataFacets.
-type GetTriggersIdMetadataFacetsParams struct {
+// GetTriggersIDMetadataFacetsParams defines parameters for GetTriggersIDMetadataFacets.
+type GetTriggersIDMetadataFacetsParams struct {
 	// Field Metadata key (max 128 characters)
 	Field string `form:"field" json:"field"`
 
@@ -2016,11 +2016,11 @@ type GetTriggersIdMetadataFacetsParams struct {
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
 
 	// Limit Max top values (default: 5, max: 50, 0 skips them)
-	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+	Limit *int64 `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
-// GetTriggersIdStatsParams defines parameters for GetTriggersIdStats.
-type GetTriggersIdStatsParams struct {
+// GetTriggersIDStatsParams defines parameters for GetTriggersIDStats.
+type GetTriggersIDStatsParams struct {
 	// From Start (default: now-1h). Supports relative time: now-1h, now-24h
 	From *string `form:"from,omitempty" json:"from,omitempty"`
 
@@ -2055,11 +2055,11 @@ type PostAuthRefreshJSONRequestBody = DtoRefreshRequest
 // PostGroupsJSONRequestBody defines body for PostGroups for application/json ContentType.
 type PostGroupsJSONRequestBody = DtoCreateGroupRequest
 
-// PatchGroupsIdJSONRequestBody defines body for PatchGroupsId for application/json ContentType.
-type PatchGroupsIdJSONRequestBody = DtoUpdateGroupRequest
+// PatchGroupsIDJSONRequestBody defines body for PatchGroupsID for application/json ContentType.
+type PatchGroupsIDJSONRequestBody = DtoUpdateGroupRequest
 
-// PutGroupsIdPanesOrderJSONRequestBody defines body for PutGroupsIdPanesOrder for application/json ContentType.
-type PutGroupsIdPanesOrderJSONRequestBody = DtoReorderPanesRequest
+// PutGroupsIDPanesOrderJSONRequestBody defines body for PutGroupsIDPanesOrder for application/json ContentType.
+type PutGroupsIDPanesOrderJSONRequestBody = DtoReorderPanesRequest
 
 // PostKeysJSONRequestBody defines body for PostKeys for application/json ContentType.
 type PostKeysJSONRequestBody = DtoCreateAPIKeyRequest
@@ -2067,8 +2067,8 @@ type PostKeysJSONRequestBody = DtoCreateAPIKeyRequest
 // PostPanesJSONRequestBody defines body for PostPanes for application/json ContentType.
 type PostPanesJSONRequestBody = DtoCreatePaneRequest
 
-// PatchPanesIdJSONRequestBody defines body for PatchPanesId for application/json ContentType.
-type PatchPanesIdJSONRequestBody = DtoUpdatePaneRequest
+// PatchPanesIDJSONRequestBody defines body for PatchPanesID for application/json ContentType.
+type PatchPanesIDJSONRequestBody = DtoUpdatePaneRequest
 
 // PostPublicTriggerSlugJSONRequestBody defines body for PostPublicTriggerSlug for application/json ContentType.
 type PostPublicTriggerSlugJSONRequestBody = DtoCreateEventRequest
@@ -2076,50 +2076,50 @@ type PostPublicTriggerSlugJSONRequestBody = DtoCreateEventRequest
 // PostPublicTriggerSlugBatchJSONRequestBody defines body for PostPublicTriggerSlugBatch for application/json ContentType.
 type PostPublicTriggerSlugBatchJSONRequestBody = DtoCreateBatchEventRequest
 
-// PostPublicTriggersIdEventsJSONRequestBody defines body for PostPublicTriggersIdEvents for application/json ContentType.
-type PostPublicTriggersIdEventsJSONRequestBody = DtoCreateEventRequest
+// PostPublicTriggersIDEventsJSONRequestBody defines body for PostPublicTriggersIDEvents for application/json ContentType.
+type PostPublicTriggersIDEventsJSONRequestBody = DtoCreateEventRequest
 
-// PostPublicTriggersIdEventsBatchJSONRequestBody defines body for PostPublicTriggersIdEventsBatch for application/json ContentType.
-type PostPublicTriggersIdEventsBatchJSONRequestBody = DtoCreateBatchEventRequest
+// PostPublicTriggersIDEventsBatchJSONRequestBody defines body for PostPublicTriggersIDEventsBatch for application/json ContentType.
+type PostPublicTriggersIDEventsBatchJSONRequestBody = DtoCreateBatchEventRequest
 
 // PostTenantsJSONRequestBody defines body for PostTenants for application/json ContentType.
 type PostTenantsJSONRequestBody = DtoCreateTenantRequest
 
-// DeleteTenantsIdJSONRequestBody defines body for DeleteTenantsId for application/json ContentType.
-type DeleteTenantsIdJSONRequestBody = DtoDeleteTenantRequest
+// DeleteTenantsIDJSONRequestBody defines body for DeleteTenantsID for application/json ContentType.
+type DeleteTenantsIDJSONRequestBody = DtoDeleteTenantRequest
 
-// PatchTenantsIdJSONRequestBody defines body for PatchTenantsId for application/json ContentType.
-type PatchTenantsIdJSONRequestBody = DtoUpdateTenantRequest
+// PatchTenantsIDJSONRequestBody defines body for PatchTenantsID for application/json ContentType.
+type PatchTenantsIDJSONRequestBody = DtoUpdateTenantRequest
 
-// PostTenantsIdInvitationsJSONRequestBody defines body for PostTenantsIdInvitations for application/json ContentType.
-type PostTenantsIdInvitationsJSONRequestBody = DtoCreateTenantInvitationRequest
+// PostTenantsIDInvitationsJSONRequestBody defines body for PostTenantsIDInvitations for application/json ContentType.
+type PostTenantsIDInvitationsJSONRequestBody = DtoCreateTenantInvitationRequest
 
-// PatchTenantsIdMembersMidJSONRequestBody defines body for PatchTenantsIdMembersMid for application/json ContentType.
-type PatchTenantsIdMembersMidJSONRequestBody = DtoUpdateMemberRoleRequest
+// PatchTenantsIDMembersMidJSONRequestBody defines body for PatchTenantsIDMembersMid for application/json ContentType.
+type PatchTenantsIDMembersMidJSONRequestBody = DtoUpdateMemberRoleRequest
 
 // PostTriggersJSONRequestBody defines body for PostTriggers for application/json ContentType.
 type PostTriggersJSONRequestBody = DtoCreateTriggerRequest
 
-// PatchTriggersIdJSONRequestBody defines body for PatchTriggersId for application/json ContentType.
-type PatchTriggersIdJSONRequestBody = DtoUpdateTriggerRequest
+// PatchTriggersIDJSONRequestBody defines body for PatchTriggersID for application/json ContentType.
+type PatchTriggersIDJSONRequestBody = DtoUpdateTriggerRequest
 
-// PostTriggersIdAccessJSONRequestBody defines body for PostTriggersIdAccess for application/json ContentType.
-type PostTriggersIdAccessJSONRequestBody = DtoGrantAccessRequest
+// PostTriggersIDAccessJSONRequestBody defines body for PostTriggersIDAccess for application/json ContentType.
+type PostTriggersIDAccessJSONRequestBody = DtoGrantAccessRequest
 
-// PostTriggersIdEventsJSONRequestBody defines body for PostTriggersIdEvents for application/json ContentType.
-type PostTriggersIdEventsJSONRequestBody = DtoCreateEventRequest
+// PostTriggersIDEventsJSONRequestBody defines body for PostTriggersIDEvents for application/json ContentType.
+type PostTriggersIDEventsJSONRequestBody = DtoCreateEventRequest
 
-// PostTriggersIdEventsBatchJSONRequestBody defines body for PostTriggersIdEventsBatch for application/json ContentType.
-type PostTriggersIdEventsBatchJSONRequestBody = DtoCreateBatchEventRequest
+// PostTriggersIDEventsBatchJSONRequestBody defines body for PostTriggersIDEventsBatch for application/json ContentType.
+type PostTriggersIDEventsBatchJSONRequestBody = DtoCreateBatchEventRequest
 
-// PostTriggersIdInvitationsJSONRequestBody defines body for PostTriggersIdInvitations for application/json ContentType.
-type PostTriggersIdInvitationsJSONRequestBody = DtoCreateInvitationRequest
+// PostTriggersIDInvitationsJSONRequestBody defines body for PostTriggersIDInvitations for application/json ContentType.
+type PostTriggersIDInvitationsJSONRequestBody = DtoCreateInvitationRequest
 
-// PutTriggersIdPanesOrderJSONRequestBody defines body for PutTriggersIdPanesOrder for application/json ContentType.
-type PutTriggersIdPanesOrderJSONRequestBody = DtoReorderPanesRequest
+// PutTriggersIDPanesOrderJSONRequestBody defines body for PutTriggersIDPanesOrder for application/json ContentType.
+type PutTriggersIDPanesOrderJSONRequestBody = DtoReorderPanesRequest
 
-// PostTriggersIdTransferJSONRequestBody defines body for PostTriggersIdTransfer for application/json ContentType.
-type PostTriggersIdTransferJSONRequestBody = DtoTransferTriggerRequest
+// PostTriggersIDTransferJSONRequestBody defines body for PostTriggersIDTransfer for application/json ContentType.
+type PostTriggersIDTransferJSONRequestBody = DtoTransferTriggerRequest
 
 // RequestEditorFn is the function signature for the RequestEditor callback function
 type RequestEditorFn func(ctx context.Context, req *http.Request) error
@@ -2334,12 +2334,12 @@ type ClientInterface interface {
 	// Corresponds with GET /auth/sessions (the `GetAuthSessions` operationId).
 	GetAuthSessions(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteAuthSessionsId Revoke a session
+	// DeleteAuthSessionsID Revoke a session
 	//
 	// Revokes one of the authenticated account's sessions and invalidates its refresh token.
 	//
-	// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsId` operationId).
-	DeleteAuthSessionsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsID` operationId).
+	DeleteAuthSessionsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetEvents List the events of a set of triggers
 	//
@@ -2376,12 +2376,12 @@ type ClientInterface interface {
 	// Corresponds with GET /events/stream (the `GetEventsStream` operationId).
 	GetEventsStream(ctx context.Context, params *GetEventsStreamParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetEventsStreamId Stream a trigger's events
+	// GetEventsStreamID Stream a trigger's events
 	//
 	// Opens an SSE connection to receive the events of a specific trigger.
 	//
-	// Corresponds with GET /events/stream/{id} (the `GetEventsStreamId` operationId).
-	GetEventsStreamId(ctx context.Context, id string, params *GetEventsStreamIdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /events/stream/{id} (the `GetEventsStreamID` operationId).
+	GetEventsStreamID(ctx context.Context, id string, params *GetEventsStreamIDParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetGroups List groups
 	//
@@ -2408,83 +2408,83 @@ type ClientInterface interface {
 	// Corresponds with POST /groups (the `PostGroups` operationId).
 	PostGroups(ctx context.Context, body PostGroupsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteGroupsId Delete a group
+	// DeleteGroupsID Delete a group
 	//
 	// Deletes a group (triggers are ungrouped, not deleted). Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
-	// Corresponds with DELETE /groups/{id} (the `DeleteGroupsId` operationId).
-	DeleteGroupsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /groups/{id} (the `DeleteGroupsID` operationId).
+	DeleteGroupsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetGroupsId Get a group
+	// GetGroupsID Get a group
 	//
 	// Returns details of a specific group with trigger and event counts. Personal groups belong to their owner; tenant groups are readable by any tenant member (tenant:read:<id> scope for API keys).
 	//
-	// Corresponds with GET /groups/{id} (the `GetGroupsId` operationId).
-	GetGroupsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /groups/{id} (the `GetGroupsID` operationId).
+	GetGroupsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchGroupsIdWithBody Update a group
+	// PatchGroupsIDWithBody Update a group
 	//
 	// Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-	PatchGroupsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+	PatchGroupsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchGroupsId Update a group
+	// PatchGroupsID Update a group
 	//
 	// Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-	PatchGroupsId(ctx context.Context, id string, body PatchGroupsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+	PatchGroupsID(ctx context.Context, id string, body PatchGroupsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetGroupsIdGeo Get group geo breakdown
+	// GetGroupsIDGeo Get group geo breakdown
 	//
 	// Returns event counts per country and per city across all triggers in a group.
 	//
-	// Corresponds with GET /groups/{id}/geo (the `GetGroupsIdGeo` operationId).
-	GetGroupsIdGeo(ctx context.Context, id string, params *GetGroupsIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /groups/{id}/geo (the `GetGroupsIDGeo` operationId).
+	GetGroupsIDGeo(ctx context.Context, id string, params *GetGroupsIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetGroupsIdPanes List group panes
+	// GetGroupsIDPanes List group panes
 	//
 	// Returns the authenticated account's Explore panes attached to a group. The first call of an account on a group it can read also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated.
 	//
-	// Corresponds with GET /groups/{id}/panes (the `GetGroupsIdPanes` operationId).
-	GetGroupsIdPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /groups/{id}/panes (the `GetGroupsIDPanes` operationId).
+	GetGroupsIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutGroupsIdPanesOrderWithBody Reorder group panes
+	// PutGroupsIDPanesOrderWithBody Reorder group panes
 	//
 	// Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-	PutGroupsIdPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+	PutGroupsIDPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutGroupsIdPanesOrder Reorder group panes
+	// PutGroupsIDPanesOrder Reorder group panes
 	//
 	// Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-	PutGroupsIdPanesOrder(ctx context.Context, id string, body PutGroupsIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+	PutGroupsIDPanesOrder(ctx context.Context, id string, body PutGroupsIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetGroupsIdStats Get group stats
+	// GetGroupsIDStats Get group stats
 	//
 	// Returns aggregated event statistics for all triggers in a group.
 	//
-	// Corresponds with GET /groups/{id}/stats (the `GetGroupsIdStats` operationId).
-	GetGroupsIdStats(ctx context.Context, id string, params *GetGroupsIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /groups/{id}/stats (the `GetGroupsIDStats` operationId).
+	GetGroupsIDStats(ctx context.Context, id string, params *GetGroupsIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetGroupsIdTriggers Get group triggers
+	// GetGroupsIDTriggers Get group triggers
 	//
 	// Returns all triggers in a group with event counts.
 	//
-	// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIdTriggers` operationId).
-	GetGroupsIdTriggers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIDTriggers` operationId).
+	GetGroupsIDTriggers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetHealth Health check
 	//
@@ -2525,12 +2525,12 @@ type ClientInterface interface {
 	// Corresponds with POST /keys (the `PostKeys` operationId).
 	PostKeys(ctx context.Context, body PostKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteKeysId Revoke an API key
+	// DeleteKeysID Revoke an API key
 	//
 	// Permanently revokes an API key.
 	//
-	// Corresponds with DELETE /keys/{id} (the `DeleteKeysId` operationId).
-	DeleteKeysId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /keys/{id} (the `DeleteKeysID` operationId).
+	DeleteKeysID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPanes List panes
 	//
@@ -2557,30 +2557,30 @@ type ClientInterface interface {
 	// Corresponds with POST /panes (the `PostPanes` operationId).
 	PostPanes(ctx context.Context, body PostPanesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeletePanesId Delete a pane
+	// DeletePanesID Delete a pane
 	//
 	// Deletes an Explore pane owned by the account.
 	//
-	// Corresponds with DELETE /panes/{id} (the `DeletePanesId` operationId).
-	DeletePanesId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /panes/{id} (the `DeletePanesID` operationId).
+	DeletePanesID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchPanesIdWithBody Update a pane
+	// PatchPanesIDWithBody Update a pane
 	//
 	// Updates a pane's name, config, or width (half or full)
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-	PatchPanesIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+	PatchPanesIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchPanesId Update a pane
+	// PatchPanesID Update a pane
 	//
 	// Updates a pane's name, config, or width (half or full)
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-	PatchPanesId(ctx context.Context, id string, body PatchPanesIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+	PatchPanesID(ctx context.Context, id string, body PatchPanesIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPublicEventsStreamTriggerSlug Stream public events by slug
 	//
@@ -2589,12 +2589,12 @@ type ClientInterface interface {
 	// Corresponds with GET /public/events/stream/trigger/{slug} (the `GetPublicEventsStreamTriggerSlug` operationId).
 	GetPublicEventsStreamTriggerSlug(ctx context.Context, slug string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicEventsStreamId Stream public events
+	// GetPublicEventsStreamID Stream public events
 	//
 	// Opens an SSE connection to receive the events of a public trigger.
 	//
-	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamId` operationId).
-	GetPublicEventsStreamId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
+	GetPublicEventsStreamID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPublicStats Public statistics of a set of triggers
 	//
@@ -2653,76 +2653,76 @@ type ClientInterface interface {
 	// Corresponds with GET /public/triggers (the `GetPublicTriggers` operationId).
 	GetPublicTriggers(ctx context.Context, params *GetPublicTriggersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicTriggersId Get a public trigger
+	// GetPublicTriggersID Get a public trigger
 	//
 	// Returns the details of a public trigger.
 	//
-	// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersId` operationId).
-	GetPublicTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersID` operationId).
+	GetPublicTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicTriggersIdEvents List public events
+	// GetPublicTriggersIDEvents List public events
 	//
 	// Returns a paginated list of events for a public trigger (no authentication).
 	//
-	// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIdEvents` operationId).
-	GetPublicTriggersIdEvents(ctx context.Context, id string, params *GetPublicTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIDEvents` operationId).
+	GetPublicTriggersIDEvents(ctx context.Context, id string, params *GetPublicTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostPublicTriggersIdEventsWithBody Create a public event
+	// PostPublicTriggersIDEventsWithBody Create a public event
 	//
 	// Ingests an event on a public trigger (no authentication).
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-	PostPublicTriggersIdEventsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+	PostPublicTriggersIDEventsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostPublicTriggersIdEvents Create a public event
+	// PostPublicTriggersIDEvents Create a public event
 	//
 	// Ingests an event on a public trigger (no authentication).
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-	PostPublicTriggersIdEvents(ctx context.Context, id string, body PostPublicTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+	PostPublicTriggersIDEvents(ctx context.Context, id string, body PostPublicTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostPublicTriggersIdEventsBatchWithBody Create batch public events
+	// PostPublicTriggersIDEventsBatchWithBody Create batch public events
 	//
 	// Ingest multiple events on a public trigger (without authentication).
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-	PostPublicTriggersIdEventsBatchWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+	PostPublicTriggersIDEventsBatchWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostPublicTriggersIdEventsBatch Create batch public events
+	// PostPublicTriggersIDEventsBatch Create batch public events
 	//
 	// Ingest multiple events on a public trigger (without authentication).
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-	PostPublicTriggersIdEventsBatch(ctx context.Context, id string, body PostPublicTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+	PostPublicTriggersIDEventsBatch(ctx context.Context, id string, body PostPublicTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicTriggersIdGeo Get the public geographic breakdown
+	// GetPublicTriggersIDGeo Get the public geographic breakdown
 	//
 	// Returns the number of events per country and city of a public trigger (no authentication).
 	//
-	// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIdGeo` operationId).
-	GetPublicTriggersIdGeo(ctx context.Context, id string, params *GetPublicTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIDGeo` operationId).
+	GetPublicTriggersIDGeo(ctx context.Context, id string, params *GetPublicTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicTriggersIdMetadata Get public event metadata schema
+	// GetPublicTriggersIDMetadata Get public event metadata schema
 	//
 	// Returns discovered metadata fields and their inferred types from events of a public trigger.
 	//
-	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIdMetadata` operationId).
-	GetPublicTriggersIdMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
+	GetPublicTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetPublicTriggersIdStats Get public statistics
+	// GetPublicTriggersIDStats Get public statistics
 	//
 	// Returns the statistics of a public trigger (no authentication).
 	//
-	// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIdStats` operationId).
-	GetPublicTriggersIdStats(ctx context.Context, id string, params *GetPublicTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIDStats` operationId).
+	GetPublicTriggersIDStats(ctx context.Context, id string, params *GetPublicTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetStats Statistics of a set of triggers, per trigger
 	//
@@ -2777,119 +2777,119 @@ type ClientInterface interface {
 	// Corresponds with POST /tenants/invitations/{token}/accept (the `PostTenantsInvitationsTokenAccept` operationId).
 	PostTenantsInvitationsTokenAccept(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTenantsIdWithBody Delete a tenant
+	// DeleteTenantsIDWithBody Delete a tenant
 	//
 	// Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-	DeleteTenantsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+	DeleteTenantsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTenantsId Delete a tenant
+	// DeleteTenantsID Delete a tenant
 	//
 	// Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-	DeleteTenantsId(ctx context.Context, id string, body DeleteTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+	DeleteTenantsID(ctx context.Context, id string, body DeleteTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTenantsId Get a tenant
+	// GetTenantsID Get a tenant
 	//
 	// Returns details of a specific tenant (must be a member).
 	//
-	// Corresponds with GET /tenants/{id} (the `GetTenantsId` operationId).
-	GetTenantsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /tenants/{id} (the `GetTenantsID` operationId).
+	GetTenantsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTenantsIdWithBody Update a tenant
+	// PatchTenantsIDWithBody Update a tenant
 	//
 	// Updates tenant details. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-	PatchTenantsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+	PatchTenantsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTenantsId Update a tenant
+	// PatchTenantsID Update a tenant
 	//
 	// Updates tenant details. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-	PatchTenantsId(ctx context.Context, id string, body PatchTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+	PatchTenantsID(ctx context.Context, id string, body PatchTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTenantsIdInvitations List invitations
+	// GetTenantsIDInvitations List invitations
 	//
 	// Returns all invitations for a tenant. Requires admin or owner role.
 	//
-	// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIdInvitations` operationId).
-	GetTenantsIdInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIDInvitations` operationId).
+	GetTenantsIDInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTenantsIdInvitationsWithBody Create an invitation
+	// PostTenantsIDInvitationsWithBody Create an invitation
 	//
 	// Creates a new invitation link. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-	PostTenantsIdInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+	PostTenantsIDInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTenantsIdInvitations Create an invitation
+	// PostTenantsIDInvitations Create an invitation
 	//
 	// Creates a new invitation link. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-	PostTenantsIdInvitations(ctx context.Context, id string, body PostTenantsIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+	PostTenantsIDInvitations(ctx context.Context, id string, body PostTenantsIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTenantsIdInvitationsIid Revoke an invitation
+	// DeleteTenantsIDInvitationsIid Revoke an invitation
 	//
 	// Revokes an invitation. Requires admin or owner role.
 	//
-	// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIdInvitationsIid` operationId).
-	DeleteTenantsIdInvitationsIid(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIDInvitationsIid` operationId).
+	DeleteTenantsIDInvitationsIid(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTenantsIdLeave Leave a tenant
+	// PostTenantsIDLeave Leave a tenant
 	//
 	// Allows the authenticated user to leave a tenant (owner cannot leave).
 	//
-	// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIdLeave` operationId).
-	PostTenantsIdLeave(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIDLeave` operationId).
+	PostTenantsIDLeave(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTenantsIdMembers List members
+	// GetTenantsIDMembers List members
 	//
 	// Returns all members of a tenant.
 	//
-	// Corresponds with GET /tenants/{id}/members (the `GetTenantsIdMembers` operationId).
-	GetTenantsIdMembers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /tenants/{id}/members (the `GetTenantsIDMembers` operationId).
+	GetTenantsIDMembers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTenantsIdMembersMid Remove a member
+	// DeleteTenantsIDMembersMid Remove a member
 	//
 	// Removes a member from the tenant. Requires admin or owner role.
 	//
-	// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIdMembersMid` operationId).
-	DeleteTenantsIdMembersMid(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIDMembersMid` operationId).
+	DeleteTenantsIDMembersMid(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTenantsIdMembersMidWithBody Update member role
+	// PatchTenantsIDMembersMidWithBody Update member role
 	//
 	// Updates a member's role. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-	PatchTenantsIdMembersMidWithBody(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+	PatchTenantsIDMembersMidWithBody(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTenantsIdMembersMid Update member role
+	// PatchTenantsIDMembersMid Update member role
 	//
 	// Updates a member's role. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-	PatchTenantsIdMembersMid(ctx context.Context, id string, mid string, body PatchTenantsIdMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+	PatchTenantsIDMembersMid(ctx context.Context, id string, mid string, body PatchTenantsIDMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetTriggers List triggers
 	//
@@ -2916,222 +2916,222 @@ type ClientInterface interface {
 	// Corresponds with POST /triggers (the `PostTriggers` operationId).
 	PostTriggers(ctx context.Context, body PostTriggersJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTriggersId Delete a trigger
+	// DeleteTriggersID Delete a trigger
 	//
 	// Permanently deletes a trigger and all its events. Requires trigger:manage:*
 	//
-	// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersId` operationId).
-	DeleteTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersID` operationId).
+	DeleteTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersId Get a trigger
+	// GetTriggersID Get a trigger
 	//
 	// Returns the details of a specific trigger.
 	//
-	// Corresponds with GET /triggers/{id} (the `GetTriggersId` operationId).
-	GetTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id} (the `GetTriggersID` operationId).
+	GetTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTriggersIdWithBody Update a trigger
+	// PatchTriggersIDWithBody Update a trigger
 	//
 	// Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-	PatchTriggersIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+	PatchTriggersIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchTriggersId Update a trigger
+	// PatchTriggersID Update a trigger
 	//
 	// Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-	PatchTriggersId(ctx context.Context, id string, body PatchTriggersIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+	PatchTriggersID(ctx context.Context, id string, body PatchTriggersIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdAccess List access grants
+	// GetTriggersIDAccess List access grants
 	//
 	// Lists all access grants for a trigger.
 	//
-	// Corresponds with GET /triggers/{id}/access (the `GetTriggersIdAccess` operationId).
-	GetTriggersIdAccess(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/access (the `GetTriggersIDAccess` operationId).
+	GetTriggersIDAccess(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdAccessWithBody Grant access to a trigger
+	// PostTriggersIDAccessWithBody Grant access to a trigger
 	//
 	// Grants access to a trigger for another account.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-	PostTriggersIdAccessWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+	PostTriggersIDAccessWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdAccess Grant access to a trigger
+	// PostTriggersIDAccess Grant access to a trigger
 	//
 	// Grants access to a trigger for another account.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-	PostTriggersIdAccess(ctx context.Context, id string, body PostTriggersIdAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+	PostTriggersIDAccess(ctx context.Context, id string, body PostTriggersIDAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTriggersIdAccessAccessId Revoke access
+	// DeleteTriggersIDAccessAccessID Revoke access
 	//
 	// Revokes an access grant for a trigger.
 	//
-	// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIdAccessAccessId` operationId).
-	DeleteTriggersIdAccessAccessId(ctx context.Context, id string, accessId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIDAccessAccessID` operationId).
+	DeleteTriggersIDAccessAccessID(ctx context.Context, id string, accessID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdEvents List events
+	// GetTriggersIDEvents List events
 	//
 	// Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*
 	//
-	// Corresponds with GET /triggers/{id}/events (the `GetTriggersIdEvents` operationId).
-	GetTriggersIdEvents(ctx context.Context, id string, params *GetTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/events (the `GetTriggersIDEvents` operationId).
+	GetTriggersIDEvents(ctx context.Context, id string, params *GetTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdEventsWithBody Create an event
+	// PostTriggersIDEventsWithBody Create an event
 	//
 	// Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-	PostTriggersIdEventsWithBody(ctx context.Context, id string, params *PostTriggersIdEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+	PostTriggersIDEventsWithBody(ctx context.Context, id string, params *PostTriggersIDEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdEvents Create an event
+	// PostTriggersIDEvents Create an event
 	//
 	// Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-	PostTriggersIdEvents(ctx context.Context, id string, params *PostTriggersIdEventsParams, body PostTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+	PostTriggersIDEvents(ctx context.Context, id string, params *PostTriggersIDEventsParams, body PostTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdEventsBatchWithBody Create batch events
+	// PostTriggersIDEventsBatchWithBody Create batch events
 	//
 	// Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-	PostTriggersIdEventsBatchWithBody(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+	PostTriggersIDEventsBatchWithBody(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdEventsBatch Create batch events
+	// PostTriggersIDEventsBatch Create batch events
 	//
 	// Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-	PostTriggersIdEventsBatch(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, body PostTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+	PostTriggersIDEventsBatch(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, body PostTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdEventsExport Export events as CSV
+	// GetTriggersIDEventsExport Export events as CSV
 	//
 	// Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*
 	//
-	// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIdEventsExport` operationId).
-	GetTriggersIdEventsExport(ctx context.Context, id string, params *GetTriggersIdEventsExportParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIDEventsExport` operationId).
+	GetTriggersIDEventsExport(ctx context.Context, id string, params *GetTriggersIDEventsExportParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdGeo Get the geographic breakdown
+	// GetTriggersIDGeo Get the geographic breakdown
 	//
 	// Returns the number of events per country and city. Requires trigger:stats:{id} or trigger:stats:*
 	//
-	// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIdGeo` operationId).
-	GetTriggersIdGeo(ctx context.Context, id string, params *GetTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIDGeo` operationId).
+	GetTriggersIDGeo(ctx context.Context, id string, params *GetTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdInvitations List invitations
+	// GetTriggersIDInvitations List invitations
 	//
 	// Lists all invitations for a trigger.
 	//
-	// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIdInvitations` operationId).
-	GetTriggersIdInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIDInvitations` operationId).
+	GetTriggersIDInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdInvitationsWithBody Create invitation
+	// PostTriggersIDInvitationsWithBody Create invitation
 	//
 	// Creates a sharing invitation for a trigger.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-	PostTriggersIdInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+	PostTriggersIDInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdInvitations Create invitation
+	// PostTriggersIDInvitations Create invitation
 	//
 	// Creates a sharing invitation for a trigger.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-	PostTriggersIdInvitations(ctx context.Context, id string, body PostTriggersIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+	PostTriggersIDInvitations(ctx context.Context, id string, body PostTriggersIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// DeleteTriggersIdInvitationsInvitationId Delete invitation
+	// DeleteTriggersIDInvitationsInvitationID Delete invitation
 	//
 	// Deletes a sharing invitation.
 	//
-	// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIdInvitationsInvitationId` operationId).
-	DeleteTriggersIdInvitationsInvitationId(ctx context.Context, id string, invitationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIDInvitationsInvitationID` operationId).
+	DeleteTriggersIDInvitationsInvitationID(ctx context.Context, id string, invitationID string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdMetadata Get event metadata schema
+	// GetTriggersIDMetadata Get event metadata schema
 	//
 	// Returns discovered metadata fields and their inferred types from events of a trigger.
 	//
-	// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIdMetadata` operationId).
-	GetTriggersIdMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
+	GetTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdMetadataFacets Get metadata field facets
+	// GetTriggersIDMetadataFacets Get metadata field facets
 	//
 	// Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected "_" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*
 	//
-	// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIdMetadataFacets` operationId).
-	GetTriggersIdMetadataFacets(ctx context.Context, id string, params *GetTriggersIdMetadataFacetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIDMetadataFacets` operationId).
+	GetTriggersIDMetadataFacets(ctx context.Context, id string, params *GetTriggersIDMetadataFacetsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdPanes List trigger panes
+	// GetTriggersIDPanes List trigger panes
 	//
 	// Returns the authenticated account's Explore panes attached to a trigger. The first call of an account on a trigger it can read also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated.
 	//
-	// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIdPanes` operationId).
-	GetTriggersIdPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIDPanes` operationId).
+	GetTriggersIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutTriggersIdPanesOrderWithBody Reorder trigger panes
+	// PutTriggersIDPanesOrderWithBody Reorder trigger panes
 	//
 	// Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-	PutTriggersIdPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+	PutTriggersIDPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PutTriggersIdPanesOrder Reorder trigger panes
+	// PutTriggersIDPanesOrder Reorder trigger panes
 	//
 	// Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-	PutTriggersIdPanesOrder(ctx context.Context, id string, body PutTriggersIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+	PutTriggersIDPanesOrder(ctx context.Context, id string, body PutTriggersIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// GetTriggersIdStats Get statistics
+	// GetTriggersIDStats Get statistics
 	//
 	// Returns the aggregated event statistics. Requires trigger:read:{id} or trigger:read:*
 	//
-	// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIdStats` operationId).
-	GetTriggersIdStats(ctx context.Context, id string, params *GetTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIDStats` operationId).
+	GetTriggersIDStats(ctx context.Context, id string, params *GetTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdTransferWithBody Transfer a trigger
+	// PostTriggersIDTransferWithBody Transfer a trigger
 	//
 	// Transfers a trigger between account and tenant.
 	//
 	// Takes any type of body and a specified content type.
 	//
-	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-	PostTriggersIdTransferWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+	PostTriggersIDTransferWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostTriggersIdTransfer Transfer a trigger
+	// PostTriggersIDTransfer Transfer a trigger
 	//
 	// Transfers a trigger between account and tenant.
 	//
 	// Takes a body of the `application/json` content type.
 	//
-	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-	PostTriggersIdTransfer(ctx context.Context, id string, body PostTriggersIdTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+	PostTriggersIDTransfer(ctx context.Context, id string, body PostTriggersIDTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 // GetAccountUsage Account usage statistics
@@ -3443,13 +3443,13 @@ func (c *Client) GetAuthSessions(ctx context.Context, reqEditors ...RequestEdito
 	return c.Client.Do(req)
 }
 
-// DeleteAuthSessionsId Revoke a session
+// DeleteAuthSessionsID Revoke a session
 //
 // Revokes one of the authenticated account's sessions and invalidates its refresh token.
 //
-// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsId` operationId).
-func (c *Client) DeleteAuthSessionsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteAuthSessionsIdRequest(c.Server, id)
+// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsID` operationId).
+func (c *Client) DeleteAuthSessionsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAuthSessionsIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3545,13 +3545,13 @@ func (c *Client) GetEventsStream(ctx context.Context, params *GetEventsStreamPar
 	return c.Client.Do(req)
 }
 
-// GetEventsStreamId Stream a trigger's events
+// GetEventsStreamID Stream a trigger's events
 //
 // Opens an SSE connection to receive the events of a specific trigger.
 //
-// Corresponds with GET /events/stream/{id} (the `GetEventsStreamId` operationId).
-func (c *Client) GetEventsStreamId(ctx context.Context, id string, params *GetEventsStreamIdParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetEventsStreamIdRequest(c.Server, id, params)
+// Corresponds with GET /events/stream/{id} (the `GetEventsStreamID` operationId).
+func (c *Client) GetEventsStreamID(ctx context.Context, id string, params *GetEventsStreamIDParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetEventsStreamIDRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3617,13 +3617,13 @@ func (c *Client) PostGroups(ctx context.Context, body PostGroupsJSONRequestBody,
 	return c.Client.Do(req)
 }
 
-// DeleteGroupsId Delete a group
+// DeleteGroupsID Delete a group
 //
 // Deletes a group (triggers are ungrouped, not deleted). Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
-// Corresponds with DELETE /groups/{id} (the `DeleteGroupsId` operationId).
-func (c *Client) DeleteGroupsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteGroupsIdRequest(c.Server, id)
+// Corresponds with DELETE /groups/{id} (the `DeleteGroupsID` operationId).
+func (c *Client) DeleteGroupsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteGroupsIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3634,13 +3634,13 @@ func (c *Client) DeleteGroupsId(ctx context.Context, id string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-// GetGroupsId Get a group
+// GetGroupsID Get a group
 //
 // Returns details of a specific group with trigger and event counts. Personal groups belong to their owner; tenant groups are readable by any tenant member (tenant:read:<id> scope for API keys).
 //
-// Corresponds with GET /groups/{id} (the `GetGroupsId` operationId).
-func (c *Client) GetGroupsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGroupsIdRequest(c.Server, id)
+// Corresponds with GET /groups/{id} (the `GetGroupsID` operationId).
+func (c *Client) GetGroupsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupsIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3651,15 +3651,15 @@ func (c *Client) GetGroupsId(ctx context.Context, id string, reqEditors ...Reque
 	return c.Client.Do(req)
 }
 
-// PatchGroupsIdWithBody Update a group
+// PatchGroupsIDWithBody Update a group
 //
 // Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-func (c *Client) PatchGroupsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchGroupsIdRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+func (c *Client) PatchGroupsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchGroupsIDRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3670,15 +3670,15 @@ func (c *Client) PatchGroupsIdWithBody(ctx context.Context, id string, contentTy
 	return c.Client.Do(req)
 }
 
-// PatchGroupsId Update a group
+// PatchGroupsID Update a group
 //
 // Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-func (c *Client) PatchGroupsId(ctx context.Context, id string, body PatchGroupsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchGroupsIdRequest(c.Server, id, body)
+// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+func (c *Client) PatchGroupsID(ctx context.Context, id string, body PatchGroupsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchGroupsIDRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3689,13 +3689,13 @@ func (c *Client) PatchGroupsId(ctx context.Context, id string, body PatchGroupsI
 	return c.Client.Do(req)
 }
 
-// GetGroupsIdGeo Get group geo breakdown
+// GetGroupsIDGeo Get group geo breakdown
 //
 // Returns event counts per country and per city across all triggers in a group.
 //
-// Corresponds with GET /groups/{id}/geo (the `GetGroupsIdGeo` operationId).
-func (c *Client) GetGroupsIdGeo(ctx context.Context, id string, params *GetGroupsIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGroupsIdGeoRequest(c.Server, id, params)
+// Corresponds with GET /groups/{id}/geo (the `GetGroupsIDGeo` operationId).
+func (c *Client) GetGroupsIDGeo(ctx context.Context, id string, params *GetGroupsIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupsIDGeoRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3706,13 +3706,13 @@ func (c *Client) GetGroupsIdGeo(ctx context.Context, id string, params *GetGroup
 	return c.Client.Do(req)
 }
 
-// GetGroupsIdPanes List group panes
+// GetGroupsIDPanes List group panes
 //
 // Returns the authenticated account's Explore panes attached to a group. The first call of an account on a group it can read also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated.
 //
-// Corresponds with GET /groups/{id}/panes (the `GetGroupsIdPanes` operationId).
-func (c *Client) GetGroupsIdPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGroupsIdPanesRequest(c.Server, id)
+// Corresponds with GET /groups/{id}/panes (the `GetGroupsIDPanes` operationId).
+func (c *Client) GetGroupsIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupsIDPanesRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3723,15 +3723,15 @@ func (c *Client) GetGroupsIdPanes(ctx context.Context, id string, reqEditors ...
 	return c.Client.Do(req)
 }
 
-// PutGroupsIdPanesOrderWithBody Reorder group panes
+// PutGroupsIDPanesOrderWithBody Reorder group panes
 //
 // Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-func (c *Client) PutGroupsIdPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutGroupsIdPanesOrderRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+func (c *Client) PutGroupsIDPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutGroupsIDPanesOrderRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3742,15 +3742,15 @@ func (c *Client) PutGroupsIdPanesOrderWithBody(ctx context.Context, id string, c
 	return c.Client.Do(req)
 }
 
-// PutGroupsIdPanesOrder Reorder group panes
+// PutGroupsIDPanesOrder Reorder group panes
 //
 // Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-func (c *Client) PutGroupsIdPanesOrder(ctx context.Context, id string, body PutGroupsIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutGroupsIdPanesOrderRequest(c.Server, id, body)
+// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+func (c *Client) PutGroupsIDPanesOrder(ctx context.Context, id string, body PutGroupsIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutGroupsIDPanesOrderRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3761,13 +3761,13 @@ func (c *Client) PutGroupsIdPanesOrder(ctx context.Context, id string, body PutG
 	return c.Client.Do(req)
 }
 
-// GetGroupsIdStats Get group stats
+// GetGroupsIDStats Get group stats
 //
 // Returns aggregated event statistics for all triggers in a group.
 //
-// Corresponds with GET /groups/{id}/stats (the `GetGroupsIdStats` operationId).
-func (c *Client) GetGroupsIdStats(ctx context.Context, id string, params *GetGroupsIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGroupsIdStatsRequest(c.Server, id, params)
+// Corresponds with GET /groups/{id}/stats (the `GetGroupsIDStats` operationId).
+func (c *Client) GetGroupsIDStats(ctx context.Context, id string, params *GetGroupsIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupsIDStatsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -3778,13 +3778,13 @@ func (c *Client) GetGroupsIdStats(ctx context.Context, id string, params *GetGro
 	return c.Client.Do(req)
 }
 
-// GetGroupsIdTriggers Get group triggers
+// GetGroupsIDTriggers Get group triggers
 //
 // Returns all triggers in a group with event counts.
 //
-// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIdTriggers` operationId).
-func (c *Client) GetGroupsIdTriggers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetGroupsIdTriggersRequest(c.Server, id)
+// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIDTriggers` operationId).
+func (c *Client) GetGroupsIDTriggers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetGroupsIDTriggersRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3884,13 +3884,13 @@ func (c *Client) PostKeys(ctx context.Context, body PostKeysJSONRequestBody, req
 	return c.Client.Do(req)
 }
 
-// DeleteKeysId Revoke an API key
+// DeleteKeysID Revoke an API key
 //
 // Permanently revokes an API key.
 //
-// Corresponds with DELETE /keys/{id} (the `DeleteKeysId` operationId).
-func (c *Client) DeleteKeysId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteKeysIdRequest(c.Server, id)
+// Corresponds with DELETE /keys/{id} (the `DeleteKeysID` operationId).
+func (c *Client) DeleteKeysID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteKeysIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3956,13 +3956,13 @@ func (c *Client) PostPanes(ctx context.Context, body PostPanesJSONRequestBody, r
 	return c.Client.Do(req)
 }
 
-// DeletePanesId Delete a pane
+// DeletePanesID Delete a pane
 //
 // Deletes an Explore pane owned by the account.
 //
-// Corresponds with DELETE /panes/{id} (the `DeletePanesId` operationId).
-func (c *Client) DeletePanesId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeletePanesIdRequest(c.Server, id)
+// Corresponds with DELETE /panes/{id} (the `DeletePanesID` operationId).
+func (c *Client) DeletePanesID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeletePanesIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -3973,15 +3973,15 @@ func (c *Client) DeletePanesId(ctx context.Context, id string, reqEditors ...Req
 	return c.Client.Do(req)
 }
 
-// PatchPanesIdWithBody Update a pane
+// PatchPanesIDWithBody Update a pane
 //
 // Updates a pane's name, config, or width (half or full)
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-func (c *Client) PatchPanesIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchPanesIdRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+func (c *Client) PatchPanesIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPanesIDRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3992,15 +3992,15 @@ func (c *Client) PatchPanesIdWithBody(ctx context.Context, id string, contentTyp
 	return c.Client.Do(req)
 }
 
-// PatchPanesId Update a pane
+// PatchPanesID Update a pane
 //
 // Updates a pane's name, config, or width (half or full)
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-func (c *Client) PatchPanesId(ctx context.Context, id string, body PatchPanesIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchPanesIdRequest(c.Server, id, body)
+// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+func (c *Client) PatchPanesID(ctx context.Context, id string, body PatchPanesIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchPanesIDRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4028,13 +4028,13 @@ func (c *Client) GetPublicEventsStreamTriggerSlug(ctx context.Context, slug stri
 	return c.Client.Do(req)
 }
 
-// GetPublicEventsStreamId Stream public events
+// GetPublicEventsStreamID Stream public events
 //
 // Opens an SSE connection to receive the events of a public trigger.
 //
-// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamId` operationId).
-func (c *Client) GetPublicEventsStreamId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicEventsStreamIdRequest(c.Server, id)
+// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
+func (c *Client) GetPublicEventsStreamID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicEventsStreamIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4172,13 +4172,13 @@ func (c *Client) GetPublicTriggers(ctx context.Context, params *GetPublicTrigger
 	return c.Client.Do(req)
 }
 
-// GetPublicTriggersId Get a public trigger
+// GetPublicTriggersID Get a public trigger
 //
 // Returns the details of a public trigger.
 //
-// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersId` operationId).
-func (c *Client) GetPublicTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicTriggersIdRequest(c.Server, id)
+// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersID` operationId).
+func (c *Client) GetPublicTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4189,13 +4189,13 @@ func (c *Client) GetPublicTriggersId(ctx context.Context, id string, reqEditors 
 	return c.Client.Do(req)
 }
 
-// GetPublicTriggersIdEvents List public events
+// GetPublicTriggersIDEvents List public events
 //
 // Returns a paginated list of events for a public trigger (no authentication).
 //
-// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIdEvents` operationId).
-func (c *Client) GetPublicTriggersIdEvents(ctx context.Context, id string, params *GetPublicTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicTriggersIdEventsRequest(c.Server, id, params)
+// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIDEvents` operationId).
+func (c *Client) GetPublicTriggersIDEvents(ctx context.Context, id string, params *GetPublicTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDEventsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4206,15 +4206,15 @@ func (c *Client) GetPublicTriggersIdEvents(ctx context.Context, id string, param
 	return c.Client.Do(req)
 }
 
-// PostPublicTriggersIdEventsWithBody Create a public event
+// PostPublicTriggersIDEventsWithBody Create a public event
 //
 // Ingests an event on a public trigger (no authentication).
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-func (c *Client) PostPublicTriggersIdEventsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostPublicTriggersIdEventsRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+func (c *Client) PostPublicTriggersIDEventsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPublicTriggersIDEventsRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4225,15 +4225,15 @@ func (c *Client) PostPublicTriggersIdEventsWithBody(ctx context.Context, id stri
 	return c.Client.Do(req)
 }
 
-// PostPublicTriggersIdEvents Create a public event
+// PostPublicTriggersIDEvents Create a public event
 //
 // Ingests an event on a public trigger (no authentication).
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-func (c *Client) PostPublicTriggersIdEvents(ctx context.Context, id string, body PostPublicTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostPublicTriggersIdEventsRequest(c.Server, id, body)
+// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+func (c *Client) PostPublicTriggersIDEvents(ctx context.Context, id string, body PostPublicTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPublicTriggersIDEventsRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4244,15 +4244,15 @@ func (c *Client) PostPublicTriggersIdEvents(ctx context.Context, id string, body
 	return c.Client.Do(req)
 }
 
-// PostPublicTriggersIdEventsBatchWithBody Create batch public events
+// PostPublicTriggersIDEventsBatchWithBody Create batch public events
 //
 // Ingest multiple events on a public trigger (without authentication).
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-func (c *Client) PostPublicTriggersIdEventsBatchWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostPublicTriggersIdEventsBatchRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+func (c *Client) PostPublicTriggersIDEventsBatchWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPublicTriggersIDEventsBatchRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4263,15 +4263,15 @@ func (c *Client) PostPublicTriggersIdEventsBatchWithBody(ctx context.Context, id
 	return c.Client.Do(req)
 }
 
-// PostPublicTriggersIdEventsBatch Create batch public events
+// PostPublicTriggersIDEventsBatch Create batch public events
 //
 // Ingest multiple events on a public trigger (without authentication).
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-func (c *Client) PostPublicTriggersIdEventsBatch(ctx context.Context, id string, body PostPublicTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostPublicTriggersIdEventsBatchRequest(c.Server, id, body)
+// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+func (c *Client) PostPublicTriggersIDEventsBatch(ctx context.Context, id string, body PostPublicTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostPublicTriggersIDEventsBatchRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4282,13 +4282,13 @@ func (c *Client) PostPublicTriggersIdEventsBatch(ctx context.Context, id string,
 	return c.Client.Do(req)
 }
 
-// GetPublicTriggersIdGeo Get the public geographic breakdown
+// GetPublicTriggersIDGeo Get the public geographic breakdown
 //
 // Returns the number of events per country and city of a public trigger (no authentication).
 //
-// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIdGeo` operationId).
-func (c *Client) GetPublicTriggersIdGeo(ctx context.Context, id string, params *GetPublicTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicTriggersIdGeoRequest(c.Server, id, params)
+// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIDGeo` operationId).
+func (c *Client) GetPublicTriggersIDGeo(ctx context.Context, id string, params *GetPublicTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDGeoRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4299,13 +4299,13 @@ func (c *Client) GetPublicTriggersIdGeo(ctx context.Context, id string, params *
 	return c.Client.Do(req)
 }
 
-// GetPublicTriggersIdMetadata Get public event metadata schema
+// GetPublicTriggersIDMetadata Get public event metadata schema
 //
 // Returns discovered metadata fields and their inferred types from events of a public trigger.
 //
-// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIdMetadata` operationId).
-func (c *Client) GetPublicTriggersIdMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicTriggersIdMetadataRequest(c.Server, id)
+// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
+func (c *Client) GetPublicTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDMetadataRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4316,13 +4316,13 @@ func (c *Client) GetPublicTriggersIdMetadata(ctx context.Context, id string, req
 	return c.Client.Do(req)
 }
 
-// GetPublicTriggersIdStats Get public statistics
+// GetPublicTriggersIDStats Get public statistics
 //
 // Returns the statistics of a public trigger (no authentication).
 //
-// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIdStats` operationId).
-func (c *Client) GetPublicTriggersIdStats(ctx context.Context, id string, params *GetPublicTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPublicTriggersIdStatsRequest(c.Server, id, params)
+// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIDStats` operationId).
+func (c *Client) GetPublicTriggersIDStats(ctx context.Context, id string, params *GetPublicTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDStatsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4456,15 +4456,15 @@ func (c *Client) PostTenantsInvitationsTokenAccept(ctx context.Context, token st
 	return c.Client.Do(req)
 }
 
-// DeleteTenantsIdWithBody Delete a tenant
+// DeleteTenantsIDWithBody Delete a tenant
 //
 // Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-func (c *Client) DeleteTenantsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTenantsIdRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+func (c *Client) DeleteTenantsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTenantsIDRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4475,15 +4475,15 @@ func (c *Client) DeleteTenantsIdWithBody(ctx context.Context, id string, content
 	return c.Client.Do(req)
 }
 
-// DeleteTenantsId Delete a tenant
+// DeleteTenantsID Delete a tenant
 //
 // Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-func (c *Client) DeleteTenantsId(ctx context.Context, id string, body DeleteTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTenantsIdRequest(c.Server, id, body)
+// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+func (c *Client) DeleteTenantsID(ctx context.Context, id string, body DeleteTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTenantsIDRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4494,13 +4494,13 @@ func (c *Client) DeleteTenantsId(ctx context.Context, id string, body DeleteTena
 	return c.Client.Do(req)
 }
 
-// GetTenantsId Get a tenant
+// GetTenantsID Get a tenant
 //
 // Returns details of a specific tenant (must be a member).
 //
-// Corresponds with GET /tenants/{id} (the `GetTenantsId` operationId).
-func (c *Client) GetTenantsId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTenantsIdRequest(c.Server, id)
+// Corresponds with GET /tenants/{id} (the `GetTenantsID` operationId).
+func (c *Client) GetTenantsID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTenantsIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4511,15 +4511,15 @@ func (c *Client) GetTenantsId(ctx context.Context, id string, reqEditors ...Requ
 	return c.Client.Do(req)
 }
 
-// PatchTenantsIdWithBody Update a tenant
+// PatchTenantsIDWithBody Update a tenant
 //
 // Updates tenant details. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-func (c *Client) PatchTenantsIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTenantsIdRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+func (c *Client) PatchTenantsIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTenantsIDRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4530,15 +4530,15 @@ func (c *Client) PatchTenantsIdWithBody(ctx context.Context, id string, contentT
 	return c.Client.Do(req)
 }
 
-// PatchTenantsId Update a tenant
+// PatchTenantsID Update a tenant
 //
 // Updates tenant details. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-func (c *Client) PatchTenantsId(ctx context.Context, id string, body PatchTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTenantsIdRequest(c.Server, id, body)
+// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+func (c *Client) PatchTenantsID(ctx context.Context, id string, body PatchTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTenantsIDRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4549,13 +4549,13 @@ func (c *Client) PatchTenantsId(ctx context.Context, id string, body PatchTenant
 	return c.Client.Do(req)
 }
 
-// GetTenantsIdInvitations List invitations
+// GetTenantsIDInvitations List invitations
 //
 // Returns all invitations for a tenant. Requires admin or owner role.
 //
-// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIdInvitations` operationId).
-func (c *Client) GetTenantsIdInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTenantsIdInvitationsRequest(c.Server, id)
+// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIDInvitations` operationId).
+func (c *Client) GetTenantsIDInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTenantsIDInvitationsRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4566,15 +4566,15 @@ func (c *Client) GetTenantsIdInvitations(ctx context.Context, id string, reqEdit
 	return c.Client.Do(req)
 }
 
-// PostTenantsIdInvitationsWithBody Create an invitation
+// PostTenantsIDInvitationsWithBody Create an invitation
 //
 // Creates a new invitation link. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-func (c *Client) PostTenantsIdInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTenantsIdInvitationsRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+func (c *Client) PostTenantsIDInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTenantsIDInvitationsRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4585,15 +4585,15 @@ func (c *Client) PostTenantsIdInvitationsWithBody(ctx context.Context, id string
 	return c.Client.Do(req)
 }
 
-// PostTenantsIdInvitations Create an invitation
+// PostTenantsIDInvitations Create an invitation
 //
 // Creates a new invitation link. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-func (c *Client) PostTenantsIdInvitations(ctx context.Context, id string, body PostTenantsIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTenantsIdInvitationsRequest(c.Server, id, body)
+// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+func (c *Client) PostTenantsIDInvitations(ctx context.Context, id string, body PostTenantsIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTenantsIDInvitationsRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4604,13 +4604,13 @@ func (c *Client) PostTenantsIdInvitations(ctx context.Context, id string, body P
 	return c.Client.Do(req)
 }
 
-// DeleteTenantsIdInvitationsIid Revoke an invitation
+// DeleteTenantsIDInvitationsIid Revoke an invitation
 //
 // Revokes an invitation. Requires admin or owner role.
 //
-// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIdInvitationsIid` operationId).
-func (c *Client) DeleteTenantsIdInvitationsIid(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTenantsIdInvitationsIidRequest(c.Server, id, iid)
+// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIDInvitationsIid` operationId).
+func (c *Client) DeleteTenantsIDInvitationsIid(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTenantsIDInvitationsIidRequest(c.Server, id, iid)
 	if err != nil {
 		return nil, err
 	}
@@ -4621,13 +4621,13 @@ func (c *Client) DeleteTenantsIdInvitationsIid(ctx context.Context, id string, i
 	return c.Client.Do(req)
 }
 
-// PostTenantsIdLeave Leave a tenant
+// PostTenantsIDLeave Leave a tenant
 //
 // Allows the authenticated user to leave a tenant (owner cannot leave).
 //
-// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIdLeave` operationId).
-func (c *Client) PostTenantsIdLeave(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTenantsIdLeaveRequest(c.Server, id)
+// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIDLeave` operationId).
+func (c *Client) PostTenantsIDLeave(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTenantsIDLeaveRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4638,13 +4638,13 @@ func (c *Client) PostTenantsIdLeave(ctx context.Context, id string, reqEditors .
 	return c.Client.Do(req)
 }
 
-// GetTenantsIdMembers List members
+// GetTenantsIDMembers List members
 //
 // Returns all members of a tenant.
 //
-// Corresponds with GET /tenants/{id}/members (the `GetTenantsIdMembers` operationId).
-func (c *Client) GetTenantsIdMembers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTenantsIdMembersRequest(c.Server, id)
+// Corresponds with GET /tenants/{id}/members (the `GetTenantsIDMembers` operationId).
+func (c *Client) GetTenantsIDMembers(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTenantsIDMembersRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4655,13 +4655,13 @@ func (c *Client) GetTenantsIdMembers(ctx context.Context, id string, reqEditors 
 	return c.Client.Do(req)
 }
 
-// DeleteTenantsIdMembersMid Remove a member
+// DeleteTenantsIDMembersMid Remove a member
 //
 // Removes a member from the tenant. Requires admin or owner role.
 //
-// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIdMembersMid` operationId).
-func (c *Client) DeleteTenantsIdMembersMid(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTenantsIdMembersMidRequest(c.Server, id, mid)
+// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIDMembersMid` operationId).
+func (c *Client) DeleteTenantsIDMembersMid(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTenantsIDMembersMidRequest(c.Server, id, mid)
 	if err != nil {
 		return nil, err
 	}
@@ -4672,15 +4672,15 @@ func (c *Client) DeleteTenantsIdMembersMid(ctx context.Context, id string, mid s
 	return c.Client.Do(req)
 }
 
-// PatchTenantsIdMembersMidWithBody Update member role
+// PatchTenantsIDMembersMidWithBody Update member role
 //
 // Updates a member's role. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-func (c *Client) PatchTenantsIdMembersMidWithBody(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTenantsIdMembersMidRequestWithBody(c.Server, id, mid, contentType, body)
+// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+func (c *Client) PatchTenantsIDMembersMidWithBody(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTenantsIDMembersMidRequestWithBody(c.Server, id, mid, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4691,15 +4691,15 @@ func (c *Client) PatchTenantsIdMembersMidWithBody(ctx context.Context, id string
 	return c.Client.Do(req)
 }
 
-// PatchTenantsIdMembersMid Update member role
+// PatchTenantsIDMembersMid Update member role
 //
 // Updates a member's role. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-func (c *Client) PatchTenantsIdMembersMid(ctx context.Context, id string, mid string, body PatchTenantsIdMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTenantsIdMembersMidRequest(c.Server, id, mid, body)
+// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+func (c *Client) PatchTenantsIDMembersMid(ctx context.Context, id string, mid string, body PatchTenantsIDMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTenantsIDMembersMidRequest(c.Server, id, mid, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4765,13 +4765,13 @@ func (c *Client) PostTriggers(ctx context.Context, body PostTriggersJSONRequestB
 	return c.Client.Do(req)
 }
 
-// DeleteTriggersId Delete a trigger
+// DeleteTriggersID Delete a trigger
 //
 // Permanently deletes a trigger and all its events. Requires trigger:manage:*
 //
-// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersId` operationId).
-func (c *Client) DeleteTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTriggersIdRequest(c.Server, id)
+// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersID` operationId).
+func (c *Client) DeleteTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTriggersIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4782,13 +4782,13 @@ func (c *Client) DeleteTriggersId(ctx context.Context, id string, reqEditors ...
 	return c.Client.Do(req)
 }
 
-// GetTriggersId Get a trigger
+// GetTriggersID Get a trigger
 //
 // Returns the details of a specific trigger.
 //
-// Corresponds with GET /triggers/{id} (the `GetTriggersId` operationId).
-func (c *Client) GetTriggersId(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdRequest(c.Server, id)
+// Corresponds with GET /triggers/{id} (the `GetTriggersID` operationId).
+func (c *Client) GetTriggersID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4799,15 +4799,15 @@ func (c *Client) GetTriggersId(ctx context.Context, id string, reqEditors ...Req
 	return c.Client.Do(req)
 }
 
-// PatchTriggersIdWithBody Update a trigger
+// PatchTriggersIDWithBody Update a trigger
 //
 // Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-func (c *Client) PatchTriggersIdWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTriggersIdRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+func (c *Client) PatchTriggersIDWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTriggersIDRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4818,15 +4818,15 @@ func (c *Client) PatchTriggersIdWithBody(ctx context.Context, id string, content
 	return c.Client.Do(req)
 }
 
-// PatchTriggersId Update a trigger
+// PatchTriggersID Update a trigger
 //
 // Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-func (c *Client) PatchTriggersId(ctx context.Context, id string, body PatchTriggersIdJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPatchTriggersIdRequest(c.Server, id, body)
+// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+func (c *Client) PatchTriggersID(ctx context.Context, id string, body PatchTriggersIDJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPatchTriggersIDRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4837,13 +4837,13 @@ func (c *Client) PatchTriggersId(ctx context.Context, id string, body PatchTrigg
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdAccess List access grants
+// GetTriggersIDAccess List access grants
 //
 // Lists all access grants for a trigger.
 //
-// Corresponds with GET /triggers/{id}/access (the `GetTriggersIdAccess` operationId).
-func (c *Client) GetTriggersIdAccess(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdAccessRequest(c.Server, id)
+// Corresponds with GET /triggers/{id}/access (the `GetTriggersIDAccess` operationId).
+func (c *Client) GetTriggersIDAccess(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDAccessRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -4854,15 +4854,15 @@ func (c *Client) GetTriggersIdAccess(ctx context.Context, id string, reqEditors 
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdAccessWithBody Grant access to a trigger
+// PostTriggersIDAccessWithBody Grant access to a trigger
 //
 // Grants access to a trigger for another account.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-func (c *Client) PostTriggersIdAccessWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdAccessRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+func (c *Client) PostTriggersIDAccessWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDAccessRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4873,15 +4873,15 @@ func (c *Client) PostTriggersIdAccessWithBody(ctx context.Context, id string, co
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdAccess Grant access to a trigger
+// PostTriggersIDAccess Grant access to a trigger
 //
 // Grants access to a trigger for another account.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-func (c *Client) PostTriggersIdAccess(ctx context.Context, id string, body PostTriggersIdAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdAccessRequest(c.Server, id, body)
+// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+func (c *Client) PostTriggersIDAccess(ctx context.Context, id string, body PostTriggersIDAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDAccessRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4892,13 +4892,13 @@ func (c *Client) PostTriggersIdAccess(ctx context.Context, id string, body PostT
 	return c.Client.Do(req)
 }
 
-// DeleteTriggersIdAccessAccessId Revoke access
+// DeleteTriggersIDAccessAccessID Revoke access
 //
 // Revokes an access grant for a trigger.
 //
-// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIdAccessAccessId` operationId).
-func (c *Client) DeleteTriggersIdAccessAccessId(ctx context.Context, id string, accessId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTriggersIdAccessAccessIdRequest(c.Server, id, accessId)
+// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIDAccessAccessID` operationId).
+func (c *Client) DeleteTriggersIDAccessAccessID(ctx context.Context, id string, accessID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTriggersIDAccessAccessIDRequest(c.Server, id, accessID)
 	if err != nil {
 		return nil, err
 	}
@@ -4909,13 +4909,13 @@ func (c *Client) DeleteTriggersIdAccessAccessId(ctx context.Context, id string, 
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdEvents List events
+// GetTriggersIDEvents List events
 //
 // Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*
 //
-// Corresponds with GET /triggers/{id}/events (the `GetTriggersIdEvents` operationId).
-func (c *Client) GetTriggersIdEvents(ctx context.Context, id string, params *GetTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdEventsRequest(c.Server, id, params)
+// Corresponds with GET /triggers/{id}/events (the `GetTriggersIDEvents` operationId).
+func (c *Client) GetTriggersIDEvents(ctx context.Context, id string, params *GetTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDEventsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4926,15 +4926,15 @@ func (c *Client) GetTriggersIdEvents(ctx context.Context, id string, params *Get
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdEventsWithBody Create an event
+// PostTriggersIDEventsWithBody Create an event
 //
 // Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-func (c *Client) PostTriggersIdEventsWithBody(ctx context.Context, id string, params *PostTriggersIdEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdEventsRequestWithBody(c.Server, id, params, contentType, body)
+// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+func (c *Client) PostTriggersIDEventsWithBody(ctx context.Context, id string, params *PostTriggersIDEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDEventsRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4945,15 +4945,15 @@ func (c *Client) PostTriggersIdEventsWithBody(ctx context.Context, id string, pa
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdEvents Create an event
+// PostTriggersIDEvents Create an event
 //
 // Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-func (c *Client) PostTriggersIdEvents(ctx context.Context, id string, params *PostTriggersIdEventsParams, body PostTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdEventsRequest(c.Server, id, params, body)
+// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+func (c *Client) PostTriggersIDEvents(ctx context.Context, id string, params *PostTriggersIDEventsParams, body PostTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDEventsRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4964,15 +4964,15 @@ func (c *Client) PostTriggersIdEvents(ctx context.Context, id string, params *Po
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdEventsBatchWithBody Create batch events
+// PostTriggersIDEventsBatchWithBody Create batch events
 //
 // Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-func (c *Client) PostTriggersIdEventsBatchWithBody(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdEventsBatchRequestWithBody(c.Server, id, params, contentType, body)
+// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+func (c *Client) PostTriggersIDEventsBatchWithBody(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDEventsBatchRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -4983,15 +4983,15 @@ func (c *Client) PostTriggersIdEventsBatchWithBody(ctx context.Context, id strin
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdEventsBatch Create batch events
+// PostTriggersIDEventsBatch Create batch events
 //
 // Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-func (c *Client) PostTriggersIdEventsBatch(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, body PostTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdEventsBatchRequest(c.Server, id, params, body)
+// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+func (c *Client) PostTriggersIDEventsBatch(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, body PostTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDEventsBatchRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5002,13 +5002,13 @@ func (c *Client) PostTriggersIdEventsBatch(ctx context.Context, id string, param
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdEventsExport Export events as CSV
+// GetTriggersIDEventsExport Export events as CSV
 //
 // Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*
 //
-// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIdEventsExport` operationId).
-func (c *Client) GetTriggersIdEventsExport(ctx context.Context, id string, params *GetTriggersIdEventsExportParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdEventsExportRequest(c.Server, id, params)
+// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIDEventsExport` operationId).
+func (c *Client) GetTriggersIDEventsExport(ctx context.Context, id string, params *GetTriggersIDEventsExportParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDEventsExportRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5019,13 +5019,13 @@ func (c *Client) GetTriggersIdEventsExport(ctx context.Context, id string, param
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdGeo Get the geographic breakdown
+// GetTriggersIDGeo Get the geographic breakdown
 //
 // Returns the number of events per country and city. Requires trigger:stats:{id} or trigger:stats:*
 //
-// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIdGeo` operationId).
-func (c *Client) GetTriggersIdGeo(ctx context.Context, id string, params *GetTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdGeoRequest(c.Server, id, params)
+// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIDGeo` operationId).
+func (c *Client) GetTriggersIDGeo(ctx context.Context, id string, params *GetTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDGeoRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5036,13 +5036,13 @@ func (c *Client) GetTriggersIdGeo(ctx context.Context, id string, params *GetTri
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdInvitations List invitations
+// GetTriggersIDInvitations List invitations
 //
 // Lists all invitations for a trigger.
 //
-// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIdInvitations` operationId).
-func (c *Client) GetTriggersIdInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdInvitationsRequest(c.Server, id)
+// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIDInvitations` operationId).
+func (c *Client) GetTriggersIDInvitations(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDInvitationsRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -5053,15 +5053,15 @@ func (c *Client) GetTriggersIdInvitations(ctx context.Context, id string, reqEdi
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdInvitationsWithBody Create invitation
+// PostTriggersIDInvitationsWithBody Create invitation
 //
 // Creates a sharing invitation for a trigger.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-func (c *Client) PostTriggersIdInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdInvitationsRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+func (c *Client) PostTriggersIDInvitationsWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDInvitationsRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5072,15 +5072,15 @@ func (c *Client) PostTriggersIdInvitationsWithBody(ctx context.Context, id strin
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdInvitations Create invitation
+// PostTriggersIDInvitations Create invitation
 //
 // Creates a sharing invitation for a trigger.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-func (c *Client) PostTriggersIdInvitations(ctx context.Context, id string, body PostTriggersIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdInvitationsRequest(c.Server, id, body)
+// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+func (c *Client) PostTriggersIDInvitations(ctx context.Context, id string, body PostTriggersIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDInvitationsRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5091,13 +5091,13 @@ func (c *Client) PostTriggersIdInvitations(ctx context.Context, id string, body 
 	return c.Client.Do(req)
 }
 
-// DeleteTriggersIdInvitationsInvitationId Delete invitation
+// DeleteTriggersIDInvitationsInvitationID Delete invitation
 //
 // Deletes a sharing invitation.
 //
-// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIdInvitationsInvitationId` operationId).
-func (c *Client) DeleteTriggersIdInvitationsInvitationId(ctx context.Context, id string, invitationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewDeleteTriggersIdInvitationsInvitationIdRequest(c.Server, id, invitationId)
+// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIDInvitationsInvitationID` operationId).
+func (c *Client) DeleteTriggersIDInvitationsInvitationID(ctx context.Context, id string, invitationID string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteTriggersIDInvitationsInvitationIDRequest(c.Server, id, invitationID)
 	if err != nil {
 		return nil, err
 	}
@@ -5108,13 +5108,13 @@ func (c *Client) DeleteTriggersIdInvitationsInvitationId(ctx context.Context, id
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdMetadata Get event metadata schema
+// GetTriggersIDMetadata Get event metadata schema
 //
 // Returns discovered metadata fields and their inferred types from events of a trigger.
 //
-// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIdMetadata` operationId).
-func (c *Client) GetTriggersIdMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdMetadataRequest(c.Server, id)
+// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
+func (c *Client) GetTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDMetadataRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -5125,13 +5125,13 @@ func (c *Client) GetTriggersIdMetadata(ctx context.Context, id string, reqEditor
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdMetadataFacets Get metadata field facets
+// GetTriggersIDMetadataFacets Get metadata field facets
 //
 // Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected "_" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*
 //
-// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIdMetadataFacets` operationId).
-func (c *Client) GetTriggersIdMetadataFacets(ctx context.Context, id string, params *GetTriggersIdMetadataFacetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdMetadataFacetsRequest(c.Server, id, params)
+// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIDMetadataFacets` operationId).
+func (c *Client) GetTriggersIDMetadataFacets(ctx context.Context, id string, params *GetTriggersIDMetadataFacetsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDMetadataFacetsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5142,13 +5142,13 @@ func (c *Client) GetTriggersIdMetadataFacets(ctx context.Context, id string, par
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdPanes List trigger panes
+// GetTriggersIDPanes List trigger panes
 //
 // Returns the authenticated account's Explore panes attached to a trigger. The first call of an account on a trigger it can read also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated.
 //
-// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIdPanes` operationId).
-func (c *Client) GetTriggersIdPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdPanesRequest(c.Server, id)
+// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIDPanes` operationId).
+func (c *Client) GetTriggersIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDPanesRequest(c.Server, id)
 	if err != nil {
 		return nil, err
 	}
@@ -5159,15 +5159,15 @@ func (c *Client) GetTriggersIdPanes(ctx context.Context, id string, reqEditors .
 	return c.Client.Do(req)
 }
 
-// PutTriggersIdPanesOrderWithBody Reorder trigger panes
+// PutTriggersIDPanesOrderWithBody Reorder trigger panes
 //
 // Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-func (c *Client) PutTriggersIdPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutTriggersIdPanesOrderRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+func (c *Client) PutTriggersIDPanesOrderWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutTriggersIDPanesOrderRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5178,15 +5178,15 @@ func (c *Client) PutTriggersIdPanesOrderWithBody(ctx context.Context, id string,
 	return c.Client.Do(req)
 }
 
-// PutTriggersIdPanesOrder Reorder trigger panes
+// PutTriggersIDPanesOrder Reorder trigger panes
 //
 // Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-func (c *Client) PutTriggersIdPanesOrder(ctx context.Context, id string, body PutTriggersIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPutTriggersIdPanesOrderRequest(c.Server, id, body)
+// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+func (c *Client) PutTriggersIDPanesOrder(ctx context.Context, id string, body PutTriggersIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPutTriggersIDPanesOrderRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5197,13 +5197,13 @@ func (c *Client) PutTriggersIdPanesOrder(ctx context.Context, id string, body Pu
 	return c.Client.Do(req)
 }
 
-// GetTriggersIdStats Get statistics
+// GetTriggersIDStats Get statistics
 //
 // Returns the aggregated event statistics. Requires trigger:read:{id} or trigger:read:*
 //
-// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIdStats` operationId).
-func (c *Client) GetTriggersIdStats(ctx context.Context, id string, params *GetTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetTriggersIdStatsRequest(c.Server, id, params)
+// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIDStats` operationId).
+func (c *Client) GetTriggersIDStats(ctx context.Context, id string, params *GetTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetTriggersIDStatsRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5214,15 +5214,15 @@ func (c *Client) GetTriggersIdStats(ctx context.Context, id string, params *GetT
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdTransferWithBody Transfer a trigger
+// PostTriggersIDTransferWithBody Transfer a trigger
 //
 // Transfers a trigger between account and tenant.
 //
 // Takes any type of body and a specified content type.
 //
-// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-func (c *Client) PostTriggersIdTransferWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdTransferRequestWithBody(c.Server, id, contentType, body)
+// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+func (c *Client) PostTriggersIDTransferWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDTransferRequestWithBody(c.Server, id, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5233,15 +5233,15 @@ func (c *Client) PostTriggersIdTransferWithBody(ctx context.Context, id string, 
 	return c.Client.Do(req)
 }
 
-// PostTriggersIdTransfer Transfer a trigger
+// PostTriggersIDTransfer Transfer a trigger
 //
 // Transfers a trigger between account and tenant.
 //
 // Takes a body of the `application/json` content type.
 //
-// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-func (c *Client) PostTriggersIdTransfer(ctx context.Context, id string, body PostTriggersIdTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostTriggersIdTransferRequest(c.Server, id, body)
+// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+func (c *Client) PostTriggersIDTransfer(ctx context.Context, id string, body PostTriggersIDTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostTriggersIDTransferRequest(c.Server, id, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5680,8 +5680,8 @@ func NewGetAuthSessionsRequest(server string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewDeleteAuthSessionsIdRequest constructs an http.Request for the DeleteAuthSessionsId method
-func NewDeleteAuthSessionsIdRequest(server string, id string) (*http.Request, error) {
+// NewDeleteAuthSessionsIDRequest constructs an http.Request for the DeleteAuthSessionsID method
+func NewDeleteAuthSessionsIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5766,9 +5766,9 @@ func NewGetEventsRequest(server string, params *GetEventsParams) (*http.Request,
 
 		}
 
-		if params.GroupId != nil {
+		if params.GroupID != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -5928,9 +5928,9 @@ func NewGetEventsBreakdownRequest(server string, params *GetEventsBreakdownParam
 
 		}
 
-		if params.GroupId != nil {
+		if params.GroupID != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -6110,9 +6110,9 @@ func NewGetEventsFacetsRequest(server string, params *GetEventsFacetsParams) (*h
 
 		}
 
-		if params.GroupId != nil {
+		if params.GroupID != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -6256,9 +6256,9 @@ func NewGetEventsSchemaRequest(server string, params *GetEventsSchemaParams) (*h
 
 		}
 
-		if params.GroupId != nil {
+		if params.GroupID != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -6372,8 +6372,8 @@ func NewGetEventsStreamRequest(server string, params *GetEventsStreamParams) (*h
 	return req, nil
 }
 
-// NewGetEventsStreamIdRequest constructs an http.Request for the GetEventsStreamId method
-func NewGetEventsStreamIdRequest(server string, id string, params *GetEventsStreamIdParams) (*http.Request, error) {
+// NewGetEventsStreamIDRequest constructs an http.Request for the GetEventsStreamID method
+func NewGetEventsStreamIDRequest(server string, id string, params *GetEventsStreamIDParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6539,8 +6539,8 @@ func NewPostGroupsRequestWithBody(server string, contentType string, body io.Rea
 	return req, nil
 }
 
-// NewDeleteGroupsIdRequest constructs an http.Request for the DeleteGroupsId method
-func NewDeleteGroupsIdRequest(server string, id string) (*http.Request, error) {
+// NewDeleteGroupsIDRequest constructs an http.Request for the DeleteGroupsID method
+func NewDeleteGroupsIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6573,8 +6573,8 @@ func NewDeleteGroupsIdRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewGetGroupsIdRequest constructs an http.Request for the GetGroupsId method
-func NewGetGroupsIdRequest(server string, id string) (*http.Request, error) {
+// NewGetGroupsIDRequest constructs an http.Request for the GetGroupsID method
+func NewGetGroupsIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6607,19 +6607,19 @@ func NewGetGroupsIdRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewPatchGroupsIdRequest calls the generic PatchGroupsId builder with application/json body
-func NewPatchGroupsIdRequest(server string, id string, body PatchGroupsIdJSONRequestBody) (*http.Request, error) {
+// NewPatchGroupsIDRequest calls the generic PatchGroupsID builder with application/json body
+func NewPatchGroupsIDRequest(server string, id string, body PatchGroupsIDJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPatchGroupsIdRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPatchGroupsIDRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPatchGroupsIdRequestWithBody constructs an http.Request for the PatchGroupsId method, with any body, and a specified content type
-func NewPatchGroupsIdRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPatchGroupsIDRequestWithBody constructs an http.Request for the PatchGroupsID method, with any body, and a specified content type
+func NewPatchGroupsIDRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6654,8 +6654,8 @@ func NewPatchGroupsIdRequestWithBody(server string, id string, contentType strin
 	return req, nil
 }
 
-// NewGetGroupsIdGeoRequest constructs an http.Request for the GetGroupsIdGeo method
-func NewGetGroupsIdGeoRequest(server string, id string, params *GetGroupsIdGeoParams) (*http.Request, error) {
+// NewGetGroupsIDGeoRequest constructs an http.Request for the GetGroupsIDGeo method
+func NewGetGroupsIDGeoRequest(server string, id string, params *GetGroupsIDGeoParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6739,8 +6739,8 @@ func NewGetGroupsIdGeoRequest(server string, id string, params *GetGroupsIdGeoPa
 	return req, nil
 }
 
-// NewGetGroupsIdPanesRequest constructs an http.Request for the GetGroupsIdPanes method
-func NewGetGroupsIdPanesRequest(server string, id string) (*http.Request, error) {
+// NewGetGroupsIDPanesRequest constructs an http.Request for the GetGroupsIDPanes method
+func NewGetGroupsIDPanesRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6773,19 +6773,19 @@ func NewGetGroupsIdPanesRequest(server string, id string) (*http.Request, error)
 	return req, nil
 }
 
-// NewPutGroupsIdPanesOrderRequest calls the generic PutGroupsIdPanesOrder builder with application/json body
-func NewPutGroupsIdPanesOrderRequest(server string, id string, body PutGroupsIdPanesOrderJSONRequestBody) (*http.Request, error) {
+// NewPutGroupsIDPanesOrderRequest calls the generic PutGroupsIDPanesOrder builder with application/json body
+func NewPutGroupsIDPanesOrderRequest(server string, id string, body PutGroupsIDPanesOrderJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPutGroupsIdPanesOrderRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPutGroupsIDPanesOrderRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPutGroupsIdPanesOrderRequestWithBody constructs an http.Request for the PutGroupsIdPanesOrder method, with any body, and a specified content type
-func NewPutGroupsIdPanesOrderRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPutGroupsIDPanesOrderRequestWithBody constructs an http.Request for the PutGroupsIDPanesOrder method, with any body, and a specified content type
+func NewPutGroupsIDPanesOrderRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6820,8 +6820,8 @@ func NewPutGroupsIdPanesOrderRequestWithBody(server string, id string, contentTy
 	return req, nil
 }
 
-// NewGetGroupsIdStatsRequest constructs an http.Request for the GetGroupsIdStats method
-func NewGetGroupsIdStatsRequest(server string, id string, params *GetGroupsIdStatsParams) (*http.Request, error) {
+// NewGetGroupsIDStatsRequest constructs an http.Request for the GetGroupsIDStats method
+func NewGetGroupsIDStatsRequest(server string, id string, params *GetGroupsIDStatsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -6917,8 +6917,8 @@ func NewGetGroupsIdStatsRequest(server string, id string, params *GetGroupsIdSta
 	return req, nil
 }
 
-// NewGetGroupsIdTriggersRequest constructs an http.Request for the GetGroupsIdTriggers method
-func NewGetGroupsIdTriggersRequest(server string, id string) (*http.Request, error) {
+// NewGetGroupsIDTriggersRequest constructs an http.Request for the GetGroupsIDTriggers method
+func NewGetGroupsIDTriggersRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7079,8 +7079,8 @@ func NewPostKeysRequestWithBody(server string, contentType string, body io.Reade
 	return req, nil
 }
 
-// NewDeleteKeysIdRequest constructs an http.Request for the DeleteKeysId method
-func NewDeleteKeysIdRequest(server string, id string) (*http.Request, error) {
+// NewDeleteKeysIDRequest constructs an http.Request for the DeleteKeysID method
+func NewDeleteKeysIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7180,8 +7180,8 @@ func NewPostPanesRequestWithBody(server string, contentType string, body io.Read
 	return req, nil
 }
 
-// NewDeletePanesIdRequest constructs an http.Request for the DeletePanesId method
-func NewDeletePanesIdRequest(server string, id string) (*http.Request, error) {
+// NewDeletePanesIDRequest constructs an http.Request for the DeletePanesID method
+func NewDeletePanesIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7214,19 +7214,19 @@ func NewDeletePanesIdRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewPatchPanesIdRequest calls the generic PatchPanesId builder with application/json body
-func NewPatchPanesIdRequest(server string, id string, body PatchPanesIdJSONRequestBody) (*http.Request, error) {
+// NewPatchPanesIDRequest calls the generic PatchPanesID builder with application/json body
+func NewPatchPanesIDRequest(server string, id string, body PatchPanesIDJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPatchPanesIdRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPatchPanesIDRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPatchPanesIdRequestWithBody constructs an http.Request for the PatchPanesId method, with any body, and a specified content type
-func NewPatchPanesIdRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPatchPanesIDRequestWithBody constructs an http.Request for the PatchPanesID method, with any body, and a specified content type
+func NewPatchPanesIDRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7295,8 +7295,8 @@ func NewGetPublicEventsStreamTriggerSlugRequest(server string, slug string) (*ht
 	return req, nil
 }
 
-// NewGetPublicEventsStreamIdRequest constructs an http.Request for the GetPublicEventsStreamId method
-func NewGetPublicEventsStreamIdRequest(server string, id string) (*http.Request, error) {
+// NewGetPublicEventsStreamIDRequest constructs an http.Request for the GetPublicEventsStreamID method
+func NewGetPublicEventsStreamIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7657,8 +7657,8 @@ func NewGetPublicTriggersRequest(server string, params *GetPublicTriggersParams)
 	return req, nil
 }
 
-// NewGetPublicTriggersIdRequest constructs an http.Request for the GetPublicTriggersId method
-func NewGetPublicTriggersIdRequest(server string, id string) (*http.Request, error) {
+// NewGetPublicTriggersIDRequest constructs an http.Request for the GetPublicTriggersID method
+func NewGetPublicTriggersIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7691,8 +7691,8 @@ func NewGetPublicTriggersIdRequest(server string, id string) (*http.Request, err
 	return req, nil
 }
 
-// NewGetPublicTriggersIdEventsRequest constructs an http.Request for the GetPublicTriggersIdEvents method
-func NewGetPublicTriggersIdEventsRequest(server string, id string, params *GetPublicTriggersIdEventsParams) (*http.Request, error) {
+// NewGetPublicTriggersIDEventsRequest constructs an http.Request for the GetPublicTriggersIDEvents method
+func NewGetPublicTriggersIDEventsRequest(server string, id string, params *GetPublicTriggersIDEventsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7812,19 +7812,19 @@ func NewGetPublicTriggersIdEventsRequest(server string, id string, params *GetPu
 	return req, nil
 }
 
-// NewPostPublicTriggersIdEventsRequest calls the generic PostPublicTriggersIdEvents builder with application/json body
-func NewPostPublicTriggersIdEventsRequest(server string, id string, body PostPublicTriggersIdEventsJSONRequestBody) (*http.Request, error) {
+// NewPostPublicTriggersIDEventsRequest calls the generic PostPublicTriggersIDEvents builder with application/json body
+func NewPostPublicTriggersIDEventsRequest(server string, id string, body PostPublicTriggersIDEventsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostPublicTriggersIdEventsRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostPublicTriggersIDEventsRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostPublicTriggersIdEventsRequestWithBody constructs an http.Request for the PostPublicTriggersIdEvents method, with any body, and a specified content type
-func NewPostPublicTriggersIdEventsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostPublicTriggersIDEventsRequestWithBody constructs an http.Request for the PostPublicTriggersIDEvents method, with any body, and a specified content type
+func NewPostPublicTriggersIDEventsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7859,19 +7859,19 @@ func NewPostPublicTriggersIdEventsRequestWithBody(server string, id string, cont
 	return req, nil
 }
 
-// NewPostPublicTriggersIdEventsBatchRequest calls the generic PostPublicTriggersIdEventsBatch builder with application/json body
-func NewPostPublicTriggersIdEventsBatchRequest(server string, id string, body PostPublicTriggersIdEventsBatchJSONRequestBody) (*http.Request, error) {
+// NewPostPublicTriggersIDEventsBatchRequest calls the generic PostPublicTriggersIDEventsBatch builder with application/json body
+func NewPostPublicTriggersIDEventsBatchRequest(server string, id string, body PostPublicTriggersIDEventsBatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostPublicTriggersIdEventsBatchRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostPublicTriggersIDEventsBatchRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostPublicTriggersIdEventsBatchRequestWithBody constructs an http.Request for the PostPublicTriggersIdEventsBatch method, with any body, and a specified content type
-func NewPostPublicTriggersIdEventsBatchRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostPublicTriggersIDEventsBatchRequestWithBody constructs an http.Request for the PostPublicTriggersIDEventsBatch method, with any body, and a specified content type
+func NewPostPublicTriggersIDEventsBatchRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7906,8 +7906,8 @@ func NewPostPublicTriggersIdEventsBatchRequestWithBody(server string, id string,
 	return req, nil
 }
 
-// NewGetPublicTriggersIdGeoRequest constructs an http.Request for the GetPublicTriggersIdGeo method
-func NewGetPublicTriggersIdGeoRequest(server string, id string, params *GetPublicTriggersIdGeoParams) (*http.Request, error) {
+// NewGetPublicTriggersIDGeoRequest constructs an http.Request for the GetPublicTriggersIDGeo method
+func NewGetPublicTriggersIDGeoRequest(server string, id string, params *GetPublicTriggersIDGeoParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -7991,8 +7991,8 @@ func NewGetPublicTriggersIdGeoRequest(server string, id string, params *GetPubli
 	return req, nil
 }
 
-// NewGetPublicTriggersIdMetadataRequest constructs an http.Request for the GetPublicTriggersIdMetadata method
-func NewGetPublicTriggersIdMetadataRequest(server string, id string) (*http.Request, error) {
+// NewGetPublicTriggersIDMetadataRequest constructs an http.Request for the GetPublicTriggersIDMetadata method
+func NewGetPublicTriggersIDMetadataRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8025,8 +8025,8 @@ func NewGetPublicTriggersIdMetadataRequest(server string, id string) (*http.Requ
 	return req, nil
 }
 
-// NewGetPublicTriggersIdStatsRequest constructs an http.Request for the GetPublicTriggersIdStats method
-func NewGetPublicTriggersIdStatsRequest(server string, id string, params *GetPublicTriggersIdStatsParams) (*http.Request, error) {
+// NewGetPublicTriggersIDStatsRequest constructs an http.Request for the GetPublicTriggersIDStats method
+func NewGetPublicTriggersIDStatsRequest(server string, id string, params *GetPublicTriggersIDStatsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8174,9 +8174,9 @@ func NewGetStatsRequest(server string, params *GetStatsParams) (*http.Request, e
 
 		}
 
-		if params.GroupId != nil {
+		if params.GroupID != nil {
 
-			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group_id", *params.GroupID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {
@@ -8430,19 +8430,19 @@ func NewPostTenantsInvitationsTokenAcceptRequest(server string, token string) (*
 	return req, nil
 }
 
-// NewDeleteTenantsIdRequest calls the generic DeleteTenantsId builder with application/json body
-func NewDeleteTenantsIdRequest(server string, id string, body DeleteTenantsIdJSONRequestBody) (*http.Request, error) {
+// NewDeleteTenantsIDRequest calls the generic DeleteTenantsID builder with application/json body
+func NewDeleteTenantsIDRequest(server string, id string, body DeleteTenantsIDJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewDeleteTenantsIdRequestWithBody(server, id, "application/json", bodyReader)
+	return NewDeleteTenantsIDRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewDeleteTenantsIdRequestWithBody constructs an http.Request for the DeleteTenantsId method, with any body, and a specified content type
-func NewDeleteTenantsIdRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewDeleteTenantsIDRequestWithBody constructs an http.Request for the DeleteTenantsID method, with any body, and a specified content type
+func NewDeleteTenantsIDRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8477,8 +8477,8 @@ func NewDeleteTenantsIdRequestWithBody(server string, id string, contentType str
 	return req, nil
 }
 
-// NewGetTenantsIdRequest constructs an http.Request for the GetTenantsId method
-func NewGetTenantsIdRequest(server string, id string) (*http.Request, error) {
+// NewGetTenantsIDRequest constructs an http.Request for the GetTenantsID method
+func NewGetTenantsIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8511,19 +8511,19 @@ func NewGetTenantsIdRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewPatchTenantsIdRequest calls the generic PatchTenantsId builder with application/json body
-func NewPatchTenantsIdRequest(server string, id string, body PatchTenantsIdJSONRequestBody) (*http.Request, error) {
+// NewPatchTenantsIDRequest calls the generic PatchTenantsID builder with application/json body
+func NewPatchTenantsIDRequest(server string, id string, body PatchTenantsIDJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPatchTenantsIdRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPatchTenantsIDRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPatchTenantsIdRequestWithBody constructs an http.Request for the PatchTenantsId method, with any body, and a specified content type
-func NewPatchTenantsIdRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPatchTenantsIDRequestWithBody constructs an http.Request for the PatchTenantsID method, with any body, and a specified content type
+func NewPatchTenantsIDRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8558,8 +8558,8 @@ func NewPatchTenantsIdRequestWithBody(server string, id string, contentType stri
 	return req, nil
 }
 
-// NewGetTenantsIdInvitationsRequest constructs an http.Request for the GetTenantsIdInvitations method
-func NewGetTenantsIdInvitationsRequest(server string, id string) (*http.Request, error) {
+// NewGetTenantsIDInvitationsRequest constructs an http.Request for the GetTenantsIDInvitations method
+func NewGetTenantsIDInvitationsRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8592,19 +8592,19 @@ func NewGetTenantsIdInvitationsRequest(server string, id string) (*http.Request,
 	return req, nil
 }
 
-// NewPostTenantsIdInvitationsRequest calls the generic PostTenantsIdInvitations builder with application/json body
-func NewPostTenantsIdInvitationsRequest(server string, id string, body PostTenantsIdInvitationsJSONRequestBody) (*http.Request, error) {
+// NewPostTenantsIDInvitationsRequest calls the generic PostTenantsIDInvitations builder with application/json body
+func NewPostTenantsIDInvitationsRequest(server string, id string, body PostTenantsIDInvitationsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTenantsIdInvitationsRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostTenantsIDInvitationsRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostTenantsIdInvitationsRequestWithBody constructs an http.Request for the PostTenantsIdInvitations method, with any body, and a specified content type
-func NewPostTenantsIdInvitationsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTenantsIDInvitationsRequestWithBody constructs an http.Request for the PostTenantsIDInvitations method, with any body, and a specified content type
+func NewPostTenantsIDInvitationsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8639,8 +8639,8 @@ func NewPostTenantsIdInvitationsRequestWithBody(server string, id string, conten
 	return req, nil
 }
 
-// NewDeleteTenantsIdInvitationsIidRequest constructs an http.Request for the DeleteTenantsIdInvitationsIid method
-func NewDeleteTenantsIdInvitationsIidRequest(server string, id string, iid string) (*http.Request, error) {
+// NewDeleteTenantsIDInvitationsIidRequest constructs an http.Request for the DeleteTenantsIDInvitationsIid method
+func NewDeleteTenantsIDInvitationsIidRequest(server string, id string, iid string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8680,8 +8680,8 @@ func NewDeleteTenantsIdInvitationsIidRequest(server string, id string, iid strin
 	return req, nil
 }
 
-// NewPostTenantsIdLeaveRequest constructs an http.Request for the PostTenantsIdLeave method
-func NewPostTenantsIdLeaveRequest(server string, id string) (*http.Request, error) {
+// NewPostTenantsIDLeaveRequest constructs an http.Request for the PostTenantsIDLeave method
+func NewPostTenantsIDLeaveRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8714,8 +8714,8 @@ func NewPostTenantsIdLeaveRequest(server string, id string) (*http.Request, erro
 	return req, nil
 }
 
-// NewGetTenantsIdMembersRequest constructs an http.Request for the GetTenantsIdMembers method
-func NewGetTenantsIdMembersRequest(server string, id string) (*http.Request, error) {
+// NewGetTenantsIDMembersRequest constructs an http.Request for the GetTenantsIDMembers method
+func NewGetTenantsIDMembersRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8748,8 +8748,8 @@ func NewGetTenantsIdMembersRequest(server string, id string) (*http.Request, err
 	return req, nil
 }
 
-// NewDeleteTenantsIdMembersMidRequest constructs an http.Request for the DeleteTenantsIdMembersMid method
-func NewDeleteTenantsIdMembersMidRequest(server string, id string, mid string) (*http.Request, error) {
+// NewDeleteTenantsIDMembersMidRequest constructs an http.Request for the DeleteTenantsIDMembersMid method
+func NewDeleteTenantsIDMembersMidRequest(server string, id string, mid string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8789,19 +8789,19 @@ func NewDeleteTenantsIdMembersMidRequest(server string, id string, mid string) (
 	return req, nil
 }
 
-// NewPatchTenantsIdMembersMidRequest calls the generic PatchTenantsIdMembersMid builder with application/json body
-func NewPatchTenantsIdMembersMidRequest(server string, id string, mid string, body PatchTenantsIdMembersMidJSONRequestBody) (*http.Request, error) {
+// NewPatchTenantsIDMembersMidRequest calls the generic PatchTenantsIDMembersMid builder with application/json body
+func NewPatchTenantsIDMembersMidRequest(server string, id string, mid string, body PatchTenantsIDMembersMidJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPatchTenantsIdMembersMidRequestWithBody(server, id, mid, "application/json", bodyReader)
+	return NewPatchTenantsIDMembersMidRequestWithBody(server, id, mid, "application/json", bodyReader)
 }
 
-// NewPatchTenantsIdMembersMidRequestWithBody constructs an http.Request for the PatchTenantsIdMembersMid method, with any body, and a specified content type
-func NewPatchTenantsIdMembersMidRequestWithBody(server string, id string, mid string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPatchTenantsIDMembersMidRequestWithBody constructs an http.Request for the PatchTenantsIDMembersMid method, with any body, and a specified content type
+func NewPatchTenantsIDMembersMidRequestWithBody(server string, id string, mid string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8949,8 +8949,8 @@ func NewPostTriggersRequestWithBody(server string, contentType string, body io.R
 	return req, nil
 }
 
-// NewDeleteTriggersIdRequest constructs an http.Request for the DeleteTriggersId method
-func NewDeleteTriggersIdRequest(server string, id string) (*http.Request, error) {
+// NewDeleteTriggersIDRequest constructs an http.Request for the DeleteTriggersID method
+func NewDeleteTriggersIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -8983,8 +8983,8 @@ func NewDeleteTriggersIdRequest(server string, id string) (*http.Request, error)
 	return req, nil
 }
 
-// NewGetTriggersIdRequest constructs an http.Request for the GetTriggersId method
-func NewGetTriggersIdRequest(server string, id string) (*http.Request, error) {
+// NewGetTriggersIDRequest constructs an http.Request for the GetTriggersID method
+func NewGetTriggersIDRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9017,19 +9017,19 @@ func NewGetTriggersIdRequest(server string, id string) (*http.Request, error) {
 	return req, nil
 }
 
-// NewPatchTriggersIdRequest calls the generic PatchTriggersId builder with application/json body
-func NewPatchTriggersIdRequest(server string, id string, body PatchTriggersIdJSONRequestBody) (*http.Request, error) {
+// NewPatchTriggersIDRequest calls the generic PatchTriggersID builder with application/json body
+func NewPatchTriggersIDRequest(server string, id string, body PatchTriggersIDJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPatchTriggersIdRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPatchTriggersIDRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPatchTriggersIdRequestWithBody constructs an http.Request for the PatchTriggersId method, with any body, and a specified content type
-func NewPatchTriggersIdRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPatchTriggersIDRequestWithBody constructs an http.Request for the PatchTriggersID method, with any body, and a specified content type
+func NewPatchTriggersIDRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9064,8 +9064,8 @@ func NewPatchTriggersIdRequestWithBody(server string, id string, contentType str
 	return req, nil
 }
 
-// NewGetTriggersIdAccessRequest constructs an http.Request for the GetTriggersIdAccess method
-func NewGetTriggersIdAccessRequest(server string, id string) (*http.Request, error) {
+// NewGetTriggersIDAccessRequest constructs an http.Request for the GetTriggersIDAccess method
+func NewGetTriggersIDAccessRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9098,19 +9098,19 @@ func NewGetTriggersIdAccessRequest(server string, id string) (*http.Request, err
 	return req, nil
 }
 
-// NewPostTriggersIdAccessRequest calls the generic PostTriggersIdAccess builder with application/json body
-func NewPostTriggersIdAccessRequest(server string, id string, body PostTriggersIdAccessJSONRequestBody) (*http.Request, error) {
+// NewPostTriggersIDAccessRequest calls the generic PostTriggersIDAccess builder with application/json body
+func NewPostTriggersIDAccessRequest(server string, id string, body PostTriggersIDAccessJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTriggersIdAccessRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostTriggersIDAccessRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostTriggersIdAccessRequestWithBody constructs an http.Request for the PostTriggersIdAccess method, with any body, and a specified content type
-func NewPostTriggersIdAccessRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTriggersIDAccessRequestWithBody constructs an http.Request for the PostTriggersIDAccess method, with any body, and a specified content type
+func NewPostTriggersIDAccessRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9145,8 +9145,8 @@ func NewPostTriggersIdAccessRequestWithBody(server string, id string, contentTyp
 	return req, nil
 }
 
-// NewDeleteTriggersIdAccessAccessIdRequest constructs an http.Request for the DeleteTriggersIdAccessAccessId method
-func NewDeleteTriggersIdAccessAccessIdRequest(server string, id string, accessId string) (*http.Request, error) {
+// NewDeleteTriggersIDAccessAccessIDRequest constructs an http.Request for the DeleteTriggersIDAccessAccessID method
+func NewDeleteTriggersIDAccessAccessIDRequest(server string, id string, accessID string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9158,7 +9158,7 @@ func NewDeleteTriggersIdAccessAccessIdRequest(server string, id string, accessId
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "accessId", accessId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "accessId", accessID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -9186,8 +9186,8 @@ func NewDeleteTriggersIdAccessAccessIdRequest(server string, id string, accessId
 	return req, nil
 }
 
-// NewGetTriggersIdEventsRequest constructs an http.Request for the GetTriggersIdEvents method
-func NewGetTriggersIdEventsRequest(server string, id string, params *GetTriggersIdEventsParams) (*http.Request, error) {
+// NewGetTriggersIDEventsRequest constructs an http.Request for the GetTriggersIDEvents method
+func NewGetTriggersIDEventsRequest(server string, id string, params *GetTriggersIDEventsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9307,19 +9307,19 @@ func NewGetTriggersIdEventsRequest(server string, id string, params *GetTriggers
 	return req, nil
 }
 
-// NewPostTriggersIdEventsRequest calls the generic PostTriggersIdEvents builder with application/json body
-func NewPostTriggersIdEventsRequest(server string, id string, params *PostTriggersIdEventsParams, body PostTriggersIdEventsJSONRequestBody) (*http.Request, error) {
+// NewPostTriggersIDEventsRequest calls the generic PostTriggersIDEvents builder with application/json body
+func NewPostTriggersIDEventsRequest(server string, id string, params *PostTriggersIDEventsParams, body PostTriggersIDEventsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTriggersIdEventsRequestWithBody(server, id, params, "application/json", bodyReader)
+	return NewPostTriggersIDEventsRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
-// NewPostTriggersIdEventsRequestWithBody constructs an http.Request for the PostTriggersIdEvents method, with any body, and a specified content type
-func NewPostTriggersIdEventsRequestWithBody(server string, id string, params *PostTriggersIdEventsParams, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTriggersIDEventsRequestWithBody constructs an http.Request for the PostTriggersIDEvents method, with any body, and a specified content type
+func NewPostTriggersIDEventsRequestWithBody(server string, id string, params *PostTriggersIDEventsParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9353,10 +9353,10 @@ func NewPostTriggersIdEventsRequestWithBody(server string, id string, params *Po
 
 	if params != nil {
 
-		if params.XBecountedClientId != nil {
+		if params.XBecountedClientID != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
@@ -9369,19 +9369,19 @@ func NewPostTriggersIdEventsRequestWithBody(server string, id string, params *Po
 	return req, nil
 }
 
-// NewPostTriggersIdEventsBatchRequest calls the generic PostTriggersIdEventsBatch builder with application/json body
-func NewPostTriggersIdEventsBatchRequest(server string, id string, params *PostTriggersIdEventsBatchParams, body PostTriggersIdEventsBatchJSONRequestBody) (*http.Request, error) {
+// NewPostTriggersIDEventsBatchRequest calls the generic PostTriggersIDEventsBatch builder with application/json body
+func NewPostTriggersIDEventsBatchRequest(server string, id string, params *PostTriggersIDEventsBatchParams, body PostTriggersIDEventsBatchJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTriggersIdEventsBatchRequestWithBody(server, id, params, "application/json", bodyReader)
+	return NewPostTriggersIDEventsBatchRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
-// NewPostTriggersIdEventsBatchRequestWithBody constructs an http.Request for the PostTriggersIdEventsBatch method, with any body, and a specified content type
-func NewPostTriggersIdEventsBatchRequestWithBody(server string, id string, params *PostTriggersIdEventsBatchParams, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTriggersIDEventsBatchRequestWithBody constructs an http.Request for the PostTriggersIDEventsBatch method, with any body, and a specified content type
+func NewPostTriggersIDEventsBatchRequestWithBody(server string, id string, params *PostTriggersIDEventsBatchParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9415,10 +9415,10 @@ func NewPostTriggersIdEventsBatchRequestWithBody(server string, id string, param
 
 	if params != nil {
 
-		if params.XBecountedClientId != nil {
+		if params.XBecountedClientID != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
@@ -9431,8 +9431,8 @@ func NewPostTriggersIdEventsBatchRequestWithBody(server string, id string, param
 	return req, nil
 }
 
-// NewGetTriggersIdEventsExportRequest constructs an http.Request for the GetTriggersIdEventsExport method
-func NewGetTriggersIdEventsExportRequest(server string, id string, params *GetTriggersIdEventsExportParams) (*http.Request, error) {
+// NewGetTriggersIDEventsExportRequest constructs an http.Request for the GetTriggersIDEventsExport method
+func NewGetTriggersIDEventsExportRequest(server string, id string, params *GetTriggersIDEventsExportParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9516,8 +9516,8 @@ func NewGetTriggersIdEventsExportRequest(server string, id string, params *GetTr
 	return req, nil
 }
 
-// NewGetTriggersIdGeoRequest constructs an http.Request for the GetTriggersIdGeo method
-func NewGetTriggersIdGeoRequest(server string, id string, params *GetTriggersIdGeoParams) (*http.Request, error) {
+// NewGetTriggersIDGeoRequest constructs an http.Request for the GetTriggersIDGeo method
+func NewGetTriggersIDGeoRequest(server string, id string, params *GetTriggersIDGeoParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9601,8 +9601,8 @@ func NewGetTriggersIdGeoRequest(server string, id string, params *GetTriggersIdG
 	return req, nil
 }
 
-// NewGetTriggersIdInvitationsRequest constructs an http.Request for the GetTriggersIdInvitations method
-func NewGetTriggersIdInvitationsRequest(server string, id string) (*http.Request, error) {
+// NewGetTriggersIDInvitationsRequest constructs an http.Request for the GetTriggersIDInvitations method
+func NewGetTriggersIDInvitationsRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9635,19 +9635,19 @@ func NewGetTriggersIdInvitationsRequest(server string, id string) (*http.Request
 	return req, nil
 }
 
-// NewPostTriggersIdInvitationsRequest calls the generic PostTriggersIdInvitations builder with application/json body
-func NewPostTriggersIdInvitationsRequest(server string, id string, body PostTriggersIdInvitationsJSONRequestBody) (*http.Request, error) {
+// NewPostTriggersIDInvitationsRequest calls the generic PostTriggersIDInvitations builder with application/json body
+func NewPostTriggersIDInvitationsRequest(server string, id string, body PostTriggersIDInvitationsJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTriggersIdInvitationsRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostTriggersIDInvitationsRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostTriggersIdInvitationsRequestWithBody constructs an http.Request for the PostTriggersIdInvitations method, with any body, and a specified content type
-func NewPostTriggersIdInvitationsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTriggersIDInvitationsRequestWithBody constructs an http.Request for the PostTriggersIDInvitations method, with any body, and a specified content type
+func NewPostTriggersIDInvitationsRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9682,8 +9682,8 @@ func NewPostTriggersIdInvitationsRequestWithBody(server string, id string, conte
 	return req, nil
 }
 
-// NewDeleteTriggersIdInvitationsInvitationIdRequest constructs an http.Request for the DeleteTriggersIdInvitationsInvitationId method
-func NewDeleteTriggersIdInvitationsInvitationIdRequest(server string, id string, invitationId string) (*http.Request, error) {
+// NewDeleteTriggersIDInvitationsInvitationIDRequest constructs an http.Request for the DeleteTriggersIDInvitationsInvitationID method
+func NewDeleteTriggersIDInvitationsInvitationIDRequest(server string, id string, invitationID string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9695,7 +9695,7 @@ func NewDeleteTriggersIdInvitationsInvitationIdRequest(server string, id string,
 
 	var pathParam1 string
 
-	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "invitationId", invitationId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "invitationId", invitationID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
 	if err != nil {
 		return nil, err
 	}
@@ -9723,8 +9723,8 @@ func NewDeleteTriggersIdInvitationsInvitationIdRequest(server string, id string,
 	return req, nil
 }
 
-// NewGetTriggersIdMetadataRequest constructs an http.Request for the GetTriggersIdMetadata method
-func NewGetTriggersIdMetadataRequest(server string, id string) (*http.Request, error) {
+// NewGetTriggersIDMetadataRequest constructs an http.Request for the GetTriggersIDMetadata method
+func NewGetTriggersIDMetadataRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9757,8 +9757,8 @@ func NewGetTriggersIdMetadataRequest(server string, id string) (*http.Request, e
 	return req, nil
 }
 
-// NewGetTriggersIdMetadataFacetsRequest constructs an http.Request for the GetTriggersIdMetadataFacets method
-func NewGetTriggersIdMetadataFacetsRequest(server string, id string, params *GetTriggersIdMetadataFacetsParams) (*http.Request, error) {
+// NewGetTriggersIDMetadataFacetsRequest constructs an http.Request for the GetTriggersIDMetadataFacets method
+func NewGetTriggersIDMetadataFacetsRequest(server string, id string, params *GetTriggersIDMetadataFacetsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9862,8 +9862,8 @@ func NewGetTriggersIdMetadataFacetsRequest(server string, id string, params *Get
 	return req, nil
 }
 
-// NewGetTriggersIdPanesRequest constructs an http.Request for the GetTriggersIdPanes method
-func NewGetTriggersIdPanesRequest(server string, id string) (*http.Request, error) {
+// NewGetTriggersIDPanesRequest constructs an http.Request for the GetTriggersIDPanes method
+func NewGetTriggersIDPanesRequest(server string, id string) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9896,19 +9896,19 @@ func NewGetTriggersIdPanesRequest(server string, id string) (*http.Request, erro
 	return req, nil
 }
 
-// NewPutTriggersIdPanesOrderRequest calls the generic PutTriggersIdPanesOrder builder with application/json body
-func NewPutTriggersIdPanesOrderRequest(server string, id string, body PutTriggersIdPanesOrderJSONRequestBody) (*http.Request, error) {
+// NewPutTriggersIDPanesOrderRequest calls the generic PutTriggersIDPanesOrder builder with application/json body
+func NewPutTriggersIDPanesOrderRequest(server string, id string, body PutTriggersIDPanesOrderJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPutTriggersIdPanesOrderRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPutTriggersIDPanesOrderRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPutTriggersIdPanesOrderRequestWithBody constructs an http.Request for the PutTriggersIdPanesOrder method, with any body, and a specified content type
-func NewPutTriggersIdPanesOrderRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPutTriggersIDPanesOrderRequestWithBody constructs an http.Request for the PutTriggersIDPanesOrder method, with any body, and a specified content type
+func NewPutTriggersIDPanesOrderRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -9943,8 +9943,8 @@ func NewPutTriggersIdPanesOrderRequestWithBody(server string, id string, content
 	return req, nil
 }
 
-// NewGetTriggersIdStatsRequest constructs an http.Request for the GetTriggersIdStats method
-func NewGetTriggersIdStatsRequest(server string, id string, params *GetTriggersIdStatsParams) (*http.Request, error) {
+// NewGetTriggersIDStatsRequest constructs an http.Request for the GetTriggersIDStats method
+func NewGetTriggersIDStatsRequest(server string, id string, params *GetTriggersIDStatsParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -10052,19 +10052,19 @@ func NewGetTriggersIdStatsRequest(server string, id string, params *GetTriggersI
 	return req, nil
 }
 
-// NewPostTriggersIdTransferRequest calls the generic PostTriggersIdTransfer builder with application/json body
-func NewPostTriggersIdTransferRequest(server string, id string, body PostTriggersIdTransferJSONRequestBody) (*http.Request, error) {
+// NewPostTriggersIDTransferRequest calls the generic PostTriggersIDTransfer builder with application/json body
+func NewPostTriggersIDTransferRequest(server string, id string, body PostTriggersIDTransferJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewPostTriggersIdTransferRequestWithBody(server, id, "application/json", bodyReader)
+	return NewPostTriggersIDTransferRequestWithBody(server, id, "application/json", bodyReader)
 }
 
-// NewPostTriggersIdTransferRequestWithBody constructs an http.Request for the PostTriggersIdTransfer method, with any body, and a specified content type
-func NewPostTriggersIdTransferRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+// NewPostTriggersIDTransferRequestWithBody constructs an http.Request for the PostTriggersIDTransfer method, with any body, and a specified content type
+func NewPostTriggersIDTransferRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -10296,14 +10296,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /auth/sessions (the `GetAuthSessions` operationId).
 	GetAuthSessionsWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthSessionsResponse, error)
 
-	// DeleteAuthSessionsIdWithResponse Revoke a session
+	// DeleteAuthSessionsIDWithResponse Revoke a session
 	//
 	// Revokes one of the authenticated account's sessions and invalidates its refresh token.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsId` operationId).
-	DeleteAuthSessionsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteAuthSessionsIdResponse, error)
+	// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsID` operationId).
+	DeleteAuthSessionsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteAuthSessionsIDResponse, error)
 
 	// GetEventsWithResponse List the events of a set of triggers
 	//
@@ -10350,14 +10350,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /events/stream (the `GetEventsStream` operationId).
 	GetEventsStreamWithResponse(ctx context.Context, params *GetEventsStreamParams, reqEditors ...RequestEditorFn) (*GetEventsStreamResponse, error)
 
-	// GetEventsStreamIdWithResponse Stream a trigger's events
+	// GetEventsStreamIDWithResponse Stream a trigger's events
 	//
 	// Opens an SSE connection to receive the events of a specific trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /events/stream/{id} (the `GetEventsStreamId` operationId).
-	GetEventsStreamIdWithResponse(ctx context.Context, id string, params *GetEventsStreamIdParams, reqEditors ...RequestEditorFn) (*GetEventsStreamIdResponse, error)
+	// Corresponds with GET /events/stream/{id} (the `GetEventsStreamID` operationId).
+	GetEventsStreamIDWithResponse(ctx context.Context, id string, params *GetEventsStreamIDParams, reqEditors ...RequestEditorFn) (*GetEventsStreamIDResponse, error)
 
 	// GetGroupsWithResponse List groups
 	//
@@ -10386,95 +10386,95 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /groups (the `PostGroups` operationId).
 	PostGroupsWithResponse(ctx context.Context, body PostGroupsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostGroupsResponse, error)
 
-	// DeleteGroupsIdWithResponse Delete a group
+	// DeleteGroupsIDWithResponse Delete a group
 	//
 	// Deletes a group (triggers are ungrouped, not deleted). Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /groups/{id} (the `DeleteGroupsId` operationId).
-	DeleteGroupsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupsIdResponse, error)
+	// Corresponds with DELETE /groups/{id} (the `DeleteGroupsID` operationId).
+	DeleteGroupsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupsIDResponse, error)
 
-	// GetGroupsIdWithResponse Get a group
+	// GetGroupsIDWithResponse Get a group
 	//
 	// Returns details of a specific group with trigger and event counts. Personal groups belong to their owner; tenant groups are readable by any tenant member (tenant:read:<id> scope for API keys).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /groups/{id} (the `GetGroupsId` operationId).
-	GetGroupsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdResponse, error)
+	// Corresponds with GET /groups/{id} (the `GetGroupsID` operationId).
+	GetGroupsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDResponse, error)
 
-	// PatchGroupsIdWithBodyWithResponse Update a group
+	// PatchGroupsIDWithBodyWithResponse Update a group
 	//
 	// Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-	PatchGroupsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchGroupsIdResponse, error)
+	// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+	PatchGroupsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchGroupsIDResponse, error)
 
-	// PatchGroupsIdWithResponse Update a group
+	// PatchGroupsIDWithResponse Update a group
 	//
 	// Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-	PatchGroupsIdWithResponse(ctx context.Context, id string, body PatchGroupsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchGroupsIdResponse, error)
+	// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+	PatchGroupsIDWithResponse(ctx context.Context, id string, body PatchGroupsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchGroupsIDResponse, error)
 
-	// GetGroupsIdGeoWithResponse Get group geo breakdown
+	// GetGroupsIDGeoWithResponse Get group geo breakdown
 	//
 	// Returns event counts per country and per city across all triggers in a group.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /groups/{id}/geo (the `GetGroupsIdGeo` operationId).
-	GetGroupsIdGeoWithResponse(ctx context.Context, id string, params *GetGroupsIdGeoParams, reqEditors ...RequestEditorFn) (*GetGroupsIdGeoResponse, error)
+	// Corresponds with GET /groups/{id}/geo (the `GetGroupsIDGeo` operationId).
+	GetGroupsIDGeoWithResponse(ctx context.Context, id string, params *GetGroupsIDGeoParams, reqEditors ...RequestEditorFn) (*GetGroupsIDGeoResponse, error)
 
-	// GetGroupsIdPanesWithResponse List group panes
+	// GetGroupsIDPanesWithResponse List group panes
 	//
 	// Returns the authenticated account's Explore panes attached to a group. The first call of an account on a group it can read also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /groups/{id}/panes (the `GetGroupsIdPanes` operationId).
-	GetGroupsIdPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdPanesResponse, error)
+	// Corresponds with GET /groups/{id}/panes (the `GetGroupsIDPanes` operationId).
+	GetGroupsIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDPanesResponse, error)
 
-	// PutGroupsIdPanesOrderWithBodyWithResponse Reorder group panes
+	// PutGroupsIDPanesOrderWithBodyWithResponse Reorder group panes
 	//
 	// Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-	PutGroupsIdPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutGroupsIdPanesOrderResponse, error)
+	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+	PutGroupsIDPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutGroupsIDPanesOrderResponse, error)
 
-	// PutGroupsIdPanesOrderWithResponse Reorder group panes
+	// PutGroupsIDPanesOrderWithResponse Reorder group panes
 	//
 	// Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-	PutGroupsIdPanesOrderWithResponse(ctx context.Context, id string, body PutGroupsIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutGroupsIdPanesOrderResponse, error)
+	// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+	PutGroupsIDPanesOrderWithResponse(ctx context.Context, id string, body PutGroupsIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutGroupsIDPanesOrderResponse, error)
 
-	// GetGroupsIdStatsWithResponse Get group stats
+	// GetGroupsIDStatsWithResponse Get group stats
 	//
 	// Returns aggregated event statistics for all triggers in a group.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /groups/{id}/stats (the `GetGroupsIdStats` operationId).
-	GetGroupsIdStatsWithResponse(ctx context.Context, id string, params *GetGroupsIdStatsParams, reqEditors ...RequestEditorFn) (*GetGroupsIdStatsResponse, error)
+	// Corresponds with GET /groups/{id}/stats (the `GetGroupsIDStats` operationId).
+	GetGroupsIDStatsWithResponse(ctx context.Context, id string, params *GetGroupsIDStatsParams, reqEditors ...RequestEditorFn) (*GetGroupsIDStatsResponse, error)
 
-	// GetGroupsIdTriggersWithResponse Get group triggers
+	// GetGroupsIDTriggersWithResponse Get group triggers
 	//
 	// Returns all triggers in a group with event counts.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIdTriggers` operationId).
-	GetGroupsIdTriggersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdTriggersResponse, error)
+	// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIDTriggers` operationId).
+	GetGroupsIDTriggersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDTriggersResponse, error)
 
 	// GetHealthWithResponse Health check
 	//
@@ -10521,14 +10521,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /keys (the `PostKeys` operationId).
 	PostKeysWithResponse(ctx context.Context, body PostKeysJSONRequestBody, reqEditors ...RequestEditorFn) (*PostKeysResponse, error)
 
-	// DeleteKeysIdWithResponse Revoke an API key
+	// DeleteKeysIDWithResponse Revoke an API key
 	//
 	// Permanently revokes an API key.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /keys/{id} (the `DeleteKeysId` operationId).
-	DeleteKeysIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteKeysIdResponse, error)
+	// Corresponds with DELETE /keys/{id} (the `DeleteKeysID` operationId).
+	DeleteKeysIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteKeysIDResponse, error)
 
 	// GetPanesWithResponse List panes
 	//
@@ -10557,32 +10557,32 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /panes (the `PostPanes` operationId).
 	PostPanesWithResponse(ctx context.Context, body PostPanesJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPanesResponse, error)
 
-	// DeletePanesIdWithResponse Delete a pane
+	// DeletePanesIDWithResponse Delete a pane
 	//
 	// Deletes an Explore pane owned by the account.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /panes/{id} (the `DeletePanesId` operationId).
-	DeletePanesIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeletePanesIdResponse, error)
+	// Corresponds with DELETE /panes/{id} (the `DeletePanesID` operationId).
+	DeletePanesIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeletePanesIDResponse, error)
 
-	// PatchPanesIdWithBodyWithResponse Update a pane
+	// PatchPanesIDWithBodyWithResponse Update a pane
 	//
 	// Updates a pane's name, config, or width (half or full)
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-	PatchPanesIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPanesIdResponse, error)
+	// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+	PatchPanesIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPanesIDResponse, error)
 
-	// PatchPanesIdWithResponse Update a pane
+	// PatchPanesIDWithResponse Update a pane
 	//
 	// Updates a pane's name, config, or width (half or full)
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-	PatchPanesIdWithResponse(ctx context.Context, id string, body PatchPanesIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPanesIdResponse, error)
+	// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+	PatchPanesIDWithResponse(ctx context.Context, id string, body PatchPanesIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPanesIDResponse, error)
 
 	// GetPublicEventsStreamTriggerSlugWithResponse Stream public events by slug
 	//
@@ -10593,14 +10593,14 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /public/events/stream/trigger/{slug} (the `GetPublicEventsStreamTriggerSlug` operationId).
 	GetPublicEventsStreamTriggerSlugWithResponse(ctx context.Context, slug string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamTriggerSlugResponse, error)
 
-	// GetPublicEventsStreamIdWithResponse Stream public events
+	// GetPublicEventsStreamIDWithResponse Stream public events
 	//
 	// Opens an SSE connection to receive the events of a public trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamId` operationId).
-	GetPublicEventsStreamIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamIdResponse, error)
+	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
+	GetPublicEventsStreamIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamIDResponse, error)
 
 	// GetPublicStatsWithResponse Public statistics of a set of triggers
 	//
@@ -10665,86 +10665,86 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /public/triggers (the `GetPublicTriggers` operationId).
 	GetPublicTriggersWithResponse(ctx context.Context, params *GetPublicTriggersParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersResponse, error)
 
-	// GetPublicTriggersIdWithResponse Get a public trigger
+	// GetPublicTriggersIDWithResponse Get a public trigger
 	//
 	// Returns the details of a public trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersId` operationId).
-	GetPublicTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdResponse, error)
+	// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersID` operationId).
+	GetPublicTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDResponse, error)
 
-	// GetPublicTriggersIdEventsWithResponse List public events
+	// GetPublicTriggersIDEventsWithResponse List public events
 	//
 	// Returns a paginated list of events for a public trigger (no authentication).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIdEvents` operationId).
-	GetPublicTriggersIdEventsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdEventsResponse, error)
+	// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIDEvents` operationId).
+	GetPublicTriggersIDEventsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDEventsResponse, error)
 
-	// PostPublicTriggersIdEventsWithBodyWithResponse Create a public event
+	// PostPublicTriggersIDEventsWithBodyWithResponse Create a public event
 	//
 	// Ingests an event on a public trigger (no authentication).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-	PostPublicTriggersIdEventsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsResponse, error)
+	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+	PostPublicTriggersIDEventsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsResponse, error)
 
-	// PostPublicTriggersIdEventsWithResponse Create a public event
+	// PostPublicTriggersIDEventsWithResponse Create a public event
 	//
 	// Ingests an event on a public trigger (no authentication).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-	PostPublicTriggersIdEventsWithResponse(ctx context.Context, id string, body PostPublicTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsResponse, error)
+	// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+	PostPublicTriggersIDEventsWithResponse(ctx context.Context, id string, body PostPublicTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsResponse, error)
 
-	// PostPublicTriggersIdEventsBatchWithBodyWithResponse Create batch public events
+	// PostPublicTriggersIDEventsBatchWithBodyWithResponse Create batch public events
 	//
 	// Ingest multiple events on a public trigger (without authentication).
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-	PostPublicTriggersIdEventsBatchWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsBatchResponse, error)
+	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+	PostPublicTriggersIDEventsBatchWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsBatchResponse, error)
 
-	// PostPublicTriggersIdEventsBatchWithResponse Create batch public events
+	// PostPublicTriggersIDEventsBatchWithResponse Create batch public events
 	//
 	// Ingest multiple events on a public trigger (without authentication).
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-	PostPublicTriggersIdEventsBatchWithResponse(ctx context.Context, id string, body PostPublicTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsBatchResponse, error)
+	// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+	PostPublicTriggersIDEventsBatchWithResponse(ctx context.Context, id string, body PostPublicTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsBatchResponse, error)
 
-	// GetPublicTriggersIdGeoWithResponse Get the public geographic breakdown
+	// GetPublicTriggersIDGeoWithResponse Get the public geographic breakdown
 	//
 	// Returns the number of events per country and city of a public trigger (no authentication).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIdGeo` operationId).
-	GetPublicTriggersIdGeoWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdGeoResponse, error)
+	// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIDGeo` operationId).
+	GetPublicTriggersIDGeoWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDGeoResponse, error)
 
-	// GetPublicTriggersIdMetadataWithResponse Get public event metadata schema
+	// GetPublicTriggersIDMetadataWithResponse Get public event metadata schema
 	//
 	// Returns discovered metadata fields and their inferred types from events of a public trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIdMetadata` operationId).
-	GetPublicTriggersIdMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdMetadataResponse, error)
+	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
+	GetPublicTriggersIDMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDMetadataResponse, error)
 
-	// GetPublicTriggersIdStatsWithResponse Get public statistics
+	// GetPublicTriggersIDStatsWithResponse Get public statistics
 	//
 	// Returns the statistics of a public trigger (no authentication).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIdStats` operationId).
-	GetPublicTriggersIdStatsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdStatsResponse, error)
+	// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIDStats` operationId).
+	GetPublicTriggersIDStatsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDStatsResponse, error)
 
 	// GetStatsWithResponse Statistics of a set of triggers, per trigger
 	//
@@ -10809,131 +10809,131 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /tenants/invitations/{token}/accept (the `PostTenantsInvitationsTokenAccept` operationId).
 	PostTenantsInvitationsTokenAcceptWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*PostTenantsInvitationsTokenAcceptResponse, error)
 
-	// DeleteTenantsIdWithBodyWithResponse Delete a tenant
+	// DeleteTenantsIDWithBodyWithResponse Delete a tenant
 	//
 	// Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-	DeleteTenantsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteTenantsIdResponse, error)
+	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+	DeleteTenantsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteTenantsIDResponse, error)
 
-	// DeleteTenantsIdWithResponse Delete a tenant
+	// DeleteTenantsIDWithResponse Delete a tenant
 	//
 	// Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-	DeleteTenantsIdWithResponse(ctx context.Context, id string, body DeleteTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteTenantsIdResponse, error)
+	// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+	DeleteTenantsIDWithResponse(ctx context.Context, id string, body DeleteTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteTenantsIDResponse, error)
 
-	// GetTenantsIdWithResponse Get a tenant
+	// GetTenantsIDWithResponse Get a tenant
 	//
 	// Returns details of a specific tenant (must be a member).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /tenants/{id} (the `GetTenantsId` operationId).
-	GetTenantsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdResponse, error)
+	// Corresponds with GET /tenants/{id} (the `GetTenantsID` operationId).
+	GetTenantsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDResponse, error)
 
-	// PatchTenantsIdWithBodyWithResponse Update a tenant
+	// PatchTenantsIDWithBodyWithResponse Update a tenant
 	//
 	// Updates tenant details. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-	PatchTenantsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIdResponse, error)
+	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+	PatchTenantsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIDResponse, error)
 
-	// PatchTenantsIdWithResponse Update a tenant
+	// PatchTenantsIDWithResponse Update a tenant
 	//
 	// Updates tenant details. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-	PatchTenantsIdWithResponse(ctx context.Context, id string, body PatchTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIdResponse, error)
+	// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+	PatchTenantsIDWithResponse(ctx context.Context, id string, body PatchTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIDResponse, error)
 
-	// GetTenantsIdInvitationsWithResponse List invitations
+	// GetTenantsIDInvitationsWithResponse List invitations
 	//
 	// Returns all invitations for a tenant. Requires admin or owner role.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIdInvitations` operationId).
-	GetTenantsIdInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdInvitationsResponse, error)
+	// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIDInvitations` operationId).
+	GetTenantsIDInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDInvitationsResponse, error)
 
-	// PostTenantsIdInvitationsWithBodyWithResponse Create an invitation
+	// PostTenantsIDInvitationsWithBodyWithResponse Create an invitation
 	//
 	// Creates a new invitation link. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-	PostTenantsIdInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTenantsIdInvitationsResponse, error)
+	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+	PostTenantsIDInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTenantsIDInvitationsResponse, error)
 
-	// PostTenantsIdInvitationsWithResponse Create an invitation
+	// PostTenantsIDInvitationsWithResponse Create an invitation
 	//
 	// Creates a new invitation link. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-	PostTenantsIdInvitationsWithResponse(ctx context.Context, id string, body PostTenantsIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTenantsIdInvitationsResponse, error)
+	// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+	PostTenantsIDInvitationsWithResponse(ctx context.Context, id string, body PostTenantsIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTenantsIDInvitationsResponse, error)
 
-	// DeleteTenantsIdInvitationsIidWithResponse Revoke an invitation
+	// DeleteTenantsIDInvitationsIidWithResponse Revoke an invitation
 	//
 	// Revokes an invitation. Requires admin or owner role.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIdInvitationsIid` operationId).
-	DeleteTenantsIdInvitationsIidWithResponse(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIdInvitationsIidResponse, error)
+	// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIDInvitationsIid` operationId).
+	DeleteTenantsIDInvitationsIidWithResponse(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIDInvitationsIidResponse, error)
 
-	// PostTenantsIdLeaveWithResponse Leave a tenant
+	// PostTenantsIDLeaveWithResponse Leave a tenant
 	//
 	// Allows the authenticated user to leave a tenant (owner cannot leave).
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIdLeave` operationId).
-	PostTenantsIdLeaveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostTenantsIdLeaveResponse, error)
+	// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIDLeave` operationId).
+	PostTenantsIDLeaveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostTenantsIDLeaveResponse, error)
 
-	// GetTenantsIdMembersWithResponse List members
+	// GetTenantsIDMembersWithResponse List members
 	//
 	// Returns all members of a tenant.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /tenants/{id}/members (the `GetTenantsIdMembers` operationId).
-	GetTenantsIdMembersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdMembersResponse, error)
+	// Corresponds with GET /tenants/{id}/members (the `GetTenantsIDMembers` operationId).
+	GetTenantsIDMembersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDMembersResponse, error)
 
-	// DeleteTenantsIdMembersMidWithResponse Remove a member
+	// DeleteTenantsIDMembersMidWithResponse Remove a member
 	//
 	// Removes a member from the tenant. Requires admin or owner role.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIdMembersMid` operationId).
-	DeleteTenantsIdMembersMidWithResponse(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIdMembersMidResponse, error)
+	// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIDMembersMid` operationId).
+	DeleteTenantsIDMembersMidWithResponse(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIDMembersMidResponse, error)
 
-	// PatchTenantsIdMembersMidWithBodyWithResponse Update member role
+	// PatchTenantsIDMembersMidWithBodyWithResponse Update member role
 	//
 	// Updates a member's role. Requires admin or owner role.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-	PatchTenantsIdMembersMidWithBodyWithResponse(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIdMembersMidResponse, error)
+	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+	PatchTenantsIDMembersMidWithBodyWithResponse(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIDMembersMidResponse, error)
 
-	// PatchTenantsIdMembersMidWithResponse Update member role
+	// PatchTenantsIDMembersMidWithResponse Update member role
 	//
 	// Updates a member's role. Requires admin or owner role.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-	PatchTenantsIdMembersMidWithResponse(ctx context.Context, id string, mid string, body PatchTenantsIdMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIdMembersMidResponse, error)
+	// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+	PatchTenantsIDMembersMidWithResponse(ctx context.Context, id string, mid string, body PatchTenantsIDMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIDMembersMidResponse, error)
 
 	// GetTriggersWithResponse List triggers
 	//
@@ -10962,248 +10962,248 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /triggers (the `PostTriggers` operationId).
 	PostTriggersWithResponse(ctx context.Context, body PostTriggersJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersResponse, error)
 
-	// DeleteTriggersIdWithResponse Delete a trigger
+	// DeleteTriggersIDWithResponse Delete a trigger
 	//
 	// Permanently deletes a trigger and all its events. Requires trigger:manage:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersId` operationId).
-	DeleteTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdResponse, error)
+	// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersID` operationId).
+	DeleteTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDResponse, error)
 
-	// GetTriggersIdWithResponse Get a trigger
+	// GetTriggersIDWithResponse Get a trigger
 	//
 	// Returns the details of a specific trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id} (the `GetTriggersId` operationId).
-	GetTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdResponse, error)
+	// Corresponds with GET /triggers/{id} (the `GetTriggersID` operationId).
+	GetTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDResponse, error)
 
-	// PatchTriggersIdWithBodyWithResponse Update a trigger
+	// PatchTriggersIDWithBodyWithResponse Update a trigger
 	//
 	// Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-	PatchTriggersIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTriggersIdResponse, error)
+	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+	PatchTriggersIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTriggersIDResponse, error)
 
-	// PatchTriggersIdWithResponse Update a trigger
+	// PatchTriggersIDWithResponse Update a trigger
 	//
 	// Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-	PatchTriggersIdWithResponse(ctx context.Context, id string, body PatchTriggersIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTriggersIdResponse, error)
+	// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+	PatchTriggersIDWithResponse(ctx context.Context, id string, body PatchTriggersIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTriggersIDResponse, error)
 
-	// GetTriggersIdAccessWithResponse List access grants
+	// GetTriggersIDAccessWithResponse List access grants
 	//
 	// Lists all access grants for a trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/access (the `GetTriggersIdAccess` operationId).
-	GetTriggersIdAccessWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdAccessResponse, error)
+	// Corresponds with GET /triggers/{id}/access (the `GetTriggersIDAccess` operationId).
+	GetTriggersIDAccessWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDAccessResponse, error)
 
-	// PostTriggersIdAccessWithBodyWithResponse Grant access to a trigger
+	// PostTriggersIDAccessWithBodyWithResponse Grant access to a trigger
 	//
 	// Grants access to a trigger for another account.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-	PostTriggersIdAccessWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdAccessResponse, error)
+	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+	PostTriggersIDAccessWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDAccessResponse, error)
 
-	// PostTriggersIdAccessWithResponse Grant access to a trigger
+	// PostTriggersIDAccessWithResponse Grant access to a trigger
 	//
 	// Grants access to a trigger for another account.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-	PostTriggersIdAccessWithResponse(ctx context.Context, id string, body PostTriggersIdAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdAccessResponse, error)
+	// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+	PostTriggersIDAccessWithResponse(ctx context.Context, id string, body PostTriggersIDAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDAccessResponse, error)
 
-	// DeleteTriggersIdAccessAccessIdWithResponse Revoke access
+	// DeleteTriggersIDAccessAccessIDWithResponse Revoke access
 	//
 	// Revokes an access grant for a trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIdAccessAccessId` operationId).
-	DeleteTriggersIdAccessAccessIdWithResponse(ctx context.Context, id string, accessId string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdAccessAccessIdResponse, error)
+	// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIDAccessAccessID` operationId).
+	DeleteTriggersIDAccessAccessIDWithResponse(ctx context.Context, id string, accessID string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDAccessAccessIDResponse, error)
 
-	// GetTriggersIdEventsWithResponse List events
+	// GetTriggersIDEventsWithResponse List events
 	//
 	// Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/events (the `GetTriggersIdEvents` operationId).
-	GetTriggersIdEventsWithResponse(ctx context.Context, id string, params *GetTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdEventsResponse, error)
+	// Corresponds with GET /triggers/{id}/events (the `GetTriggersIDEvents` operationId).
+	GetTriggersIDEventsWithResponse(ctx context.Context, id string, params *GetTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDEventsResponse, error)
 
-	// PostTriggersIdEventsWithBodyWithResponse Create an event
+	// PostTriggersIDEventsWithBodyWithResponse Create an event
 	//
 	// Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-	PostTriggersIdEventsWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsResponse, error)
+	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+	PostTriggersIDEventsWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsResponse, error)
 
-	// PostTriggersIdEventsWithResponse Create an event
+	// PostTriggersIDEventsWithResponse Create an event
 	//
 	// Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-	PostTriggersIdEventsWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsParams, body PostTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsResponse, error)
+	// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+	PostTriggersIDEventsWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsParams, body PostTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsResponse, error)
 
-	// PostTriggersIdEventsBatchWithBodyWithResponse Create batch events
+	// PostTriggersIDEventsBatchWithBodyWithResponse Create batch events
 	//
 	// Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-	PostTriggersIdEventsBatchWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsBatchResponse, error)
+	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+	PostTriggersIDEventsBatchWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsBatchResponse, error)
 
-	// PostTriggersIdEventsBatchWithResponse Create batch events
+	// PostTriggersIDEventsBatchWithResponse Create batch events
 	//
 	// Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-	PostTriggersIdEventsBatchWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, body PostTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsBatchResponse, error)
+	// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+	PostTriggersIDEventsBatchWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, body PostTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsBatchResponse, error)
 
-	// GetTriggersIdEventsExportWithResponse Export events as CSV
+	// GetTriggersIDEventsExportWithResponse Export events as CSV
 	//
 	// Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIdEventsExport` operationId).
-	GetTriggersIdEventsExportWithResponse(ctx context.Context, id string, params *GetTriggersIdEventsExportParams, reqEditors ...RequestEditorFn) (*GetTriggersIdEventsExportResponse, error)
+	// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIDEventsExport` operationId).
+	GetTriggersIDEventsExportWithResponse(ctx context.Context, id string, params *GetTriggersIDEventsExportParams, reqEditors ...RequestEditorFn) (*GetTriggersIDEventsExportResponse, error)
 
-	// GetTriggersIdGeoWithResponse Get the geographic breakdown
+	// GetTriggersIDGeoWithResponse Get the geographic breakdown
 	//
 	// Returns the number of events per country and city. Requires trigger:stats:{id} or trigger:stats:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIdGeo` operationId).
-	GetTriggersIdGeoWithResponse(ctx context.Context, id string, params *GetTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*GetTriggersIdGeoResponse, error)
+	// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIDGeo` operationId).
+	GetTriggersIDGeoWithResponse(ctx context.Context, id string, params *GetTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*GetTriggersIDGeoResponse, error)
 
-	// GetTriggersIdInvitationsWithResponse List invitations
+	// GetTriggersIDInvitationsWithResponse List invitations
 	//
 	// Lists all invitations for a trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIdInvitations` operationId).
-	GetTriggersIdInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdInvitationsResponse, error)
+	// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIDInvitations` operationId).
+	GetTriggersIDInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDInvitationsResponse, error)
 
-	// PostTriggersIdInvitationsWithBodyWithResponse Create invitation
+	// PostTriggersIDInvitationsWithBodyWithResponse Create invitation
 	//
 	// Creates a sharing invitation for a trigger.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-	PostTriggersIdInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdInvitationsResponse, error)
+	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+	PostTriggersIDInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDInvitationsResponse, error)
 
-	// PostTriggersIdInvitationsWithResponse Create invitation
+	// PostTriggersIDInvitationsWithResponse Create invitation
 	//
 	// Creates a sharing invitation for a trigger.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-	PostTriggersIdInvitationsWithResponse(ctx context.Context, id string, body PostTriggersIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdInvitationsResponse, error)
+	// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+	PostTriggersIDInvitationsWithResponse(ctx context.Context, id string, body PostTriggersIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDInvitationsResponse, error)
 
-	// DeleteTriggersIdInvitationsInvitationIdWithResponse Delete invitation
+	// DeleteTriggersIDInvitationsInvitationIDWithResponse Delete invitation
 	//
 	// Deletes a sharing invitation.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIdInvitationsInvitationId` operationId).
-	DeleteTriggersIdInvitationsInvitationIdWithResponse(ctx context.Context, id string, invitationId string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdInvitationsInvitationIdResponse, error)
+	// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIDInvitationsInvitationID` operationId).
+	DeleteTriggersIDInvitationsInvitationIDWithResponse(ctx context.Context, id string, invitationID string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDInvitationsInvitationIDResponse, error)
 
-	// GetTriggersIdMetadataWithResponse Get event metadata schema
+	// GetTriggersIDMetadataWithResponse Get event metadata schema
 	//
 	// Returns discovered metadata fields and their inferred types from events of a trigger.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIdMetadata` operationId).
-	GetTriggersIdMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdMetadataResponse, error)
+	// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
+	GetTriggersIDMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDMetadataResponse, error)
 
-	// GetTriggersIdMetadataFacetsWithResponse Get metadata field facets
+	// GetTriggersIDMetadataFacetsWithResponse Get metadata field facets
 	//
 	// Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected "_" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIdMetadataFacets` operationId).
-	GetTriggersIdMetadataFacetsWithResponse(ctx context.Context, id string, params *GetTriggersIdMetadataFacetsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdMetadataFacetsResponse, error)
+	// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIDMetadataFacets` operationId).
+	GetTriggersIDMetadataFacetsWithResponse(ctx context.Context, id string, params *GetTriggersIDMetadataFacetsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDMetadataFacetsResponse, error)
 
-	// GetTriggersIdPanesWithResponse List trigger panes
+	// GetTriggersIDPanesWithResponse List trigger panes
 	//
 	// Returns the authenticated account's Explore panes attached to a trigger. The first call of an account on a trigger it can read also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIdPanes` operationId).
-	GetTriggersIdPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdPanesResponse, error)
+	// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIDPanes` operationId).
+	GetTriggersIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDPanesResponse, error)
 
-	// PutTriggersIdPanesOrderWithBodyWithResponse Reorder trigger panes
+	// PutTriggersIDPanesOrderWithBodyWithResponse Reorder trigger panes
 	//
 	// Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-	PutTriggersIdPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutTriggersIdPanesOrderResponse, error)
+	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+	PutTriggersIDPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutTriggersIDPanesOrderResponse, error)
 
-	// PutTriggersIdPanesOrderWithResponse Reorder trigger panes
+	// PutTriggersIDPanesOrderWithResponse Reorder trigger panes
 	//
 	// Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-	PutTriggersIdPanesOrderWithResponse(ctx context.Context, id string, body PutTriggersIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutTriggersIdPanesOrderResponse, error)
+	// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+	PutTriggersIDPanesOrderWithResponse(ctx context.Context, id string, body PutTriggersIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutTriggersIDPanesOrderResponse, error)
 
-	// GetTriggersIdStatsWithResponse Get statistics
+	// GetTriggersIDStatsWithResponse Get statistics
 	//
 	// Returns the aggregated event statistics. Requires trigger:read:{id} or trigger:read:*
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIdStats` operationId).
-	GetTriggersIdStatsWithResponse(ctx context.Context, id string, params *GetTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdStatsResponse, error)
+	// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIDStats` operationId).
+	GetTriggersIDStatsWithResponse(ctx context.Context, id string, params *GetTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDStatsResponse, error)
 
-	// PostTriggersIdTransferWithBodyWithResponse Transfer a trigger
+	// PostTriggersIDTransferWithBodyWithResponse Transfer a trigger
 	//
 	// Transfers a trigger between account and tenant.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-	PostTriggersIdTransferWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdTransferResponse, error)
+	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+	PostTriggersIDTransferWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDTransferResponse, error)
 
-	// PostTriggersIdTransferWithResponse Transfer a trigger
+	// PostTriggersIDTransferWithResponse Transfer a trigger
 	//
 	// Transfers a trigger between account and tenant.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-	PostTriggersIdTransferWithResponse(ctx context.Context, id string, body PostTriggersIdTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdTransferResponse, error)
+	// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+	PostTriggersIDTransferWithResponse(ctx context.Context, id string, body PostTriggersIDTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDTransferResponse, error)
 }
 
 type GetAccountUsageResponse struct {
@@ -11936,7 +11936,7 @@ func (r GetAuthSessionsResponse) ContentType() string {
 	return ""
 }
 
-type DeleteAuthSessionsIdResponse struct {
+type DeleteAuthSessionsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -11950,32 +11950,32 @@ type DeleteAuthSessionsIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteAuthSessionsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteAuthSessionsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteAuthSessionsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteAuthSessionsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteAuthSessionsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteAuthSessionsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteAuthSessionsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteAuthSessionsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteAuthSessionsIdResponse) GetBody() []byte {
+func (r DeleteAuthSessionsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteAuthSessionsIdResponse) Status() string {
+func (r DeleteAuthSessionsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -11983,7 +11983,7 @@ func (r DeleteAuthSessionsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteAuthSessionsIdResponse) StatusCode() int {
+func (r DeleteAuthSessionsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -11991,7 +11991,7 @@ func (r DeleteAuthSessionsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteAuthSessionsIdResponse) ContentType() string {
+func (r DeleteAuthSessionsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12364,18 +12364,18 @@ func (r GetEventsStreamResponse) ContentType() string {
 	return ""
 }
 
-type GetEventsStreamIdResponse struct {
+type GetEventsStreamIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r GetEventsStreamIdResponse) GetBody() []byte {
+func (r GetEventsStreamIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetEventsStreamIdResponse) Status() string {
+func (r GetEventsStreamIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12383,7 +12383,7 @@ func (r GetEventsStreamIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetEventsStreamIdResponse) StatusCode() int {
+func (r GetEventsStreamIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12391,7 +12391,7 @@ func (r GetEventsStreamIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetEventsStreamIdResponse) ContentType() string {
+func (r GetEventsStreamIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -12543,7 +12543,7 @@ func (r PostGroupsResponse) ContentType() string {
 	return ""
 }
 
-type DeleteGroupsIdResponse struct {
+type DeleteGroupsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -12559,37 +12559,37 @@ type DeleteGroupsIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteGroupsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteGroupsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteGroupsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteGroupsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteGroupsIdResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteGroupsIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteGroupsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteGroupsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteGroupsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteGroupsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteGroupsIdResponse) GetBody() []byte {
+func (r DeleteGroupsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteGroupsIdResponse) Status() string {
+func (r DeleteGroupsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12597,7 +12597,7 @@ func (r DeleteGroupsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteGroupsIdResponse) StatusCode() int {
+func (r DeleteGroupsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12605,14 +12605,14 @@ func (r DeleteGroupsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteGroupsIdResponse) ContentType() string {
+func (r DeleteGroupsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetGroupsIdResponse struct {
+type GetGroupsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12630,42 +12630,42 @@ type GetGroupsIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGroupsIdResponse) GetJSON200() *DtoGroupResponse {
+func (r GetGroupsIDResponse) GetJSON200() *DtoGroupResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetGroupsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r GetGroupsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetGroupsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r GetGroupsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetGroupsIdResponse) GetJSON403() *DtoErrorResponse {
+func (r GetGroupsIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetGroupsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r GetGroupsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetGroupsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r GetGroupsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetGroupsIdResponse) GetBody() []byte {
+func (r GetGroupsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetGroupsIdResponse) Status() string {
+func (r GetGroupsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12673,7 +12673,7 @@ func (r GetGroupsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetGroupsIdResponse) StatusCode() int {
+func (r GetGroupsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12681,14 +12681,14 @@ func (r GetGroupsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGroupsIdResponse) ContentType() string {
+func (r GetGroupsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PatchGroupsIdResponse struct {
+type PatchGroupsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12706,42 +12706,42 @@ type PatchGroupsIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON200() *DtoGroupResponse {
+func (r PatchGroupsIDResponse) GetJSON200() *DtoGroupResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r PatchGroupsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r PatchGroupsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r PatchGroupsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON409() *DtoErrorResponse {
+func (r PatchGroupsIDResponse) GetJSON409() *DtoErrorResponse {
 	return r.JSON409
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PatchGroupsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r PatchGroupsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PatchGroupsIdResponse) GetBody() []byte {
+func (r PatchGroupsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PatchGroupsIdResponse) Status() string {
+func (r PatchGroupsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12749,7 +12749,7 @@ func (r PatchGroupsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PatchGroupsIdResponse) StatusCode() int {
+func (r PatchGroupsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12757,14 +12757,14 @@ func (r PatchGroupsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchGroupsIdResponse) ContentType() string {
+func (r PatchGroupsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetGroupsIdGeoResponse struct {
+type GetGroupsIDGeoResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12780,37 +12780,37 @@ type GetGroupsIdGeoResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGroupsIdGeoResponse) GetJSON200() *DtoGroupGeoStatsResponse {
+func (r GetGroupsIDGeoResponse) GetJSON200() *DtoGroupGeoStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetGroupsIdGeoResponse) GetJSON400() *DtoErrorResponse {
+func (r GetGroupsIDGeoResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetGroupsIdGeoResponse) GetJSON401() *DtoErrorResponse {
+func (r GetGroupsIDGeoResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetGroupsIdGeoResponse) GetJSON404() *DtoErrorResponse {
+func (r GetGroupsIDGeoResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetGroupsIdGeoResponse) GetJSON500() *DtoErrorResponse {
+func (r GetGroupsIDGeoResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetGroupsIdGeoResponse) GetBody() []byte {
+func (r GetGroupsIDGeoResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetGroupsIdGeoResponse) Status() string {
+func (r GetGroupsIDGeoResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12818,7 +12818,7 @@ func (r GetGroupsIdGeoResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetGroupsIdGeoResponse) StatusCode() int {
+func (r GetGroupsIDGeoResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12826,14 +12826,14 @@ func (r GetGroupsIdGeoResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGroupsIdGeoResponse) ContentType() string {
+func (r GetGroupsIDGeoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetGroupsIdPanesResponse struct {
+type GetGroupsIDPanesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12849,37 +12849,37 @@ type GetGroupsIdPanesResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGroupsIdPanesResponse) GetJSON200() *[]DtoPaneResponse {
+func (r GetGroupsIDPanesResponse) GetJSON200() *[]DtoPaneResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetGroupsIdPanesResponse) GetJSON400() *DtoErrorResponse {
+func (r GetGroupsIDPanesResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetGroupsIdPanesResponse) GetJSON401() *DtoErrorResponse {
+func (r GetGroupsIDPanesResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetGroupsIdPanesResponse) GetJSON403() *DtoErrorResponse {
+func (r GetGroupsIDPanesResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetGroupsIdPanesResponse) GetJSON500() *DtoErrorResponse {
+func (r GetGroupsIDPanesResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetGroupsIdPanesResponse) GetBody() []byte {
+func (r GetGroupsIDPanesResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetGroupsIdPanesResponse) Status() string {
+func (r GetGroupsIDPanesResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12887,7 +12887,7 @@ func (r GetGroupsIdPanesResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetGroupsIdPanesResponse) StatusCode() int {
+func (r GetGroupsIDPanesResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12895,14 +12895,14 @@ func (r GetGroupsIdPanesResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGroupsIdPanesResponse) ContentType() string {
+func (r GetGroupsIDPanesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PutGroupsIdPanesOrderResponse struct {
+type PutGroupsIDPanesOrderResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12920,42 +12920,42 @@ type PutGroupsIdPanesOrderResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON200() *[]DtoPaneResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON200() *[]DtoPaneResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON400() *DtoErrorResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON401() *DtoErrorResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON403() *DtoErrorResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON404() *DtoErrorResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PutGroupsIdPanesOrderResponse) GetJSON500() *DtoErrorResponse {
+func (r PutGroupsIDPanesOrderResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PutGroupsIdPanesOrderResponse) GetBody() []byte {
+func (r PutGroupsIDPanesOrderResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PutGroupsIdPanesOrderResponse) Status() string {
+func (r PutGroupsIDPanesOrderResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -12963,7 +12963,7 @@ func (r PutGroupsIdPanesOrderResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PutGroupsIdPanesOrderResponse) StatusCode() int {
+func (r PutGroupsIDPanesOrderResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -12971,14 +12971,14 @@ func (r PutGroupsIdPanesOrderResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PutGroupsIdPanesOrderResponse) ContentType() string {
+func (r PutGroupsIDPanesOrderResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetGroupsIdStatsResponse struct {
+type GetGroupsIDStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -12996,42 +12996,42 @@ type GetGroupsIdStatsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON200() *DtoGroupStatsResponse {
+func (r GetGroupsIDStatsResponse) GetJSON200() *DtoGroupStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetGroupsIDStatsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetGroupsIDStatsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetGroupsIDStatsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON500() *DtoErrorResponse {
+func (r GetGroupsIDStatsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetGroupsIdStatsResponse) GetJSON503() *DtoErrorResponse {
+func (r GetGroupsIDStatsResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r GetGroupsIdStatsResponse) GetBody() []byte {
+func (r GetGroupsIDStatsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetGroupsIdStatsResponse) Status() string {
+func (r GetGroupsIDStatsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13039,7 +13039,7 @@ func (r GetGroupsIdStatsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetGroupsIdStatsResponse) StatusCode() int {
+func (r GetGroupsIDStatsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13047,14 +13047,14 @@ func (r GetGroupsIdStatsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGroupsIdStatsResponse) ContentType() string {
+func (r GetGroupsIDStatsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetGroupsIdTriggersResponse struct {
+type GetGroupsIDTriggersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -13070,37 +13070,37 @@ type GetGroupsIdTriggersResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetGroupsIdTriggersResponse) GetJSON200() *[]DtoTriggerResponse {
+func (r GetGroupsIDTriggersResponse) GetJSON200() *[]DtoTriggerResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetGroupsIdTriggersResponse) GetJSON400() *DtoErrorResponse {
+func (r GetGroupsIDTriggersResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetGroupsIdTriggersResponse) GetJSON401() *DtoErrorResponse {
+func (r GetGroupsIDTriggersResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetGroupsIdTriggersResponse) GetJSON404() *DtoErrorResponse {
+func (r GetGroupsIDTriggersResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetGroupsIdTriggersResponse) GetJSON500() *DtoErrorResponse {
+func (r GetGroupsIDTriggersResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetGroupsIdTriggersResponse) GetBody() []byte {
+func (r GetGroupsIDTriggersResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetGroupsIdTriggersResponse) Status() string {
+func (r GetGroupsIDTriggersResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13108,7 +13108,7 @@ func (r GetGroupsIdTriggersResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetGroupsIdTriggersResponse) StatusCode() int {
+func (r GetGroupsIDTriggersResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13116,7 +13116,7 @@ func (r GetGroupsIdTriggersResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetGroupsIdTriggersResponse) ContentType() string {
+func (r GetGroupsIDTriggersResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13356,7 +13356,7 @@ func (r PostKeysResponse) ContentType() string {
 	return ""
 }
 
-type DeleteKeysIdResponse struct {
+type DeleteKeysIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -13370,32 +13370,32 @@ type DeleteKeysIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteKeysIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteKeysIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteKeysIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteKeysIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteKeysIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteKeysIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteKeysIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteKeysIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteKeysIdResponse) GetBody() []byte {
+func (r DeleteKeysIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteKeysIdResponse) Status() string {
+func (r DeleteKeysIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13403,7 +13403,7 @@ func (r DeleteKeysIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteKeysIdResponse) StatusCode() int {
+func (r DeleteKeysIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13411,7 +13411,7 @@ func (r DeleteKeysIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteKeysIdResponse) ContentType() string {
+func (r DeleteKeysIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13542,7 +13542,7 @@ func (r PostPanesResponse) ContentType() string {
 	return ""
 }
 
-type DeletePanesIdResponse struct {
+type DeletePanesIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -13556,32 +13556,32 @@ type DeletePanesIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeletePanesIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeletePanesIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeletePanesIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeletePanesIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeletePanesIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeletePanesIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeletePanesIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeletePanesIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeletePanesIdResponse) GetBody() []byte {
+func (r DeletePanesIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeletePanesIdResponse) Status() string {
+func (r DeletePanesIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13589,7 +13589,7 @@ func (r DeletePanesIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeletePanesIdResponse) StatusCode() int {
+func (r DeletePanesIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13597,14 +13597,14 @@ func (r DeletePanesIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeletePanesIdResponse) ContentType() string {
+func (r DeletePanesIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PatchPanesIdResponse struct {
+type PatchPanesIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -13620,37 +13620,37 @@ type PatchPanesIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchPanesIdResponse) GetJSON200() *DtoPaneResponse {
+func (r PatchPanesIDResponse) GetJSON200() *DtoPaneResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PatchPanesIdResponse) GetJSON400() *DtoErrorResponse {
+func (r PatchPanesIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PatchPanesIdResponse) GetJSON401() *DtoErrorResponse {
+func (r PatchPanesIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PatchPanesIdResponse) GetJSON404() *DtoErrorResponse {
+func (r PatchPanesIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PatchPanesIdResponse) GetJSON500() *DtoErrorResponse {
+func (r PatchPanesIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PatchPanesIdResponse) GetBody() []byte {
+func (r PatchPanesIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PatchPanesIdResponse) Status() string {
+func (r PatchPanesIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13658,7 +13658,7 @@ func (r PatchPanesIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PatchPanesIdResponse) StatusCode() int {
+func (r PatchPanesIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13666,7 +13666,7 @@ func (r PatchPanesIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchPanesIdResponse) ContentType() string {
+func (r PatchPanesIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -13707,18 +13707,18 @@ func (r GetPublicEventsStreamTriggerSlugResponse) ContentType() string {
 	return ""
 }
 
-type GetPublicEventsStreamIdResponse struct {
+type GetPublicEventsStreamIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicEventsStreamIdResponse) GetBody() []byte {
+func (r GetPublicEventsStreamIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicEventsStreamIdResponse) Status() string {
+func (r GetPublicEventsStreamIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -13726,7 +13726,7 @@ func (r GetPublicEventsStreamIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicEventsStreamIdResponse) StatusCode() int {
+func (r GetPublicEventsStreamIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -13734,7 +13734,7 @@ func (r GetPublicEventsStreamIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicEventsStreamIdResponse) ContentType() string {
+func (r GetPublicEventsStreamIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -14072,7 +14072,7 @@ func (r GetPublicTriggersResponse) ContentType() string {
 	return ""
 }
 
-type GetPublicTriggersIdResponse struct {
+type GetPublicTriggersIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -14084,27 +14084,27 @@ type GetPublicTriggersIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPublicTriggersIdResponse) GetJSON200() *DtoPublicTriggerResponse {
+func (r GetPublicTriggersIDResponse) GetJSON200() *DtoPublicTriggerResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPublicTriggersIdResponse) GetJSON400() *DtoErrorResponse {
+func (r GetPublicTriggersIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPublicTriggersIdResponse) GetJSON404() *DtoErrorResponse {
+func (r GetPublicTriggersIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicTriggersIdResponse) GetBody() []byte {
+func (r GetPublicTriggersIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicTriggersIdResponse) Status() string {
+func (r GetPublicTriggersIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14112,7 +14112,7 @@ func (r GetPublicTriggersIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicTriggersIdResponse) StatusCode() int {
+func (r GetPublicTriggersIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14120,14 +14120,14 @@ func (r GetPublicTriggersIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicTriggersIdResponse) ContentType() string {
+func (r GetPublicTriggersIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetPublicTriggersIdEventsResponse struct {
+type GetPublicTriggersIDEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -14139,27 +14139,27 @@ type GetPublicTriggersIdEventsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPublicTriggersIdEventsResponse) GetJSON200() *DtoEventsListResponse {
+func (r GetPublicTriggersIDEventsResponse) GetJSON200() *DtoEventsListResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPublicTriggersIdEventsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetPublicTriggersIDEventsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPublicTriggersIdEventsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetPublicTriggersIDEventsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicTriggersIdEventsResponse) GetBody() []byte {
+func (r GetPublicTriggersIDEventsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicTriggersIdEventsResponse) Status() string {
+func (r GetPublicTriggersIDEventsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14167,7 +14167,7 @@ func (r GetPublicTriggersIdEventsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicTriggersIdEventsResponse) StatusCode() int {
+func (r GetPublicTriggersIDEventsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14175,14 +14175,14 @@ func (r GetPublicTriggersIdEventsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicTriggersIdEventsResponse) ContentType() string {
+func (r GetPublicTriggersIDEventsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostPublicTriggersIdEventsResponse struct {
+type PostPublicTriggersIDEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
@@ -14200,42 +14200,42 @@ type PostPublicTriggersIdEventsResponse struct {
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON202() *DtoSuccessResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON202() *DtoSuccessResponse {
 	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON400() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON403() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON404() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON429() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON429() *DtoErrorResponse {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PostPublicTriggersIdEventsResponse) GetJSON503() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r PostPublicTriggersIdEventsResponse) GetBody() []byte {
+func (r PostPublicTriggersIDEventsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostPublicTriggersIdEventsResponse) Status() string {
+func (r PostPublicTriggersIDEventsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14243,7 +14243,7 @@ func (r PostPublicTriggersIdEventsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostPublicTriggersIdEventsResponse) StatusCode() int {
+func (r PostPublicTriggersIDEventsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14251,14 +14251,14 @@ func (r PostPublicTriggersIdEventsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostPublicTriggersIdEventsResponse) ContentType() string {
+func (r PostPublicTriggersIDEventsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostPublicTriggersIdEventsBatchResponse struct {
+type PostPublicTriggersIDEventsBatchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
@@ -14276,42 +14276,42 @@ type PostPublicTriggersIdEventsBatchResponse struct {
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON202() *DtoBatchEventResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON202() *DtoBatchEventResponse {
 	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON400() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON403() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON404() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON429() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON429() *DtoErrorResponse {
 	return r.JSON429
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PostPublicTriggersIdEventsBatchResponse) GetJSON503() *DtoErrorResponse {
+func (r PostPublicTriggersIDEventsBatchResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r PostPublicTriggersIdEventsBatchResponse) GetBody() []byte {
+func (r PostPublicTriggersIDEventsBatchResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostPublicTriggersIdEventsBatchResponse) Status() string {
+func (r PostPublicTriggersIDEventsBatchResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14319,7 +14319,7 @@ func (r PostPublicTriggersIdEventsBatchResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostPublicTriggersIdEventsBatchResponse) StatusCode() int {
+func (r PostPublicTriggersIDEventsBatchResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14327,14 +14327,14 @@ func (r PostPublicTriggersIdEventsBatchResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostPublicTriggersIdEventsBatchResponse) ContentType() string {
+func (r PostPublicTriggersIDEventsBatchResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetPublicTriggersIdGeoResponse struct {
+type GetPublicTriggersIDGeoResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -14348,32 +14348,32 @@ type GetPublicTriggersIdGeoResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPublicTriggersIdGeoResponse) GetJSON200() *DtoGeoStatsResponse {
+func (r GetPublicTriggersIDGeoResponse) GetJSON200() *DtoGeoStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPublicTriggersIdGeoResponse) GetJSON400() *DtoErrorResponse {
+func (r GetPublicTriggersIDGeoResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPublicTriggersIdGeoResponse) GetJSON404() *DtoErrorResponse {
+func (r GetPublicTriggersIDGeoResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetPublicTriggersIdGeoResponse) GetJSON500() *DtoErrorResponse {
+func (r GetPublicTriggersIDGeoResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicTriggersIdGeoResponse) GetBody() []byte {
+func (r GetPublicTriggersIDGeoResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicTriggersIdGeoResponse) Status() string {
+func (r GetPublicTriggersIDGeoResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14381,7 +14381,7 @@ func (r GetPublicTriggersIdGeoResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicTriggersIdGeoResponse) StatusCode() int {
+func (r GetPublicTriggersIDGeoResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14389,14 +14389,14 @@ func (r GetPublicTriggersIdGeoResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicTriggersIdGeoResponse) ContentType() string {
+func (r GetPublicTriggersIDGeoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetPublicTriggersIdMetadataResponse struct {
+type GetPublicTriggersIDMetadataResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -14410,32 +14410,32 @@ type GetPublicTriggersIdMetadataResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPublicTriggersIdMetadataResponse) GetJSON200() *DtoMetadataSchemaResponse {
+func (r GetPublicTriggersIDMetadataResponse) GetJSON200() *DtoMetadataSchemaResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPublicTriggersIdMetadataResponse) GetJSON400() *DtoErrorResponse {
+func (r GetPublicTriggersIDMetadataResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPublicTriggersIdMetadataResponse) GetJSON404() *DtoErrorResponse {
+func (r GetPublicTriggersIDMetadataResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetPublicTriggersIdMetadataResponse) GetJSON500() *DtoErrorResponse {
+func (r GetPublicTriggersIDMetadataResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicTriggersIdMetadataResponse) GetBody() []byte {
+func (r GetPublicTriggersIDMetadataResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicTriggersIdMetadataResponse) Status() string {
+func (r GetPublicTriggersIDMetadataResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14443,7 +14443,7 @@ func (r GetPublicTriggersIdMetadataResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicTriggersIdMetadataResponse) StatusCode() int {
+func (r GetPublicTriggersIDMetadataResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14451,14 +14451,14 @@ func (r GetPublicTriggersIdMetadataResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicTriggersIdMetadataResponse) ContentType() string {
+func (r GetPublicTriggersIDMetadataResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetPublicTriggersIdStatsResponse struct {
+type GetPublicTriggersIDStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -14472,32 +14472,32 @@ type GetPublicTriggersIdStatsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetPublicTriggersIdStatsResponse) GetJSON200() *DtoStatsResponse {
+func (r GetPublicTriggersIDStatsResponse) GetJSON200() *DtoStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetPublicTriggersIdStatsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetPublicTriggersIDStatsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetPublicTriggersIdStatsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetPublicTriggersIDStatsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetPublicTriggersIdStatsResponse) GetJSON503() *DtoErrorResponse {
+func (r GetPublicTriggersIDStatsResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r GetPublicTriggersIdStatsResponse) GetBody() []byte {
+func (r GetPublicTriggersIDStatsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetPublicTriggersIdStatsResponse) Status() string {
+func (r GetPublicTriggersIDStatsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -14505,7 +14505,7 @@ func (r GetPublicTriggersIdStatsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetPublicTriggersIdStatsResponse) StatusCode() int {
+func (r GetPublicTriggersIDStatsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -14513,7 +14513,7 @@ func (r GetPublicTriggersIdStatsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetPublicTriggersIdStatsResponse) ContentType() string {
+func (r GetPublicTriggersIDStatsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -14948,7 +14948,7 @@ func (r PostTenantsInvitationsTokenAcceptResponse) ContentType() string {
 	return ""
 }
 
-type DeleteTenantsIdResponse struct {
+type DeleteTenantsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -14966,42 +14966,42 @@ type DeleteTenantsIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteTenantsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTenantsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTenantsIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTenantsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON409() *DtoTriggerNameConflictResponse {
+func (r DeleteTenantsIDResponse) GetJSON409() *DtoTriggerNameConflictResponse {
 	return r.JSON409
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteTenantsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteTenantsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTenantsIdResponse) GetBody() []byte {
+func (r DeleteTenantsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTenantsIdResponse) Status() string {
+func (r DeleteTenantsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15009,7 +15009,7 @@ func (r DeleteTenantsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTenantsIdResponse) StatusCode() int {
+func (r DeleteTenantsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15017,14 +15017,14 @@ func (r DeleteTenantsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTenantsIdResponse) ContentType() string {
+func (r DeleteTenantsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTenantsIdResponse struct {
+type GetTenantsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15042,42 +15042,42 @@ type GetTenantsIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTenantsIdResponse) GetJSON200() *DtoTenantWithRoleResponse {
+func (r GetTenantsIDResponse) GetJSON200() *DtoTenantWithRoleResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTenantsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTenantsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTenantsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTenantsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTenantsIdResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTenantsIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTenantsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTenantsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTenantsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTenantsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTenantsIdResponse) GetBody() []byte {
+func (r GetTenantsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTenantsIdResponse) Status() string {
+func (r GetTenantsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15085,7 +15085,7 @@ func (r GetTenantsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTenantsIdResponse) StatusCode() int {
+func (r GetTenantsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15093,14 +15093,14 @@ func (r GetTenantsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTenantsIdResponse) ContentType() string {
+func (r GetTenantsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PatchTenantsIdResponse struct {
+type PatchTenantsIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15118,42 +15118,42 @@ type PatchTenantsIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON200() *DtoTenantResponse {
+func (r PatchTenantsIDResponse) GetJSON200() *DtoTenantResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON400() *DtoErrorResponse {
+func (r PatchTenantsIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON401() *DtoErrorResponse {
+func (r PatchTenantsIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON403() *DtoErrorResponse {
+func (r PatchTenantsIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON404() *DtoErrorResponse {
+func (r PatchTenantsIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PatchTenantsIdResponse) GetJSON500() *DtoErrorResponse {
+func (r PatchTenantsIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PatchTenantsIdResponse) GetBody() []byte {
+func (r PatchTenantsIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PatchTenantsIdResponse) Status() string {
+func (r PatchTenantsIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15161,7 +15161,7 @@ func (r PatchTenantsIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PatchTenantsIdResponse) StatusCode() int {
+func (r PatchTenantsIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15169,14 +15169,14 @@ func (r PatchTenantsIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchTenantsIdResponse) ContentType() string {
+func (r PatchTenantsIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTenantsIdInvitationsResponse struct {
+type GetTenantsIDInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15194,42 +15194,42 @@ type GetTenantsIdInvitationsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON200() *[]DtoTenantInvitationResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON200() *[]DtoTenantInvitationResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTenantsIdInvitationsResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTenantsIDInvitationsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTenantsIdInvitationsResponse) GetBody() []byte {
+func (r GetTenantsIDInvitationsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTenantsIdInvitationsResponse) Status() string {
+func (r GetTenantsIDInvitationsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15237,7 +15237,7 @@ func (r GetTenantsIdInvitationsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTenantsIdInvitationsResponse) StatusCode() int {
+func (r GetTenantsIDInvitationsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15245,14 +15245,14 @@ func (r GetTenantsIdInvitationsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTenantsIdInvitationsResponse) ContentType() string {
+func (r GetTenantsIDInvitationsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTenantsIdInvitationsResponse struct {
+type PostTenantsIDInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
@@ -15270,42 +15270,42 @@ type PostTenantsIdInvitationsResponse struct {
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON201() *DtoTenantInvitationResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON201() *DtoTenantInvitationResponse {
 	return r.JSON201
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostTenantsIdInvitationsResponse) GetJSON500() *DtoErrorResponse {
+func (r PostTenantsIDInvitationsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTenantsIdInvitationsResponse) GetBody() []byte {
+func (r PostTenantsIDInvitationsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTenantsIdInvitationsResponse) Status() string {
+func (r PostTenantsIDInvitationsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15313,7 +15313,7 @@ func (r PostTenantsIdInvitationsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTenantsIdInvitationsResponse) StatusCode() int {
+func (r PostTenantsIDInvitationsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15321,14 +15321,14 @@ func (r PostTenantsIdInvitationsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTenantsIdInvitationsResponse) ContentType() string {
+func (r PostTenantsIDInvitationsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type DeleteTenantsIdInvitationsIidResponse struct {
+type DeleteTenantsIDInvitationsIidResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -15344,37 +15344,37 @@ type DeleteTenantsIdInvitationsIidResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteTenantsIdInvitationsIidResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteTenantsIDInvitationsIidResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTenantsIdInvitationsIidResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTenantsIDInvitationsIidResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTenantsIdInvitationsIidResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTenantsIDInvitationsIidResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTenantsIdInvitationsIidResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTenantsIDInvitationsIidResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteTenantsIdInvitationsIidResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteTenantsIDInvitationsIidResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTenantsIdInvitationsIidResponse) GetBody() []byte {
+func (r DeleteTenantsIDInvitationsIidResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTenantsIdInvitationsIidResponse) Status() string {
+func (r DeleteTenantsIDInvitationsIidResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15382,7 +15382,7 @@ func (r DeleteTenantsIdInvitationsIidResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTenantsIdInvitationsIidResponse) StatusCode() int {
+func (r DeleteTenantsIDInvitationsIidResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15390,14 +15390,14 @@ func (r DeleteTenantsIdInvitationsIidResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTenantsIdInvitationsIidResponse) ContentType() string {
+func (r DeleteTenantsIDInvitationsIidResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTenantsIdLeaveResponse struct {
+type PostTenantsIDLeaveResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15415,42 +15415,42 @@ type PostTenantsIdLeaveResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON200() *DtoSuccessResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON200() *DtoSuccessResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostTenantsIdLeaveResponse) GetJSON500() *DtoErrorResponse {
+func (r PostTenantsIDLeaveResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTenantsIdLeaveResponse) GetBody() []byte {
+func (r PostTenantsIDLeaveResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTenantsIdLeaveResponse) Status() string {
+func (r PostTenantsIDLeaveResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15458,7 +15458,7 @@ func (r PostTenantsIdLeaveResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTenantsIdLeaveResponse) StatusCode() int {
+func (r PostTenantsIDLeaveResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15466,14 +15466,14 @@ func (r PostTenantsIdLeaveResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTenantsIdLeaveResponse) ContentType() string {
+func (r PostTenantsIDLeaveResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTenantsIdMembersResponse struct {
+type GetTenantsIDMembersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15491,42 +15491,42 @@ type GetTenantsIdMembersResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON200() *[]DtoTenantMemberResponse {
+func (r GetTenantsIDMembersResponse) GetJSON200() *[]DtoTenantMemberResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTenantsIDMembersResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTenantsIDMembersResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTenantsIDMembersResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTenantsIDMembersResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTenantsIdMembersResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTenantsIDMembersResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTenantsIdMembersResponse) GetBody() []byte {
+func (r GetTenantsIDMembersResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTenantsIdMembersResponse) Status() string {
+func (r GetTenantsIDMembersResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15534,7 +15534,7 @@ func (r GetTenantsIdMembersResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTenantsIdMembersResponse) StatusCode() int {
+func (r GetTenantsIDMembersResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15542,14 +15542,14 @@ func (r GetTenantsIdMembersResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTenantsIdMembersResponse) ContentType() string {
+func (r GetTenantsIDMembersResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type DeleteTenantsIdMembersMidResponse struct {
+type DeleteTenantsIDMembersMidResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15567,42 +15567,42 @@ type DeleteTenantsIdMembersMidResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON200() *DtoSuccessResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON200() *DtoSuccessResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteTenantsIdMembersMidResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteTenantsIDMembersMidResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTenantsIdMembersMidResponse) GetBody() []byte {
+func (r DeleteTenantsIDMembersMidResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTenantsIdMembersMidResponse) Status() string {
+func (r DeleteTenantsIDMembersMidResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15610,7 +15610,7 @@ func (r DeleteTenantsIdMembersMidResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTenantsIdMembersMidResponse) StatusCode() int {
+func (r DeleteTenantsIDMembersMidResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15618,14 +15618,14 @@ func (r DeleteTenantsIdMembersMidResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTenantsIdMembersMidResponse) ContentType() string {
+func (r DeleteTenantsIDMembersMidResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PatchTenantsIdMembersMidResponse struct {
+type PatchTenantsIDMembersMidResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15643,42 +15643,42 @@ type PatchTenantsIdMembersMidResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON200() *DtoTenantMemberResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON200() *DtoTenantMemberResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON400() *DtoErrorResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON401() *DtoErrorResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON403() *DtoErrorResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON404() *DtoErrorResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PatchTenantsIdMembersMidResponse) GetJSON500() *DtoErrorResponse {
+func (r PatchTenantsIDMembersMidResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PatchTenantsIdMembersMidResponse) GetBody() []byte {
+func (r PatchTenantsIDMembersMidResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PatchTenantsIdMembersMidResponse) Status() string {
+func (r PatchTenantsIDMembersMidResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15686,7 +15686,7 @@ func (r PatchTenantsIdMembersMidResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PatchTenantsIdMembersMidResponse) StatusCode() int {
+func (r PatchTenantsIDMembersMidResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15694,7 +15694,7 @@ func (r PatchTenantsIdMembersMidResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchTenantsIdMembersMidResponse) ContentType() string {
+func (r PatchTenantsIDMembersMidResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -15846,7 +15846,7 @@ func (r PostTriggersResponse) ContentType() string {
 	return ""
 }
 
-type DeleteTriggersIdResponse struct {
+type DeleteTriggersIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON400 the response for an HTTP 400 `application/json` response
@@ -15862,37 +15862,37 @@ type DeleteTriggersIdResponse struct {
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r DeleteTriggersIdResponse) GetJSON400() *DtoErrorResponse {
+func (r DeleteTriggersIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTriggersIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTriggersIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTriggersIdResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTriggersIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTriggersIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTriggersIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r DeleteTriggersIdResponse) GetJSON500() *DtoErrorResponse {
+func (r DeleteTriggersIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTriggersIdResponse) GetBody() []byte {
+func (r DeleteTriggersIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTriggersIdResponse) Status() string {
+func (r DeleteTriggersIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15900,7 +15900,7 @@ func (r DeleteTriggersIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTriggersIdResponse) StatusCode() int {
+func (r DeleteTriggersIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15908,14 +15908,14 @@ func (r DeleteTriggersIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTriggersIdResponse) ContentType() string {
+func (r DeleteTriggersIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdResponse struct {
+type GetTriggersIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -15931,37 +15931,37 @@ type GetTriggersIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdResponse) GetJSON200() *DtoTriggerResponse {
+func (r GetTriggersIDResponse) GetJSON200() *DtoTriggerResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdResponse) GetBody() []byte {
+func (r GetTriggersIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdResponse) Status() string {
+func (r GetTriggersIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -15969,7 +15969,7 @@ func (r GetTriggersIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdResponse) StatusCode() int {
+func (r GetTriggersIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -15977,14 +15977,14 @@ func (r GetTriggersIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdResponse) ContentType() string {
+func (r GetTriggersIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PatchTriggersIdResponse struct {
+type PatchTriggersIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16004,47 +16004,47 @@ type PatchTriggersIdResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON200() *DtoTriggerResponse {
+func (r PatchTriggersIDResponse) GetJSON200() *DtoTriggerResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON400() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON401() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON403() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON404() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON409 returns the response for an HTTP 409 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON409() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON409() *DtoErrorResponse {
 	return r.JSON409
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PatchTriggersIdResponse) GetJSON500() *DtoErrorResponse {
+func (r PatchTriggersIDResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PatchTriggersIdResponse) GetBody() []byte {
+func (r PatchTriggersIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PatchTriggersIdResponse) Status() string {
+func (r PatchTriggersIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16052,7 +16052,7 @@ func (r PatchTriggersIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PatchTriggersIdResponse) StatusCode() int {
+func (r PatchTriggersIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16060,14 +16060,14 @@ func (r PatchTriggersIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PatchTriggersIdResponse) ContentType() string {
+func (r PatchTriggersIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdAccessResponse struct {
+type GetTriggersIDAccessResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16081,32 +16081,32 @@ type GetTriggersIdAccessResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdAccessResponse) GetJSON200() *DtoAccessListResponse {
+func (r GetTriggersIDAccessResponse) GetJSON200() *DtoAccessListResponse {
 	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdAccessResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDAccessResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdAccessResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDAccessResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdAccessResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDAccessResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdAccessResponse) GetBody() []byte {
+func (r GetTriggersIDAccessResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdAccessResponse) Status() string {
+func (r GetTriggersIDAccessResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16114,7 +16114,7 @@ func (r GetTriggersIdAccessResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdAccessResponse) StatusCode() int {
+func (r GetTriggersIDAccessResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16122,14 +16122,14 @@ func (r GetTriggersIdAccessResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdAccessResponse) ContentType() string {
+func (r GetTriggersIDAccessResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTriggersIdAccessResponse struct {
+type PostTriggersIDAccessResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
@@ -16145,37 +16145,37 @@ type PostTriggersIdAccessResponse struct {
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PostTriggersIdAccessResponse) GetJSON201() *DtoTriggerAccessResponse {
+func (r PostTriggersIDAccessResponse) GetJSON201() *DtoTriggerAccessResponse {
 	return r.JSON201
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTriggersIdAccessResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTriggersIDAccessResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTriggersIdAccessResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTriggersIDAccessResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTriggersIdAccessResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTriggersIDAccessResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTriggersIdAccessResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTriggersIDAccessResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTriggersIdAccessResponse) GetBody() []byte {
+func (r PostTriggersIDAccessResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTriggersIdAccessResponse) Status() string {
+func (r PostTriggersIDAccessResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16183,7 +16183,7 @@ func (r PostTriggersIdAccessResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTriggersIdAccessResponse) StatusCode() int {
+func (r PostTriggersIDAccessResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16191,14 +16191,14 @@ func (r PostTriggersIdAccessResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTriggersIdAccessResponse) ContentType() string {
+func (r PostTriggersIDAccessResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type DeleteTriggersIdAccessAccessIdResponse struct {
+type DeleteTriggersIDAccessAccessIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -16210,27 +16210,27 @@ type DeleteTriggersIdAccessAccessIdResponse struct {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTriggersIdAccessAccessIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTriggersIDAccessAccessIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTriggersIdAccessAccessIdResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTriggersIDAccessAccessIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTriggersIdAccessAccessIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTriggersIDAccessAccessIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTriggersIdAccessAccessIdResponse) GetBody() []byte {
+func (r DeleteTriggersIDAccessAccessIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTriggersIdAccessAccessIdResponse) Status() string {
+func (r DeleteTriggersIDAccessAccessIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16238,7 +16238,7 @@ func (r DeleteTriggersIdAccessAccessIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTriggersIdAccessAccessIdResponse) StatusCode() int {
+func (r DeleteTriggersIDAccessAccessIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16246,14 +16246,14 @@ func (r DeleteTriggersIdAccessAccessIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTriggersIdAccessAccessIdResponse) ContentType() string {
+func (r DeleteTriggersIDAccessAccessIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdEventsResponse struct {
+type GetTriggersIDEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16271,42 +16271,42 @@ type GetTriggersIdEventsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON200() *DtoEventsListResponse {
+func (r GetTriggersIDEventsResponse) GetJSON200() *DtoEventsListResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDEventsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDEventsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDEventsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDEventsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdEventsResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDEventsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdEventsResponse) GetBody() []byte {
+func (r GetTriggersIDEventsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdEventsResponse) Status() string {
+func (r GetTriggersIDEventsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16314,7 +16314,7 @@ func (r GetTriggersIdEventsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdEventsResponse) StatusCode() int {
+func (r GetTriggersIDEventsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16322,14 +16322,14 @@ func (r GetTriggersIdEventsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdEventsResponse) ContentType() string {
+func (r GetTriggersIDEventsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTriggersIdEventsResponse struct {
+type PostTriggersIDEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
@@ -16351,52 +16351,52 @@ type PostTriggersIdEventsResponse struct {
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON202() *DtoSuccessResponse {
+func (r PostTriggersIDEventsResponse) GetJSON202() *DtoSuccessResponse {
 	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON429() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON429() *DtoErrorResponse {
 	return r.JSON429
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON500() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PostTriggersIdEventsResponse) GetJSON503() *DtoErrorResponse {
+func (r PostTriggersIDEventsResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTriggersIdEventsResponse) GetBody() []byte {
+func (r PostTriggersIDEventsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTriggersIdEventsResponse) Status() string {
+func (r PostTriggersIDEventsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16404,7 +16404,7 @@ func (r PostTriggersIdEventsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTriggersIdEventsResponse) StatusCode() int {
+func (r PostTriggersIDEventsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16412,14 +16412,14 @@ func (r PostTriggersIdEventsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTriggersIdEventsResponse) ContentType() string {
+func (r PostTriggersIDEventsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTriggersIdEventsBatchResponse struct {
+type PostTriggersIDEventsBatchResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON202 the response for an HTTP 202 `application/json` response
@@ -16441,52 +16441,52 @@ type PostTriggersIdEventsBatchResponse struct {
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON202() *DtoBatchEventResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON202() *DtoBatchEventResponse {
 	return r.JSON202
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON429() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON429() *DtoErrorResponse {
 	return r.JSON429
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON500() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r PostTriggersIdEventsBatchResponse) GetJSON503() *DtoErrorResponse {
+func (r PostTriggersIDEventsBatchResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTriggersIdEventsBatchResponse) GetBody() []byte {
+func (r PostTriggersIDEventsBatchResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTriggersIdEventsBatchResponse) Status() string {
+func (r PostTriggersIDEventsBatchResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16494,7 +16494,7 @@ func (r PostTriggersIdEventsBatchResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTriggersIdEventsBatchResponse) StatusCode() int {
+func (r PostTriggersIDEventsBatchResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16502,25 +16502,25 @@ func (r PostTriggersIdEventsBatchResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTriggersIdEventsBatchResponse) ContentType() string {
+func (r PostTriggersIDEventsBatchResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdEventsExportResponse struct {
+type GetTriggersIDEventsExportResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdEventsExportResponse) GetBody() []byte {
+func (r GetTriggersIDEventsExportResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdEventsExportResponse) Status() string {
+func (r GetTriggersIDEventsExportResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16528,7 +16528,7 @@ func (r GetTriggersIdEventsExportResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdEventsExportResponse) StatusCode() int {
+func (r GetTriggersIDEventsExportResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16536,14 +16536,14 @@ func (r GetTriggersIdEventsExportResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdEventsExportResponse) ContentType() string {
+func (r GetTriggersIDEventsExportResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdGeoResponse struct {
+type GetTriggersIDGeoResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16561,42 +16561,42 @@ type GetTriggersIdGeoResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON200() *DtoGeoStatsResponse {
+func (r GetTriggersIDGeoResponse) GetJSON200() *DtoGeoStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDGeoResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDGeoResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDGeoResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDGeoResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdGeoResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDGeoResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdGeoResponse) GetBody() []byte {
+func (r GetTriggersIDGeoResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdGeoResponse) Status() string {
+func (r GetTriggersIDGeoResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16604,7 +16604,7 @@ func (r GetTriggersIdGeoResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdGeoResponse) StatusCode() int {
+func (r GetTriggersIDGeoResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16612,14 +16612,14 @@ func (r GetTriggersIdGeoResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdGeoResponse) ContentType() string {
+func (r GetTriggersIDGeoResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdInvitationsResponse struct {
+type GetTriggersIDInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16633,32 +16633,32 @@ type GetTriggersIdInvitationsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdInvitationsResponse) GetJSON200() *DtoInvitationListResponse {
+func (r GetTriggersIDInvitationsResponse) GetJSON200() *DtoInvitationListResponse {
 	return r.JSON200
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdInvitationsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDInvitationsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdInvitationsResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDInvitationsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdInvitationsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDInvitationsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdInvitationsResponse) GetBody() []byte {
+func (r GetTriggersIDInvitationsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdInvitationsResponse) Status() string {
+func (r GetTriggersIDInvitationsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16666,7 +16666,7 @@ func (r GetTriggersIdInvitationsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdInvitationsResponse) StatusCode() int {
+func (r GetTriggersIDInvitationsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16674,14 +16674,14 @@ func (r GetTriggersIdInvitationsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdInvitationsResponse) ContentType() string {
+func (r GetTriggersIDInvitationsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTriggersIdInvitationsResponse struct {
+type PostTriggersIDInvitationsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
@@ -16697,37 +16697,37 @@ type PostTriggersIdInvitationsResponse struct {
 }
 
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
-func (r PostTriggersIdInvitationsResponse) GetJSON201() *DtoInvitationResponse {
+func (r PostTriggersIDInvitationsResponse) GetJSON201() *DtoInvitationResponse {
 	return r.JSON201
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTriggersIdInvitationsResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTriggersIDInvitationsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTriggersIdInvitationsResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTriggersIDInvitationsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTriggersIdInvitationsResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTriggersIDInvitationsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTriggersIdInvitationsResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTriggersIDInvitationsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTriggersIdInvitationsResponse) GetBody() []byte {
+func (r PostTriggersIDInvitationsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTriggersIdInvitationsResponse) Status() string {
+func (r PostTriggersIDInvitationsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16735,7 +16735,7 @@ func (r PostTriggersIdInvitationsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTriggersIdInvitationsResponse) StatusCode() int {
+func (r PostTriggersIDInvitationsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16743,14 +16743,14 @@ func (r PostTriggersIdInvitationsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTriggersIdInvitationsResponse) ContentType() string {
+func (r PostTriggersIDInvitationsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type DeleteTriggersIdInvitationsInvitationIdResponse struct {
+type DeleteTriggersIDInvitationsInvitationIDResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON401 the response for an HTTP 401 `application/json` response
@@ -16762,27 +16762,27 @@ type DeleteTriggersIdInvitationsInvitationIdResponse struct {
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) GetJSON401() *DtoErrorResponse {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) GetJSON403() *DtoErrorResponse {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) GetJSON404() *DtoErrorResponse {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetBody returns the raw response body bytes
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) GetBody() []byte {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) Status() string {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16790,7 +16790,7 @@ func (r DeleteTriggersIdInvitationsInvitationIdResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) StatusCode() int {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16798,14 +16798,14 @@ func (r DeleteTriggersIdInvitationsInvitationIdResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r DeleteTriggersIdInvitationsInvitationIdResponse) ContentType() string {
+func (r DeleteTriggersIDInvitationsInvitationIDResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdMetadataResponse struct {
+type GetTriggersIDMetadataResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16823,42 +16823,42 @@ type GetTriggersIdMetadataResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON200() *DtoMetadataSchemaResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON200() *DtoMetadataSchemaResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdMetadataResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDMetadataResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdMetadataResponse) GetBody() []byte {
+func (r GetTriggersIDMetadataResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdMetadataResponse) Status() string {
+func (r GetTriggersIDMetadataResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16866,7 +16866,7 @@ func (r GetTriggersIdMetadataResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdMetadataResponse) StatusCode() int {
+func (r GetTriggersIDMetadataResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16874,14 +16874,14 @@ func (r GetTriggersIdMetadataResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdMetadataResponse) ContentType() string {
+func (r GetTriggersIDMetadataResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdMetadataFacetsResponse struct {
+type GetTriggersIDMetadataFacetsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16901,47 +16901,47 @@ type GetTriggersIdMetadataFacetsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON200() *DtoMetadataFacetsResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON200() *DtoMetadataFacetsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON429 returns the response for an HTTP 429 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON429() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON429() *DtoErrorResponse {
 	return r.JSON429
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdMetadataFacetsResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDMetadataFacetsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdMetadataFacetsResponse) GetBody() []byte {
+func (r GetTriggersIDMetadataFacetsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdMetadataFacetsResponse) Status() string {
+func (r GetTriggersIDMetadataFacetsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -16949,7 +16949,7 @@ func (r GetTriggersIdMetadataFacetsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdMetadataFacetsResponse) StatusCode() int {
+func (r GetTriggersIDMetadataFacetsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -16957,14 +16957,14 @@ func (r GetTriggersIdMetadataFacetsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdMetadataFacetsResponse) ContentType() string {
+func (r GetTriggersIDMetadataFacetsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdPanesResponse struct {
+type GetTriggersIDPanesResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -16980,37 +16980,37 @@ type GetTriggersIdPanesResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdPanesResponse) GetJSON200() *[]DtoPaneResponse {
+func (r GetTriggersIDPanesResponse) GetJSON200() *[]DtoPaneResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdPanesResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDPanesResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdPanesResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDPanesResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdPanesResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDPanesResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdPanesResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDPanesResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdPanesResponse) GetBody() []byte {
+func (r GetTriggersIDPanesResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdPanesResponse) Status() string {
+func (r GetTriggersIDPanesResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -17018,7 +17018,7 @@ func (r GetTriggersIdPanesResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdPanesResponse) StatusCode() int {
+func (r GetTriggersIDPanesResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17026,14 +17026,14 @@ func (r GetTriggersIdPanesResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdPanesResponse) ContentType() string {
+func (r GetTriggersIDPanesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PutTriggersIdPanesOrderResponse struct {
+type PutTriggersIDPanesOrderResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -17051,42 +17051,42 @@ type PutTriggersIdPanesOrderResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON200() *[]DtoPaneResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON200() *[]DtoPaneResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON400() *DtoErrorResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON401() *DtoErrorResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON403() *DtoErrorResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON404() *DtoErrorResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PutTriggersIdPanesOrderResponse) GetJSON500() *DtoErrorResponse {
+func (r PutTriggersIDPanesOrderResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PutTriggersIdPanesOrderResponse) GetBody() []byte {
+func (r PutTriggersIDPanesOrderResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PutTriggersIdPanesOrderResponse) Status() string {
+func (r PutTriggersIDPanesOrderResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -17094,7 +17094,7 @@ func (r PutTriggersIdPanesOrderResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PutTriggersIdPanesOrderResponse) StatusCode() int {
+func (r PutTriggersIDPanesOrderResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17102,14 +17102,14 @@ func (r PutTriggersIdPanesOrderResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PutTriggersIdPanesOrderResponse) ContentType() string {
+func (r PutTriggersIDPanesOrderResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type GetTriggersIdStatsResponse struct {
+type GetTriggersIDStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -17129,47 +17129,47 @@ type GetTriggersIdStatsResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON200() *DtoStatsResponse {
+func (r GetTriggersIDStatsResponse) GetJSON200() *DtoStatsResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON400() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON401() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON403() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON404() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON500() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetJSON503 returns the response for an HTTP 503 `application/json` response
-func (r GetTriggersIdStatsResponse) GetJSON503() *DtoErrorResponse {
+func (r GetTriggersIDStatsResponse) GetJSON503() *DtoErrorResponse {
 	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
-func (r GetTriggersIdStatsResponse) GetBody() []byte {
+func (r GetTriggersIDStatsResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r GetTriggersIdStatsResponse) Status() string {
+func (r GetTriggersIDStatsResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -17177,7 +17177,7 @@ func (r GetTriggersIdStatsResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r GetTriggersIdStatsResponse) StatusCode() int {
+func (r GetTriggersIDStatsResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17185,14 +17185,14 @@ func (r GetTriggersIdStatsResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r GetTriggersIdStatsResponse) ContentType() string {
+func (r GetTriggersIDStatsResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
 	return ""
 }
 
-type PostTriggersIdTransferResponse struct {
+type PostTriggersIDTransferResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
 	// JSON200 the response for an HTTP 200 `application/json` response
@@ -17210,42 +17210,42 @@ type PostTriggersIdTransferResponse struct {
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON200() *DtoSuccessResponse {
+func (r PostTriggersIDTransferResponse) GetJSON200() *DtoSuccessResponse {
 	return r.JSON200
 }
 
 // GetJSON400 returns the response for an HTTP 400 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON400() *DtoErrorResponse {
+func (r PostTriggersIDTransferResponse) GetJSON400() *DtoErrorResponse {
 	return r.JSON400
 }
 
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON401() *DtoErrorResponse {
+func (r PostTriggersIDTransferResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
 }
 
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON403() *DtoErrorResponse {
+func (r PostTriggersIDTransferResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON404() *DtoErrorResponse {
+func (r PostTriggersIDTransferResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostTriggersIdTransferResponse) GetJSON500() *DtoErrorResponse {
+func (r PostTriggersIDTransferResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
 // GetBody returns the raw response body bytes
-func (r PostTriggersIdTransferResponse) GetBody() []byte {
+func (r PostTriggersIDTransferResponse) GetBody() []byte {
 	return r.Body
 }
 
 // Status returns HTTPResponse.Status
-func (r PostTriggersIdTransferResponse) Status() string {
+func (r PostTriggersIDTransferResponse) Status() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Status
 	}
@@ -17253,7 +17253,7 @@ func (r PostTriggersIdTransferResponse) Status() string {
 }
 
 // StatusCode returns HTTPResponse.StatusCode
-func (r PostTriggersIdTransferResponse) StatusCode() int {
+func (r PostTriggersIDTransferResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -17261,7 +17261,7 @@ func (r PostTriggersIdTransferResponse) StatusCode() int {
 }
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostTriggersIdTransferResponse) ContentType() string {
+func (r PostTriggersIDTransferResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -17523,19 +17523,19 @@ func (c *ClientWithResponses) GetAuthSessionsWithResponse(ctx context.Context, r
 	return ParseGetAuthSessionsResponse(rsp)
 }
 
-// DeleteAuthSessionsIdWithResponse Revoke a session
+// DeleteAuthSessionsIDWithResponse Revoke a session
 //
 // Revokes one of the authenticated account's sessions and invalidates its refresh token.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsId` operationId).
-func (c *ClientWithResponses) DeleteAuthSessionsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteAuthSessionsIdResponse, error) {
-	rsp, err := c.DeleteAuthSessionsId(ctx, id, reqEditors...)
+// Corresponds with DELETE /auth/sessions/{id} (the `DeleteAuthSessionsID` operationId).
+func (c *ClientWithResponses) DeleteAuthSessionsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteAuthSessionsIDResponse, error) {
+	rsp, err := c.DeleteAuthSessionsID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteAuthSessionsIdResponse(rsp)
+	return ParseDeleteAuthSessionsIDResponse(rsp)
 }
 
 // GetEventsWithResponse List the events of a set of triggers
@@ -17613,19 +17613,19 @@ func (c *ClientWithResponses) GetEventsStreamWithResponse(ctx context.Context, p
 	return ParseGetEventsStreamResponse(rsp)
 }
 
-// GetEventsStreamIdWithResponse Stream a trigger's events
+// GetEventsStreamIDWithResponse Stream a trigger's events
 //
 // Opens an SSE connection to receive the events of a specific trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /events/stream/{id} (the `GetEventsStreamId` operationId).
-func (c *ClientWithResponses) GetEventsStreamIdWithResponse(ctx context.Context, id string, params *GetEventsStreamIdParams, reqEditors ...RequestEditorFn) (*GetEventsStreamIdResponse, error) {
-	rsp, err := c.GetEventsStreamId(ctx, id, params, reqEditors...)
+// Corresponds with GET /events/stream/{id} (the `GetEventsStreamID` operationId).
+func (c *ClientWithResponses) GetEventsStreamIDWithResponse(ctx context.Context, id string, params *GetEventsStreamIDParams, reqEditors ...RequestEditorFn) (*GetEventsStreamIDResponse, error) {
+	rsp, err := c.GetEventsStreamID(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetEventsStreamIdResponse(rsp)
+	return ParseGetEventsStreamIDResponse(rsp)
 }
 
 // GetGroupsWithResponse List groups
@@ -17673,154 +17673,154 @@ func (c *ClientWithResponses) PostGroupsWithResponse(ctx context.Context, body P
 	return ParsePostGroupsResponse(rsp)
 }
 
-// DeleteGroupsIdWithResponse Delete a group
+// DeleteGroupsIDWithResponse Delete a group
 //
 // Deletes a group (triggers are ungrouped, not deleted). Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /groups/{id} (the `DeleteGroupsId` operationId).
-func (c *ClientWithResponses) DeleteGroupsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupsIdResponse, error) {
-	rsp, err := c.DeleteGroupsId(ctx, id, reqEditors...)
+// Corresponds with DELETE /groups/{id} (the `DeleteGroupsID` operationId).
+func (c *ClientWithResponses) DeleteGroupsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteGroupsIDResponse, error) {
+	rsp, err := c.DeleteGroupsID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteGroupsIdResponse(rsp)
+	return ParseDeleteGroupsIDResponse(rsp)
 }
 
-// GetGroupsIdWithResponse Get a group
+// GetGroupsIDWithResponse Get a group
 //
 // Returns details of a specific group with trigger and event counts. Personal groups belong to their owner; tenant groups are readable by any tenant member (tenant:read:<id> scope for API keys).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /groups/{id} (the `GetGroupsId` operationId).
-func (c *ClientWithResponses) GetGroupsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdResponse, error) {
-	rsp, err := c.GetGroupsId(ctx, id, reqEditors...)
+// Corresponds with GET /groups/{id} (the `GetGroupsID` operationId).
+func (c *ClientWithResponses) GetGroupsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDResponse, error) {
+	rsp, err := c.GetGroupsID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetGroupsIdResponse(rsp)
+	return ParseGetGroupsIDResponse(rsp)
 }
 
-// PatchGroupsIdWithBodyWithResponse Update a group
+// PatchGroupsIDWithBodyWithResponse Update a group
 //
 // Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-func (c *ClientWithResponses) PatchGroupsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchGroupsIdResponse, error) {
-	rsp, err := c.PatchGroupsIdWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+func (c *ClientWithResponses) PatchGroupsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchGroupsIDResponse, error) {
+	rsp, err := c.PatchGroupsIDWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchGroupsIdResponse(rsp)
+	return ParsePatchGroupsIDResponse(rsp)
 }
 
-// PatchGroupsIdWithResponse Update a group
+// PatchGroupsIDWithResponse Update a group
 //
 // Updates a group's name, color, or icon. Tenant groups need a role that can manage triggers (not viewer) and the tenant:write:<id> scope.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /groups/{id} (the `PatchGroupsId` operationId).
-func (c *ClientWithResponses) PatchGroupsIdWithResponse(ctx context.Context, id string, body PatchGroupsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchGroupsIdResponse, error) {
-	rsp, err := c.PatchGroupsId(ctx, id, body, reqEditors...)
+// Corresponds with PATCH /groups/{id} (the `PatchGroupsID` operationId).
+func (c *ClientWithResponses) PatchGroupsIDWithResponse(ctx context.Context, id string, body PatchGroupsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchGroupsIDResponse, error) {
+	rsp, err := c.PatchGroupsID(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchGroupsIdResponse(rsp)
+	return ParsePatchGroupsIDResponse(rsp)
 }
 
-// GetGroupsIdGeoWithResponse Get group geo breakdown
+// GetGroupsIDGeoWithResponse Get group geo breakdown
 //
 // Returns event counts per country and per city across all triggers in a group.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /groups/{id}/geo (the `GetGroupsIdGeo` operationId).
-func (c *ClientWithResponses) GetGroupsIdGeoWithResponse(ctx context.Context, id string, params *GetGroupsIdGeoParams, reqEditors ...RequestEditorFn) (*GetGroupsIdGeoResponse, error) {
-	rsp, err := c.GetGroupsIdGeo(ctx, id, params, reqEditors...)
+// Corresponds with GET /groups/{id}/geo (the `GetGroupsIDGeo` operationId).
+func (c *ClientWithResponses) GetGroupsIDGeoWithResponse(ctx context.Context, id string, params *GetGroupsIDGeoParams, reqEditors ...RequestEditorFn) (*GetGroupsIDGeoResponse, error) {
+	rsp, err := c.GetGroupsIDGeo(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetGroupsIdGeoResponse(rsp)
+	return ParseGetGroupsIDGeoResponse(rsp)
 }
 
-// GetGroupsIdPanesWithResponse List group panes
+// GetGroupsIDPanesWithResponse List group panes
 //
 // Returns the authenticated account's Explore panes attached to a group. The first call of an account on a group it can read also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /groups/{id}/panes (the `GetGroupsIdPanes` operationId).
-func (c *ClientWithResponses) GetGroupsIdPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdPanesResponse, error) {
-	rsp, err := c.GetGroupsIdPanes(ctx, id, reqEditors...)
+// Corresponds with GET /groups/{id}/panes (the `GetGroupsIDPanes` operationId).
+func (c *ClientWithResponses) GetGroupsIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDPanesResponse, error) {
+	rsp, err := c.GetGroupsIDPanes(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetGroupsIdPanesResponse(rsp)
+	return ParseGetGroupsIDPanesResponse(rsp)
 }
 
-// PutGroupsIdPanesOrderWithBodyWithResponse Reorder group panes
+// PutGroupsIDPanesOrderWithBodyWithResponse Reorder group panes
 //
 // Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-func (c *ClientWithResponses) PutGroupsIdPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutGroupsIdPanesOrderResponse, error) {
-	rsp, err := c.PutGroupsIdPanesOrderWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+func (c *ClientWithResponses) PutGroupsIDPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutGroupsIDPanesOrderResponse, error) {
+	rsp, err := c.PutGroupsIDPanesOrderWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePutGroupsIdPanesOrderResponse(rsp)
+	return ParsePutGroupsIDPanesOrderResponse(rsp)
 }
 
-// PutGroupsIdPanesOrderWithResponse Reorder group panes
+// PutGroupsIDPanesOrderWithResponse Reorder group panes
 //
 // Sets the display order of the account's panes on a group. pane_ids lists the panes in their new order; every id must be a pane of the account on that group, without duplicates. Returns the group's panes in the new order.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIdPanesOrder` operationId).
-func (c *ClientWithResponses) PutGroupsIdPanesOrderWithResponse(ctx context.Context, id string, body PutGroupsIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutGroupsIdPanesOrderResponse, error) {
-	rsp, err := c.PutGroupsIdPanesOrder(ctx, id, body, reqEditors...)
+// Corresponds with PUT /groups/{id}/panes/order (the `PutGroupsIDPanesOrder` operationId).
+func (c *ClientWithResponses) PutGroupsIDPanesOrderWithResponse(ctx context.Context, id string, body PutGroupsIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutGroupsIDPanesOrderResponse, error) {
+	rsp, err := c.PutGroupsIDPanesOrder(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePutGroupsIdPanesOrderResponse(rsp)
+	return ParsePutGroupsIDPanesOrderResponse(rsp)
 }
 
-// GetGroupsIdStatsWithResponse Get group stats
+// GetGroupsIDStatsWithResponse Get group stats
 //
 // Returns aggregated event statistics for all triggers in a group.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /groups/{id}/stats (the `GetGroupsIdStats` operationId).
-func (c *ClientWithResponses) GetGroupsIdStatsWithResponse(ctx context.Context, id string, params *GetGroupsIdStatsParams, reqEditors ...RequestEditorFn) (*GetGroupsIdStatsResponse, error) {
-	rsp, err := c.GetGroupsIdStats(ctx, id, params, reqEditors...)
+// Corresponds with GET /groups/{id}/stats (the `GetGroupsIDStats` operationId).
+func (c *ClientWithResponses) GetGroupsIDStatsWithResponse(ctx context.Context, id string, params *GetGroupsIDStatsParams, reqEditors ...RequestEditorFn) (*GetGroupsIDStatsResponse, error) {
+	rsp, err := c.GetGroupsIDStats(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetGroupsIdStatsResponse(rsp)
+	return ParseGetGroupsIDStatsResponse(rsp)
 }
 
-// GetGroupsIdTriggersWithResponse Get group triggers
+// GetGroupsIDTriggersWithResponse Get group triggers
 //
 // Returns all triggers in a group with event counts.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIdTriggers` operationId).
-func (c *ClientWithResponses) GetGroupsIdTriggersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIdTriggersResponse, error) {
-	rsp, err := c.GetGroupsIdTriggers(ctx, id, reqEditors...)
+// Corresponds with GET /groups/{id}/triggers (the `GetGroupsIDTriggers` operationId).
+func (c *ClientWithResponses) GetGroupsIDTriggersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetGroupsIDTriggersResponse, error) {
+	rsp, err := c.GetGroupsIDTriggers(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetGroupsIdTriggersResponse(rsp)
+	return ParseGetGroupsIDTriggersResponse(rsp)
 }
 
 // GetHealthWithResponse Health check
@@ -17898,19 +17898,19 @@ func (c *ClientWithResponses) PostKeysWithResponse(ctx context.Context, body Pos
 	return ParsePostKeysResponse(rsp)
 }
 
-// DeleteKeysIdWithResponse Revoke an API key
+// DeleteKeysIDWithResponse Revoke an API key
 //
 // Permanently revokes an API key.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /keys/{id} (the `DeleteKeysId` operationId).
-func (c *ClientWithResponses) DeleteKeysIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteKeysIdResponse, error) {
-	rsp, err := c.DeleteKeysId(ctx, id, reqEditors...)
+// Corresponds with DELETE /keys/{id} (the `DeleteKeysID` operationId).
+func (c *ClientWithResponses) DeleteKeysIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteKeysIDResponse, error) {
+	rsp, err := c.DeleteKeysID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteKeysIdResponse(rsp)
+	return ParseDeleteKeysIDResponse(rsp)
 }
 
 // GetPanesWithResponse List panes
@@ -17958,49 +17958,49 @@ func (c *ClientWithResponses) PostPanesWithResponse(ctx context.Context, body Po
 	return ParsePostPanesResponse(rsp)
 }
 
-// DeletePanesIdWithResponse Delete a pane
+// DeletePanesIDWithResponse Delete a pane
 //
 // Deletes an Explore pane owned by the account.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /panes/{id} (the `DeletePanesId` operationId).
-func (c *ClientWithResponses) DeletePanesIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeletePanesIdResponse, error) {
-	rsp, err := c.DeletePanesId(ctx, id, reqEditors...)
+// Corresponds with DELETE /panes/{id} (the `DeletePanesID` operationId).
+func (c *ClientWithResponses) DeletePanesIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeletePanesIDResponse, error) {
+	rsp, err := c.DeletePanesID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeletePanesIdResponse(rsp)
+	return ParseDeletePanesIDResponse(rsp)
 }
 
-// PatchPanesIdWithBodyWithResponse Update a pane
+// PatchPanesIDWithBodyWithResponse Update a pane
 //
 // Updates a pane's name, config, or width (half or full)
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-func (c *ClientWithResponses) PatchPanesIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPanesIdResponse, error) {
-	rsp, err := c.PatchPanesIdWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+func (c *ClientWithResponses) PatchPanesIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchPanesIDResponse, error) {
+	rsp, err := c.PatchPanesIDWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchPanesIdResponse(rsp)
+	return ParsePatchPanesIDResponse(rsp)
 }
 
-// PatchPanesIdWithResponse Update a pane
+// PatchPanesIDWithResponse Update a pane
 //
 // Updates a pane's name, config, or width (half or full)
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /panes/{id} (the `PatchPanesId` operationId).
-func (c *ClientWithResponses) PatchPanesIdWithResponse(ctx context.Context, id string, body PatchPanesIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPanesIdResponse, error) {
-	rsp, err := c.PatchPanesId(ctx, id, body, reqEditors...)
+// Corresponds with PATCH /panes/{id} (the `PatchPanesID` operationId).
+func (c *ClientWithResponses) PatchPanesIDWithResponse(ctx context.Context, id string, body PatchPanesIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchPanesIDResponse, error) {
+	rsp, err := c.PatchPanesID(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchPanesIdResponse(rsp)
+	return ParsePatchPanesIDResponse(rsp)
 }
 
 // GetPublicEventsStreamTriggerSlugWithResponse Stream public events by slug
@@ -18018,19 +18018,19 @@ func (c *ClientWithResponses) GetPublicEventsStreamTriggerSlugWithResponse(ctx c
 	return ParseGetPublicEventsStreamTriggerSlugResponse(rsp)
 }
 
-// GetPublicEventsStreamIdWithResponse Stream public events
+// GetPublicEventsStreamIDWithResponse Stream public events
 //
 // Opens an SSE connection to receive the events of a public trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamId` operationId).
-func (c *ClientWithResponses) GetPublicEventsStreamIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamIdResponse, error) {
-	rsp, err := c.GetPublicEventsStreamId(ctx, id, reqEditors...)
+// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
+func (c *ClientWithResponses) GetPublicEventsStreamIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamIDResponse, error) {
+	rsp, err := c.GetPublicEventsStreamID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicEventsStreamIdResponse(rsp)
+	return ParseGetPublicEventsStreamIDResponse(rsp)
 }
 
 // GetPublicStatsWithResponse Public statistics of a set of triggers
@@ -18138,139 +18138,139 @@ func (c *ClientWithResponses) GetPublicTriggersWithResponse(ctx context.Context,
 	return ParseGetPublicTriggersResponse(rsp)
 }
 
-// GetPublicTriggersIdWithResponse Get a public trigger
+// GetPublicTriggersIDWithResponse Get a public trigger
 //
 // Returns the details of a public trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersId` operationId).
-func (c *ClientWithResponses) GetPublicTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdResponse, error) {
-	rsp, err := c.GetPublicTriggersId(ctx, id, reqEditors...)
+// Corresponds with GET /public/triggers/{id} (the `GetPublicTriggersID` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDResponse, error) {
+	rsp, err := c.GetPublicTriggersID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicTriggersIdResponse(rsp)
+	return ParseGetPublicTriggersIDResponse(rsp)
 }
 
-// GetPublicTriggersIdEventsWithResponse List public events
+// GetPublicTriggersIDEventsWithResponse List public events
 //
 // Returns a paginated list of events for a public trigger (no authentication).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIdEvents` operationId).
-func (c *ClientWithResponses) GetPublicTriggersIdEventsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdEventsResponse, error) {
-	rsp, err := c.GetPublicTriggersIdEvents(ctx, id, params, reqEditors...)
+// Corresponds with GET /public/triggers/{id}/events (the `GetPublicTriggersIDEvents` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDEventsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDEventsResponse, error) {
+	rsp, err := c.GetPublicTriggersIDEvents(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicTriggersIdEventsResponse(rsp)
+	return ParseGetPublicTriggersIDEventsResponse(rsp)
 }
 
-// PostPublicTriggersIdEventsWithBodyWithResponse Create a public event
+// PostPublicTriggersIDEventsWithBodyWithResponse Create a public event
 //
 // Ingests an event on a public trigger (no authentication).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-func (c *ClientWithResponses) PostPublicTriggersIdEventsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsResponse, error) {
-	rsp, err := c.PostPublicTriggersIdEventsWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+func (c *ClientWithResponses) PostPublicTriggersIDEventsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsResponse, error) {
+	rsp, err := c.PostPublicTriggersIDEventsWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostPublicTriggersIdEventsResponse(rsp)
+	return ParsePostPublicTriggersIDEventsResponse(rsp)
 }
 
-// PostPublicTriggersIdEventsWithResponse Create a public event
+// PostPublicTriggersIDEventsWithResponse Create a public event
 //
 // Ingests an event on a public trigger (no authentication).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIdEvents` operationId).
-func (c *ClientWithResponses) PostPublicTriggersIdEventsWithResponse(ctx context.Context, id string, body PostPublicTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsResponse, error) {
-	rsp, err := c.PostPublicTriggersIdEvents(ctx, id, body, reqEditors...)
+// Corresponds with POST /public/triggers/{id}/events (the `PostPublicTriggersIDEvents` operationId).
+func (c *ClientWithResponses) PostPublicTriggersIDEventsWithResponse(ctx context.Context, id string, body PostPublicTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsResponse, error) {
+	rsp, err := c.PostPublicTriggersIDEvents(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostPublicTriggersIdEventsResponse(rsp)
+	return ParsePostPublicTriggersIDEventsResponse(rsp)
 }
 
-// PostPublicTriggersIdEventsBatchWithBodyWithResponse Create batch public events
+// PostPublicTriggersIDEventsBatchWithBodyWithResponse Create batch public events
 //
 // Ingest multiple events on a public trigger (without authentication).
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-func (c *ClientWithResponses) PostPublicTriggersIdEventsBatchWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsBatchResponse, error) {
-	rsp, err := c.PostPublicTriggersIdEventsBatchWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+func (c *ClientWithResponses) PostPublicTriggersIDEventsBatchWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsBatchResponse, error) {
+	rsp, err := c.PostPublicTriggersIDEventsBatchWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostPublicTriggersIdEventsBatchResponse(rsp)
+	return ParsePostPublicTriggersIDEventsBatchResponse(rsp)
 }
 
-// PostPublicTriggersIdEventsBatchWithResponse Create batch public events
+// PostPublicTriggersIDEventsBatchWithResponse Create batch public events
 //
 // Ingest multiple events on a public trigger (without authentication).
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIdEventsBatch` operationId).
-func (c *ClientWithResponses) PostPublicTriggersIdEventsBatchWithResponse(ctx context.Context, id string, body PostPublicTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIdEventsBatchResponse, error) {
-	rsp, err := c.PostPublicTriggersIdEventsBatch(ctx, id, body, reqEditors...)
+// Corresponds with POST /public/triggers/{id}/events/batch (the `PostPublicTriggersIDEventsBatch` operationId).
+func (c *ClientWithResponses) PostPublicTriggersIDEventsBatchWithResponse(ctx context.Context, id string, body PostPublicTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostPublicTriggersIDEventsBatchResponse, error) {
+	rsp, err := c.PostPublicTriggersIDEventsBatch(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostPublicTriggersIdEventsBatchResponse(rsp)
+	return ParsePostPublicTriggersIDEventsBatchResponse(rsp)
 }
 
-// GetPublicTriggersIdGeoWithResponse Get the public geographic breakdown
+// GetPublicTriggersIDGeoWithResponse Get the public geographic breakdown
 //
 // Returns the number of events per country and city of a public trigger (no authentication).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIdGeo` operationId).
-func (c *ClientWithResponses) GetPublicTriggersIdGeoWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdGeoResponse, error) {
-	rsp, err := c.GetPublicTriggersIdGeo(ctx, id, params, reqEditors...)
+// Corresponds with GET /public/triggers/{id}/geo (the `GetPublicTriggersIDGeo` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDGeoWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDGeoResponse, error) {
+	rsp, err := c.GetPublicTriggersIDGeo(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicTriggersIdGeoResponse(rsp)
+	return ParseGetPublicTriggersIDGeoResponse(rsp)
 }
 
-// GetPublicTriggersIdMetadataWithResponse Get public event metadata schema
+// GetPublicTriggersIDMetadataWithResponse Get public event metadata schema
 //
 // Returns discovered metadata fields and their inferred types from events of a public trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIdMetadata` operationId).
-func (c *ClientWithResponses) GetPublicTriggersIdMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdMetadataResponse, error) {
-	rsp, err := c.GetPublicTriggersIdMetadata(ctx, id, reqEditors...)
+// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDMetadataResponse, error) {
+	rsp, err := c.GetPublicTriggersIDMetadata(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicTriggersIdMetadataResponse(rsp)
+	return ParseGetPublicTriggersIDMetadataResponse(rsp)
 }
 
-// GetPublicTriggersIdStatsWithResponse Get public statistics
+// GetPublicTriggersIDStatsWithResponse Get public statistics
 //
 // Returns the statistics of a public trigger (no authentication).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIdStats` operationId).
-func (c *ClientWithResponses) GetPublicTriggersIdStatsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIdStatsResponse, error) {
-	rsp, err := c.GetPublicTriggersIdStats(ctx, id, params, reqEditors...)
+// Corresponds with GET /public/triggers/{id}/stats (the `GetPublicTriggersIDStats` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDStatsWithResponse(ctx context.Context, id string, params *GetPublicTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDStatsResponse, error) {
+	rsp, err := c.GetPublicTriggersIDStats(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetPublicTriggersIdStatsResponse(rsp)
+	return ParseGetPublicTriggersIDStatsResponse(rsp)
 }
 
 // GetStatsWithResponse Statistics of a set of triggers, per trigger
@@ -18378,214 +18378,214 @@ func (c *ClientWithResponses) PostTenantsInvitationsTokenAcceptWithResponse(ctx 
 	return ParsePostTenantsInvitationsTokenAcceptResponse(rsp)
 }
 
-// DeleteTenantsIdWithBodyWithResponse Delete a tenant
+// DeleteTenantsIDWithBodyWithResponse Delete a tenant
 //
 // Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-func (c *ClientWithResponses) DeleteTenantsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteTenantsIdResponse, error) {
-	rsp, err := c.DeleteTenantsIdWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+func (c *ClientWithResponses) DeleteTenantsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteTenantsIDResponse, error) {
+	rsp, err := c.DeleteTenantsIDWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTenantsIdResponse(rsp)
+	return ParseDeleteTenantsIDResponse(rsp)
 }
 
-// DeleteTenantsIdWithResponse Delete a tenant
+// DeleteTenantsIDWithResponse Delete a tenant
 //
 // Deletes a tenant. Owner only. With transfer_triggers=true its triggers move to the owner's personal account (private, out of any group); with false (the default when the body is omitted) they are deleted with their events, panes and access grants. Returns 409 trigger_name_conflict, with the colliding names, when a transferred trigger shares its name with one the owner already has; nothing is changed.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsId` operationId).
-func (c *ClientWithResponses) DeleteTenantsIdWithResponse(ctx context.Context, id string, body DeleteTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteTenantsIdResponse, error) {
-	rsp, err := c.DeleteTenantsId(ctx, id, body, reqEditors...)
+// Corresponds with DELETE /tenants/{id} (the `DeleteTenantsID` operationId).
+func (c *ClientWithResponses) DeleteTenantsIDWithResponse(ctx context.Context, id string, body DeleteTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteTenantsIDResponse, error) {
+	rsp, err := c.DeleteTenantsID(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTenantsIdResponse(rsp)
+	return ParseDeleteTenantsIDResponse(rsp)
 }
 
-// GetTenantsIdWithResponse Get a tenant
+// GetTenantsIDWithResponse Get a tenant
 //
 // Returns details of a specific tenant (must be a member).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /tenants/{id} (the `GetTenantsId` operationId).
-func (c *ClientWithResponses) GetTenantsIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdResponse, error) {
-	rsp, err := c.GetTenantsId(ctx, id, reqEditors...)
+// Corresponds with GET /tenants/{id} (the `GetTenantsID` operationId).
+func (c *ClientWithResponses) GetTenantsIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDResponse, error) {
+	rsp, err := c.GetTenantsID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTenantsIdResponse(rsp)
+	return ParseGetTenantsIDResponse(rsp)
 }
 
-// PatchTenantsIdWithBodyWithResponse Update a tenant
+// PatchTenantsIDWithBodyWithResponse Update a tenant
 //
 // Updates tenant details. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-func (c *ClientWithResponses) PatchTenantsIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIdResponse, error) {
-	rsp, err := c.PatchTenantsIdWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+func (c *ClientWithResponses) PatchTenantsIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIDResponse, error) {
+	rsp, err := c.PatchTenantsIDWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTenantsIdResponse(rsp)
+	return ParsePatchTenantsIDResponse(rsp)
 }
 
-// PatchTenantsIdWithResponse Update a tenant
+// PatchTenantsIDWithResponse Update a tenant
 //
 // Updates tenant details. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /tenants/{id} (the `PatchTenantsId` operationId).
-func (c *ClientWithResponses) PatchTenantsIdWithResponse(ctx context.Context, id string, body PatchTenantsIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIdResponse, error) {
-	rsp, err := c.PatchTenantsId(ctx, id, body, reqEditors...)
+// Corresponds with PATCH /tenants/{id} (the `PatchTenantsID` operationId).
+func (c *ClientWithResponses) PatchTenantsIDWithResponse(ctx context.Context, id string, body PatchTenantsIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIDResponse, error) {
+	rsp, err := c.PatchTenantsID(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTenantsIdResponse(rsp)
+	return ParsePatchTenantsIDResponse(rsp)
 }
 
-// GetTenantsIdInvitationsWithResponse List invitations
+// GetTenantsIDInvitationsWithResponse List invitations
 //
 // Returns all invitations for a tenant. Requires admin or owner role.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIdInvitations` operationId).
-func (c *ClientWithResponses) GetTenantsIdInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdInvitationsResponse, error) {
-	rsp, err := c.GetTenantsIdInvitations(ctx, id, reqEditors...)
+// Corresponds with GET /tenants/{id}/invitations (the `GetTenantsIDInvitations` operationId).
+func (c *ClientWithResponses) GetTenantsIDInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDInvitationsResponse, error) {
+	rsp, err := c.GetTenantsIDInvitations(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTenantsIdInvitationsResponse(rsp)
+	return ParseGetTenantsIDInvitationsResponse(rsp)
 }
 
-// PostTenantsIdInvitationsWithBodyWithResponse Create an invitation
+// PostTenantsIDInvitationsWithBodyWithResponse Create an invitation
 //
 // Creates a new invitation link. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-func (c *ClientWithResponses) PostTenantsIdInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTenantsIdInvitationsResponse, error) {
-	rsp, err := c.PostTenantsIdInvitationsWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+func (c *ClientWithResponses) PostTenantsIDInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTenantsIDInvitationsResponse, error) {
+	rsp, err := c.PostTenantsIDInvitationsWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTenantsIdInvitationsResponse(rsp)
+	return ParsePostTenantsIDInvitationsResponse(rsp)
 }
 
-// PostTenantsIdInvitationsWithResponse Create an invitation
+// PostTenantsIDInvitationsWithResponse Create an invitation
 //
 // Creates a new invitation link. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIdInvitations` operationId).
-func (c *ClientWithResponses) PostTenantsIdInvitationsWithResponse(ctx context.Context, id string, body PostTenantsIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTenantsIdInvitationsResponse, error) {
-	rsp, err := c.PostTenantsIdInvitations(ctx, id, body, reqEditors...)
+// Corresponds with POST /tenants/{id}/invitations (the `PostTenantsIDInvitations` operationId).
+func (c *ClientWithResponses) PostTenantsIDInvitationsWithResponse(ctx context.Context, id string, body PostTenantsIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTenantsIDInvitationsResponse, error) {
+	rsp, err := c.PostTenantsIDInvitations(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTenantsIdInvitationsResponse(rsp)
+	return ParsePostTenantsIDInvitationsResponse(rsp)
 }
 
-// DeleteTenantsIdInvitationsIidWithResponse Revoke an invitation
+// DeleteTenantsIDInvitationsIidWithResponse Revoke an invitation
 //
 // Revokes an invitation. Requires admin or owner role.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIdInvitationsIid` operationId).
-func (c *ClientWithResponses) DeleteTenantsIdInvitationsIidWithResponse(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIdInvitationsIidResponse, error) {
-	rsp, err := c.DeleteTenantsIdInvitationsIid(ctx, id, iid, reqEditors...)
+// Corresponds with DELETE /tenants/{id}/invitations/{iid} (the `DeleteTenantsIDInvitationsIid` operationId).
+func (c *ClientWithResponses) DeleteTenantsIDInvitationsIidWithResponse(ctx context.Context, id string, iid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIDInvitationsIidResponse, error) {
+	rsp, err := c.DeleteTenantsIDInvitationsIid(ctx, id, iid, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTenantsIdInvitationsIidResponse(rsp)
+	return ParseDeleteTenantsIDInvitationsIidResponse(rsp)
 }
 
-// PostTenantsIdLeaveWithResponse Leave a tenant
+// PostTenantsIDLeaveWithResponse Leave a tenant
 //
 // Allows the authenticated user to leave a tenant (owner cannot leave).
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIdLeave` operationId).
-func (c *ClientWithResponses) PostTenantsIdLeaveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostTenantsIdLeaveResponse, error) {
-	rsp, err := c.PostTenantsIdLeave(ctx, id, reqEditors...)
+// Corresponds with POST /tenants/{id}/leave (the `PostTenantsIDLeave` operationId).
+func (c *ClientWithResponses) PostTenantsIDLeaveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*PostTenantsIDLeaveResponse, error) {
+	rsp, err := c.PostTenantsIDLeave(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTenantsIdLeaveResponse(rsp)
+	return ParsePostTenantsIDLeaveResponse(rsp)
 }
 
-// GetTenantsIdMembersWithResponse List members
+// GetTenantsIDMembersWithResponse List members
 //
 // Returns all members of a tenant.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /tenants/{id}/members (the `GetTenantsIdMembers` operationId).
-func (c *ClientWithResponses) GetTenantsIdMembersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIdMembersResponse, error) {
-	rsp, err := c.GetTenantsIdMembers(ctx, id, reqEditors...)
+// Corresponds with GET /tenants/{id}/members (the `GetTenantsIDMembers` operationId).
+func (c *ClientWithResponses) GetTenantsIDMembersWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTenantsIDMembersResponse, error) {
+	rsp, err := c.GetTenantsIDMembers(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTenantsIdMembersResponse(rsp)
+	return ParseGetTenantsIDMembersResponse(rsp)
 }
 
-// DeleteTenantsIdMembersMidWithResponse Remove a member
+// DeleteTenantsIDMembersMidWithResponse Remove a member
 //
 // Removes a member from the tenant. Requires admin or owner role.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIdMembersMid` operationId).
-func (c *ClientWithResponses) DeleteTenantsIdMembersMidWithResponse(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIdMembersMidResponse, error) {
-	rsp, err := c.DeleteTenantsIdMembersMid(ctx, id, mid, reqEditors...)
+// Corresponds with DELETE /tenants/{id}/members/{mid} (the `DeleteTenantsIDMembersMid` operationId).
+func (c *ClientWithResponses) DeleteTenantsIDMembersMidWithResponse(ctx context.Context, id string, mid string, reqEditors ...RequestEditorFn) (*DeleteTenantsIDMembersMidResponse, error) {
+	rsp, err := c.DeleteTenantsIDMembersMid(ctx, id, mid, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTenantsIdMembersMidResponse(rsp)
+	return ParseDeleteTenantsIDMembersMidResponse(rsp)
 }
 
-// PatchTenantsIdMembersMidWithBodyWithResponse Update member role
+// PatchTenantsIDMembersMidWithBodyWithResponse Update member role
 //
 // Updates a member's role. Requires admin or owner role.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-func (c *ClientWithResponses) PatchTenantsIdMembersMidWithBodyWithResponse(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIdMembersMidResponse, error) {
-	rsp, err := c.PatchTenantsIdMembersMidWithBody(ctx, id, mid, contentType, body, reqEditors...)
+// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+func (c *ClientWithResponses) PatchTenantsIDMembersMidWithBodyWithResponse(ctx context.Context, id string, mid string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTenantsIDMembersMidResponse, error) {
+	rsp, err := c.PatchTenantsIDMembersMidWithBody(ctx, id, mid, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTenantsIdMembersMidResponse(rsp)
+	return ParsePatchTenantsIDMembersMidResponse(rsp)
 }
 
-// PatchTenantsIdMembersMidWithResponse Update member role
+// PatchTenantsIDMembersMidWithResponse Update member role
 //
 // Updates a member's role. Requires admin or owner role.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIdMembersMid` operationId).
-func (c *ClientWithResponses) PatchTenantsIdMembersMidWithResponse(ctx context.Context, id string, mid string, body PatchTenantsIdMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIdMembersMidResponse, error) {
-	rsp, err := c.PatchTenantsIdMembersMid(ctx, id, mid, body, reqEditors...)
+// Corresponds with PATCH /tenants/{id}/members/{mid} (the `PatchTenantsIDMembersMid` operationId).
+func (c *ClientWithResponses) PatchTenantsIDMembersMidWithResponse(ctx context.Context, id string, mid string, body PatchTenantsIDMembersMidJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTenantsIDMembersMidResponse, error) {
+	rsp, err := c.PatchTenantsIDMembersMid(ctx, id, mid, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTenantsIdMembersMidResponse(rsp)
+	return ParsePatchTenantsIDMembersMidResponse(rsp)
 }
 
 // GetTriggersWithResponse List triggers
@@ -18633,409 +18633,409 @@ func (c *ClientWithResponses) PostTriggersWithResponse(ctx context.Context, body
 	return ParsePostTriggersResponse(rsp)
 }
 
-// DeleteTriggersIdWithResponse Delete a trigger
+// DeleteTriggersIDWithResponse Delete a trigger
 //
 // Permanently deletes a trigger and all its events. Requires trigger:manage:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersId` operationId).
-func (c *ClientWithResponses) DeleteTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdResponse, error) {
-	rsp, err := c.DeleteTriggersId(ctx, id, reqEditors...)
+// Corresponds with DELETE /triggers/{id} (the `DeleteTriggersID` operationId).
+func (c *ClientWithResponses) DeleteTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDResponse, error) {
+	rsp, err := c.DeleteTriggersID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTriggersIdResponse(rsp)
+	return ParseDeleteTriggersIDResponse(rsp)
 }
 
-// GetTriggersIdWithResponse Get a trigger
+// GetTriggersIDWithResponse Get a trigger
 //
 // Returns the details of a specific trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id} (the `GetTriggersId` operationId).
-func (c *ClientWithResponses) GetTriggersIdWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdResponse, error) {
-	rsp, err := c.GetTriggersId(ctx, id, reqEditors...)
+// Corresponds with GET /triggers/{id} (the `GetTriggersID` operationId).
+func (c *ClientWithResponses) GetTriggersIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDResponse, error) {
+	rsp, err := c.GetTriggersID(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdResponse(rsp)
+	return ParseGetTriggersIDResponse(rsp)
 }
 
-// PatchTriggersIdWithBodyWithResponse Update a trigger
+// PatchTriggersIDWithBodyWithResponse Update a trigger
 //
 // Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-func (c *ClientWithResponses) PatchTriggersIdWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTriggersIdResponse, error) {
-	rsp, err := c.PatchTriggersIdWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+func (c *ClientWithResponses) PatchTriggersIDWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchTriggersIDResponse, error) {
+	rsp, err := c.PatchTriggersIDWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTriggersIdResponse(rsp)
+	return ParsePatchTriggersIDResponse(rsp)
 }
 
-// PatchTriggersIdWithResponse Update a trigger
+// PatchTriggersIDWithResponse Update a trigger
 //
 // Updates a trigger. If version (the updated_at previously read) is provided and stale, responds 409 stale_update without writing anything. Switching to private cuts the public SSE streams and resets allow_public_events to false. Requires the trigger:manage:* scope
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PATCH /triggers/{id} (the `PatchTriggersId` operationId).
-func (c *ClientWithResponses) PatchTriggersIdWithResponse(ctx context.Context, id string, body PatchTriggersIdJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTriggersIdResponse, error) {
-	rsp, err := c.PatchTriggersId(ctx, id, body, reqEditors...)
+// Corresponds with PATCH /triggers/{id} (the `PatchTriggersID` operationId).
+func (c *ClientWithResponses) PatchTriggersIDWithResponse(ctx context.Context, id string, body PatchTriggersIDJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchTriggersIDResponse, error) {
+	rsp, err := c.PatchTriggersID(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePatchTriggersIdResponse(rsp)
+	return ParsePatchTriggersIDResponse(rsp)
 }
 
-// GetTriggersIdAccessWithResponse List access grants
+// GetTriggersIDAccessWithResponse List access grants
 //
 // Lists all access grants for a trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/access (the `GetTriggersIdAccess` operationId).
-func (c *ClientWithResponses) GetTriggersIdAccessWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdAccessResponse, error) {
-	rsp, err := c.GetTriggersIdAccess(ctx, id, reqEditors...)
+// Corresponds with GET /triggers/{id}/access (the `GetTriggersIDAccess` operationId).
+func (c *ClientWithResponses) GetTriggersIDAccessWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDAccessResponse, error) {
+	rsp, err := c.GetTriggersIDAccess(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdAccessResponse(rsp)
+	return ParseGetTriggersIDAccessResponse(rsp)
 }
 
-// PostTriggersIdAccessWithBodyWithResponse Grant access to a trigger
+// PostTriggersIDAccessWithBodyWithResponse Grant access to a trigger
 //
 // Grants access to a trigger for another account.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-func (c *ClientWithResponses) PostTriggersIdAccessWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdAccessResponse, error) {
-	rsp, err := c.PostTriggersIdAccessWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+func (c *ClientWithResponses) PostTriggersIDAccessWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDAccessResponse, error) {
+	rsp, err := c.PostTriggersIDAccessWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdAccessResponse(rsp)
+	return ParsePostTriggersIDAccessResponse(rsp)
 }
 
-// PostTriggersIdAccessWithResponse Grant access to a trigger
+// PostTriggersIDAccessWithResponse Grant access to a trigger
 //
 // Grants access to a trigger for another account.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/access (the `PostTriggersIdAccess` operationId).
-func (c *ClientWithResponses) PostTriggersIdAccessWithResponse(ctx context.Context, id string, body PostTriggersIdAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdAccessResponse, error) {
-	rsp, err := c.PostTriggersIdAccess(ctx, id, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/access (the `PostTriggersIDAccess` operationId).
+func (c *ClientWithResponses) PostTriggersIDAccessWithResponse(ctx context.Context, id string, body PostTriggersIDAccessJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDAccessResponse, error) {
+	rsp, err := c.PostTriggersIDAccess(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdAccessResponse(rsp)
+	return ParsePostTriggersIDAccessResponse(rsp)
 }
 
-// DeleteTriggersIdAccessAccessIdWithResponse Revoke access
+// DeleteTriggersIDAccessAccessIDWithResponse Revoke access
 //
 // Revokes an access grant for a trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIdAccessAccessId` operationId).
-func (c *ClientWithResponses) DeleteTriggersIdAccessAccessIdWithResponse(ctx context.Context, id string, accessId string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdAccessAccessIdResponse, error) {
-	rsp, err := c.DeleteTriggersIdAccessAccessId(ctx, id, accessId, reqEditors...)
+// Corresponds with DELETE /triggers/{id}/access/{accessId} (the `DeleteTriggersIDAccessAccessID` operationId).
+func (c *ClientWithResponses) DeleteTriggersIDAccessAccessIDWithResponse(ctx context.Context, id string, accessID string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDAccessAccessIDResponse, error) {
+	rsp, err := c.DeleteTriggersIDAccessAccessID(ctx, id, accessID, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTriggersIdAccessAccessIdResponse(rsp)
+	return ParseDeleteTriggersIDAccessAccessIDResponse(rsp)
 }
 
-// GetTriggersIdEventsWithResponse List events
+// GetTriggersIDEventsWithResponse List events
 //
 // Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/events (the `GetTriggersIdEvents` operationId).
-func (c *ClientWithResponses) GetTriggersIdEventsWithResponse(ctx context.Context, id string, params *GetTriggersIdEventsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdEventsResponse, error) {
-	rsp, err := c.GetTriggersIdEvents(ctx, id, params, reqEditors...)
+// Corresponds with GET /triggers/{id}/events (the `GetTriggersIDEvents` operationId).
+func (c *ClientWithResponses) GetTriggersIDEventsWithResponse(ctx context.Context, id string, params *GetTriggersIDEventsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDEventsResponse, error) {
+	rsp, err := c.GetTriggersIDEvents(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdEventsResponse(rsp)
+	return ParseGetTriggersIDEventsResponse(rsp)
 }
 
-// PostTriggersIdEventsWithBodyWithResponse Create an event
+// PostTriggersIDEventsWithBodyWithResponse Create an event
 //
 // Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-func (c *ClientWithResponses) PostTriggersIdEventsWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsResponse, error) {
-	rsp, err := c.PostTriggersIdEventsWithBody(ctx, id, params, contentType, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+func (c *ClientWithResponses) PostTriggersIDEventsWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsResponse, error) {
+	rsp, err := c.PostTriggersIDEventsWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdEventsResponse(rsp)
+	return ParsePostTriggersIDEventsResponse(rsp)
 }
 
-// PostTriggersIdEventsWithResponse Create an event
+// PostTriggersIDEventsWithResponse Create an event
 //
 // Ingests a new event for the specified trigger. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/events (the `PostTriggersIdEvents` operationId).
-func (c *ClientWithResponses) PostTriggersIdEventsWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsParams, body PostTriggersIdEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsResponse, error) {
-	rsp, err := c.PostTriggersIdEvents(ctx, id, params, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/events (the `PostTriggersIDEvents` operationId).
+func (c *ClientWithResponses) PostTriggersIDEventsWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsParams, body PostTriggersIDEventsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsResponse, error) {
+	rsp, err := c.PostTriggersIDEvents(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdEventsResponse(rsp)
+	return ParsePostTriggersIDEventsResponse(rsp)
 }
 
-// PostTriggersIdEventsBatchWithBodyWithResponse Create batch events
+// PostTriggersIDEventsBatchWithBodyWithResponse Create batch events
 //
 // Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-func (c *ClientWithResponses) PostTriggersIdEventsBatchWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsBatchResponse, error) {
-	rsp, err := c.PostTriggersIdEventsBatchWithBody(ctx, id, params, contentType, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+func (c *ClientWithResponses) PostTriggersIDEventsBatchWithBodyWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsBatchResponse, error) {
+	rsp, err := c.PostTriggersIDEventsBatchWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdEventsBatchResponse(rsp)
+	return ParsePostTriggersIDEventsBatchResponse(rsp)
 }
 
-// PostTriggersIdEventsBatchWithResponse Create batch events
+// PostTriggersIDEventsBatchWithResponse Create batch events
 //
 // Ingest multiple events for the specified trigger in a single request. Requires trigger:hit:{id} or trigger:hit:*
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIdEventsBatch` operationId).
-func (c *ClientWithResponses) PostTriggersIdEventsBatchWithResponse(ctx context.Context, id string, params *PostTriggersIdEventsBatchParams, body PostTriggersIdEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdEventsBatchResponse, error) {
-	rsp, err := c.PostTriggersIdEventsBatch(ctx, id, params, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/events/batch (the `PostTriggersIDEventsBatch` operationId).
+func (c *ClientWithResponses) PostTriggersIDEventsBatchWithResponse(ctx context.Context, id string, params *PostTriggersIDEventsBatchParams, body PostTriggersIDEventsBatchJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDEventsBatchResponse, error) {
+	rsp, err := c.PostTriggersIDEventsBatch(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdEventsBatchResponse(rsp)
+	return ParsePostTriggersIDEventsBatchResponse(rsp)
 }
 
-// GetTriggersIdEventsExportWithResponse Export events as CSV
+// GetTriggersIDEventsExportWithResponse Export events as CSV
 //
 // Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIdEventsExport` operationId).
-func (c *ClientWithResponses) GetTriggersIdEventsExportWithResponse(ctx context.Context, id string, params *GetTriggersIdEventsExportParams, reqEditors ...RequestEditorFn) (*GetTriggersIdEventsExportResponse, error) {
-	rsp, err := c.GetTriggersIdEventsExport(ctx, id, params, reqEditors...)
+// Corresponds with GET /triggers/{id}/events/export (the `GetTriggersIDEventsExport` operationId).
+func (c *ClientWithResponses) GetTriggersIDEventsExportWithResponse(ctx context.Context, id string, params *GetTriggersIDEventsExportParams, reqEditors ...RequestEditorFn) (*GetTriggersIDEventsExportResponse, error) {
+	rsp, err := c.GetTriggersIDEventsExport(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdEventsExportResponse(rsp)
+	return ParseGetTriggersIDEventsExportResponse(rsp)
 }
 
-// GetTriggersIdGeoWithResponse Get the geographic breakdown
+// GetTriggersIDGeoWithResponse Get the geographic breakdown
 //
 // Returns the number of events per country and city. Requires trigger:stats:{id} or trigger:stats:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIdGeo` operationId).
-func (c *ClientWithResponses) GetTriggersIdGeoWithResponse(ctx context.Context, id string, params *GetTriggersIdGeoParams, reqEditors ...RequestEditorFn) (*GetTriggersIdGeoResponse, error) {
-	rsp, err := c.GetTriggersIdGeo(ctx, id, params, reqEditors...)
+// Corresponds with GET /triggers/{id}/geo (the `GetTriggersIDGeo` operationId).
+func (c *ClientWithResponses) GetTriggersIDGeoWithResponse(ctx context.Context, id string, params *GetTriggersIDGeoParams, reqEditors ...RequestEditorFn) (*GetTriggersIDGeoResponse, error) {
+	rsp, err := c.GetTriggersIDGeo(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdGeoResponse(rsp)
+	return ParseGetTriggersIDGeoResponse(rsp)
 }
 
-// GetTriggersIdInvitationsWithResponse List invitations
+// GetTriggersIDInvitationsWithResponse List invitations
 //
 // Lists all invitations for a trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIdInvitations` operationId).
-func (c *ClientWithResponses) GetTriggersIdInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdInvitationsResponse, error) {
-	rsp, err := c.GetTriggersIdInvitations(ctx, id, reqEditors...)
+// Corresponds with GET /triggers/{id}/invitations (the `GetTriggersIDInvitations` operationId).
+func (c *ClientWithResponses) GetTriggersIDInvitationsWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDInvitationsResponse, error) {
+	rsp, err := c.GetTriggersIDInvitations(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdInvitationsResponse(rsp)
+	return ParseGetTriggersIDInvitationsResponse(rsp)
 }
 
-// PostTriggersIdInvitationsWithBodyWithResponse Create invitation
+// PostTriggersIDInvitationsWithBodyWithResponse Create invitation
 //
 // Creates a sharing invitation for a trigger.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-func (c *ClientWithResponses) PostTriggersIdInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdInvitationsResponse, error) {
-	rsp, err := c.PostTriggersIdInvitationsWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+func (c *ClientWithResponses) PostTriggersIDInvitationsWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDInvitationsResponse, error) {
+	rsp, err := c.PostTriggersIDInvitationsWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdInvitationsResponse(rsp)
+	return ParsePostTriggersIDInvitationsResponse(rsp)
 }
 
-// PostTriggersIdInvitationsWithResponse Create invitation
+// PostTriggersIDInvitationsWithResponse Create invitation
 //
 // Creates a sharing invitation for a trigger.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIdInvitations` operationId).
-func (c *ClientWithResponses) PostTriggersIdInvitationsWithResponse(ctx context.Context, id string, body PostTriggersIdInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdInvitationsResponse, error) {
-	rsp, err := c.PostTriggersIdInvitations(ctx, id, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/invitations (the `PostTriggersIDInvitations` operationId).
+func (c *ClientWithResponses) PostTriggersIDInvitationsWithResponse(ctx context.Context, id string, body PostTriggersIDInvitationsJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDInvitationsResponse, error) {
+	rsp, err := c.PostTriggersIDInvitations(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdInvitationsResponse(rsp)
+	return ParsePostTriggersIDInvitationsResponse(rsp)
 }
 
-// DeleteTriggersIdInvitationsInvitationIdWithResponse Delete invitation
+// DeleteTriggersIDInvitationsInvitationIDWithResponse Delete invitation
 //
 // Deletes a sharing invitation.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIdInvitationsInvitationId` operationId).
-func (c *ClientWithResponses) DeleteTriggersIdInvitationsInvitationIdWithResponse(ctx context.Context, id string, invitationId string, reqEditors ...RequestEditorFn) (*DeleteTriggersIdInvitationsInvitationIdResponse, error) {
-	rsp, err := c.DeleteTriggersIdInvitationsInvitationId(ctx, id, invitationId, reqEditors...)
+// Corresponds with DELETE /triggers/{id}/invitations/{invitationId} (the `DeleteTriggersIDInvitationsInvitationID` operationId).
+func (c *ClientWithResponses) DeleteTriggersIDInvitationsInvitationIDWithResponse(ctx context.Context, id string, invitationID string, reqEditors ...RequestEditorFn) (*DeleteTriggersIDInvitationsInvitationIDResponse, error) {
+	rsp, err := c.DeleteTriggersIDInvitationsInvitationID(ctx, id, invitationID, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseDeleteTriggersIdInvitationsInvitationIdResponse(rsp)
+	return ParseDeleteTriggersIDInvitationsInvitationIDResponse(rsp)
 }
 
-// GetTriggersIdMetadataWithResponse Get event metadata schema
+// GetTriggersIDMetadataWithResponse Get event metadata schema
 //
 // Returns discovered metadata fields and their inferred types from events of a trigger.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIdMetadata` operationId).
-func (c *ClientWithResponses) GetTriggersIdMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdMetadataResponse, error) {
-	rsp, err := c.GetTriggersIdMetadata(ctx, id, reqEditors...)
+// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
+func (c *ClientWithResponses) GetTriggersIDMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDMetadataResponse, error) {
+	rsp, err := c.GetTriggersIDMetadata(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdMetadataResponse(rsp)
+	return ParseGetTriggersIDMetadataResponse(rsp)
 }
 
-// GetTriggersIdMetadataFacetsWithResponse Get metadata field facets
+// GetTriggersIDMetadataFacetsWithResponse Get metadata field facets
 //
 // Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected "_" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIdMetadataFacets` operationId).
-func (c *ClientWithResponses) GetTriggersIdMetadataFacetsWithResponse(ctx context.Context, id string, params *GetTriggersIdMetadataFacetsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdMetadataFacetsResponse, error) {
-	rsp, err := c.GetTriggersIdMetadataFacets(ctx, id, params, reqEditors...)
+// Corresponds with GET /triggers/{id}/metadata/facets (the `GetTriggersIDMetadataFacets` operationId).
+func (c *ClientWithResponses) GetTriggersIDMetadataFacetsWithResponse(ctx context.Context, id string, params *GetTriggersIDMetadataFacetsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDMetadataFacetsResponse, error) {
+	rsp, err := c.GetTriggersIDMetadataFacets(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdMetadataFacetsResponse(rsp)
+	return ParseGetTriggersIDMetadataFacetsResponse(rsp)
 }
 
-// GetTriggersIdPanesWithResponse List trigger panes
+// GetTriggersIDPanesWithResponse List trigger panes
 //
 // Returns the authenticated account's Explore panes attached to a trigger. The first call of an account on a trigger it can read also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated.
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIdPanes` operationId).
-func (c *ClientWithResponses) GetTriggersIdPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIdPanesResponse, error) {
-	rsp, err := c.GetTriggersIdPanes(ctx, id, reqEditors...)
+// Corresponds with GET /triggers/{id}/panes (the `GetTriggersIDPanes` operationId).
+func (c *ClientWithResponses) GetTriggersIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetTriggersIDPanesResponse, error) {
+	rsp, err := c.GetTriggersIDPanes(ctx, id, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdPanesResponse(rsp)
+	return ParseGetTriggersIDPanesResponse(rsp)
 }
 
-// PutTriggersIdPanesOrderWithBodyWithResponse Reorder trigger panes
+// PutTriggersIDPanesOrderWithBodyWithResponse Reorder trigger panes
 //
 // Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-func (c *ClientWithResponses) PutTriggersIdPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutTriggersIdPanesOrderResponse, error) {
-	rsp, err := c.PutTriggersIdPanesOrderWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+func (c *ClientWithResponses) PutTriggersIDPanesOrderWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PutTriggersIDPanesOrderResponse, error) {
+	rsp, err := c.PutTriggersIDPanesOrderWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePutTriggersIdPanesOrderResponse(rsp)
+	return ParsePutTriggersIDPanesOrderResponse(rsp)
 }
 
-// PutTriggersIdPanesOrderWithResponse Reorder trigger panes
+// PutTriggersIDPanesOrderWithResponse Reorder trigger panes
 //
 // Sets the display order of the account's panes on a trigger. pane_ids lists the panes in their new order; every id must be a pane of the account on that trigger, without duplicates. Returns the trigger's panes in the new order.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIdPanesOrder` operationId).
-func (c *ClientWithResponses) PutTriggersIdPanesOrderWithResponse(ctx context.Context, id string, body PutTriggersIdPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutTriggersIdPanesOrderResponse, error) {
-	rsp, err := c.PutTriggersIdPanesOrder(ctx, id, body, reqEditors...)
+// Corresponds with PUT /triggers/{id}/panes/order (the `PutTriggersIDPanesOrder` operationId).
+func (c *ClientWithResponses) PutTriggersIDPanesOrderWithResponse(ctx context.Context, id string, body PutTriggersIDPanesOrderJSONRequestBody, reqEditors ...RequestEditorFn) (*PutTriggersIDPanesOrderResponse, error) {
+	rsp, err := c.PutTriggersIDPanesOrder(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePutTriggersIdPanesOrderResponse(rsp)
+	return ParsePutTriggersIDPanesOrderResponse(rsp)
 }
 
-// GetTriggersIdStatsWithResponse Get statistics
+// GetTriggersIDStatsWithResponse Get statistics
 //
 // Returns the aggregated event statistics. Requires trigger:read:{id} or trigger:read:*
 //
 // Returns a wrapper object for the known response body format(s).
 //
-// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIdStats` operationId).
-func (c *ClientWithResponses) GetTriggersIdStatsWithResponse(ctx context.Context, id string, params *GetTriggersIdStatsParams, reqEditors ...RequestEditorFn) (*GetTriggersIdStatsResponse, error) {
-	rsp, err := c.GetTriggersIdStats(ctx, id, params, reqEditors...)
+// Corresponds with GET /triggers/{id}/stats (the `GetTriggersIDStats` operationId).
+func (c *ClientWithResponses) GetTriggersIDStatsWithResponse(ctx context.Context, id string, params *GetTriggersIDStatsParams, reqEditors ...RequestEditorFn) (*GetTriggersIDStatsResponse, error) {
+	rsp, err := c.GetTriggersIDStats(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParseGetTriggersIdStatsResponse(rsp)
+	return ParseGetTriggersIDStatsResponse(rsp)
 }
 
-// PostTriggersIdTransferWithBodyWithResponse Transfer a trigger
+// PostTriggersIDTransferWithBodyWithResponse Transfer a trigger
 //
 // Transfers a trigger between account and tenant.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-func (c *ClientWithResponses) PostTriggersIdTransferWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIdTransferResponse, error) {
-	rsp, err := c.PostTriggersIdTransferWithBody(ctx, id, contentType, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+func (c *ClientWithResponses) PostTriggersIDTransferWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostTriggersIDTransferResponse, error) {
+	rsp, err := c.PostTriggersIDTransferWithBody(ctx, id, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdTransferResponse(rsp)
+	return ParsePostTriggersIDTransferResponse(rsp)
 }
 
-// PostTriggersIdTransferWithResponse Transfer a trigger
+// PostTriggersIDTransferWithResponse Transfer a trigger
 //
 // Transfers a trigger between account and tenant.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIdTransfer` operationId).
-func (c *ClientWithResponses) PostTriggersIdTransferWithResponse(ctx context.Context, id string, body PostTriggersIdTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIdTransferResponse, error) {
-	rsp, err := c.PostTriggersIdTransfer(ctx, id, body, reqEditors...)
+// Corresponds with POST /triggers/{id}/transfer (the `PostTriggersIDTransfer` operationId).
+func (c *ClientWithResponses) PostTriggersIDTransferWithResponse(ctx context.Context, id string, body PostTriggersIDTransferJSONRequestBody, reqEditors ...RequestEditorFn) (*PostTriggersIDTransferResponse, error) {
+	rsp, err := c.PostTriggersIDTransfer(ctx, id, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostTriggersIdTransferResponse(rsp)
+	return ParsePostTriggersIDTransferResponse(rsp)
 }
 
 // ParseGetAccountUsageResponse parses an HTTP response from a GetAccountUsageWithResponse call
@@ -19588,15 +19588,15 @@ func ParseGetAuthSessionsResponse(rsp *http.Response) (*GetAuthSessionsResponse,
 	return response, nil
 }
 
-// ParseDeleteAuthSessionsIdResponse parses an HTTP response from a DeleteAuthSessionsIdWithResponse call
-func ParseDeleteAuthSessionsIdResponse(rsp *http.Response) (*DeleteAuthSessionsIdResponse, error) {
+// ParseDeleteAuthSessionsIDResponse parses an HTTP response from a DeleteAuthSessionsIDWithResponse call
+func ParseDeleteAuthSessionsIDResponse(rsp *http.Response) (*DeleteAuthSessionsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteAuthSessionsIdResponse{
+	response := &DeleteAuthSessionsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -19926,15 +19926,15 @@ func ParseGetEventsStreamResponse(rsp *http.Response) (*GetEventsStreamResponse,
 	return response, nil
 }
 
-// ParseGetEventsStreamIdResponse parses an HTTP response from a GetEventsStreamIdWithResponse call
-func ParseGetEventsStreamIdResponse(rsp *http.Response) (*GetEventsStreamIdResponse, error) {
+// ParseGetEventsStreamIDResponse parses an HTTP response from a GetEventsStreamIDWithResponse call
+func ParseGetEventsStreamIDResponse(rsp *http.Response) (*GetEventsStreamIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetEventsStreamIdResponse{
+	response := &GetEventsStreamIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20057,15 +20057,15 @@ func ParsePostGroupsResponse(rsp *http.Response) (*PostGroupsResponse, error) {
 	return response, nil
 }
 
-// ParseDeleteGroupsIdResponse parses an HTTP response from a DeleteGroupsIdWithResponse call
-func ParseDeleteGroupsIdResponse(rsp *http.Response) (*DeleteGroupsIdResponse, error) {
+// ParseDeleteGroupsIDResponse parses an HTTP response from a DeleteGroupsIDWithResponse call
+func ParseDeleteGroupsIDResponse(rsp *http.Response) (*DeleteGroupsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteGroupsIdResponse{
+	response := &DeleteGroupsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20114,15 +20114,15 @@ func ParseDeleteGroupsIdResponse(rsp *http.Response) (*DeleteGroupsIdResponse, e
 	return response, nil
 }
 
-// ParseGetGroupsIdResponse parses an HTTP response from a GetGroupsIdWithResponse call
-func ParseGetGroupsIdResponse(rsp *http.Response) (*GetGroupsIdResponse, error) {
+// ParseGetGroupsIDResponse parses an HTTP response from a GetGroupsIDWithResponse call
+func ParseGetGroupsIDResponse(rsp *http.Response) (*GetGroupsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetGroupsIdResponse{
+	response := &GetGroupsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20175,15 +20175,15 @@ func ParseGetGroupsIdResponse(rsp *http.Response) (*GetGroupsIdResponse, error) 
 	return response, nil
 }
 
-// ParsePatchGroupsIdResponse parses an HTTP response from a PatchGroupsIdWithResponse call
-func ParsePatchGroupsIdResponse(rsp *http.Response) (*PatchGroupsIdResponse, error) {
+// ParsePatchGroupsIDResponse parses an HTTP response from a PatchGroupsIDWithResponse call
+func ParsePatchGroupsIDResponse(rsp *http.Response) (*PatchGroupsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PatchGroupsIdResponse{
+	response := &PatchGroupsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20236,15 +20236,15 @@ func ParsePatchGroupsIdResponse(rsp *http.Response) (*PatchGroupsIdResponse, err
 	return response, nil
 }
 
-// ParseGetGroupsIdGeoResponse parses an HTTP response from a GetGroupsIdGeoWithResponse call
-func ParseGetGroupsIdGeoResponse(rsp *http.Response) (*GetGroupsIdGeoResponse, error) {
+// ParseGetGroupsIDGeoResponse parses an HTTP response from a GetGroupsIDGeoWithResponse call
+func ParseGetGroupsIDGeoResponse(rsp *http.Response) (*GetGroupsIDGeoResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetGroupsIdGeoResponse{
+	response := &GetGroupsIDGeoResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20290,15 +20290,15 @@ func ParseGetGroupsIdGeoResponse(rsp *http.Response) (*GetGroupsIdGeoResponse, e
 	return response, nil
 }
 
-// ParseGetGroupsIdPanesResponse parses an HTTP response from a GetGroupsIdPanesWithResponse call
-func ParseGetGroupsIdPanesResponse(rsp *http.Response) (*GetGroupsIdPanesResponse, error) {
+// ParseGetGroupsIDPanesResponse parses an HTTP response from a GetGroupsIDPanesWithResponse call
+func ParseGetGroupsIDPanesResponse(rsp *http.Response) (*GetGroupsIDPanesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetGroupsIdPanesResponse{
+	response := &GetGroupsIDPanesResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20344,15 +20344,15 @@ func ParseGetGroupsIdPanesResponse(rsp *http.Response) (*GetGroupsIdPanesRespons
 	return response, nil
 }
 
-// ParsePutGroupsIdPanesOrderResponse parses an HTTP response from a PutGroupsIdPanesOrderWithResponse call
-func ParsePutGroupsIdPanesOrderResponse(rsp *http.Response) (*PutGroupsIdPanesOrderResponse, error) {
+// ParsePutGroupsIDPanesOrderResponse parses an HTTP response from a PutGroupsIDPanesOrderWithResponse call
+func ParsePutGroupsIDPanesOrderResponse(rsp *http.Response) (*PutGroupsIDPanesOrderResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PutGroupsIdPanesOrderResponse{
+	response := &PutGroupsIDPanesOrderResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20405,15 +20405,15 @@ func ParsePutGroupsIdPanesOrderResponse(rsp *http.Response) (*PutGroupsIdPanesOr
 	return response, nil
 }
 
-// ParseGetGroupsIdStatsResponse parses an HTTP response from a GetGroupsIdStatsWithResponse call
-func ParseGetGroupsIdStatsResponse(rsp *http.Response) (*GetGroupsIdStatsResponse, error) {
+// ParseGetGroupsIDStatsResponse parses an HTTP response from a GetGroupsIDStatsWithResponse call
+func ParseGetGroupsIDStatsResponse(rsp *http.Response) (*GetGroupsIDStatsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetGroupsIdStatsResponse{
+	response := &GetGroupsIDStatsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20466,15 +20466,15 @@ func ParseGetGroupsIdStatsResponse(rsp *http.Response) (*GetGroupsIdStatsRespons
 	return response, nil
 }
 
-// ParseGetGroupsIdTriggersResponse parses an HTTP response from a GetGroupsIdTriggersWithResponse call
-func ParseGetGroupsIdTriggersResponse(rsp *http.Response) (*GetGroupsIdTriggersResponse, error) {
+// ParseGetGroupsIDTriggersResponse parses an HTTP response from a GetGroupsIDTriggersWithResponse call
+func ParseGetGroupsIDTriggersResponse(rsp *http.Response) (*GetGroupsIDTriggersResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetGroupsIdTriggersResponse{
+	response := &GetGroupsIDTriggersResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20690,15 +20690,15 @@ func ParsePostKeysResponse(rsp *http.Response) (*PostKeysResponse, error) {
 	return response, nil
 }
 
-// ParseDeleteKeysIdResponse parses an HTTP response from a DeleteKeysIdWithResponse call
-func ParseDeleteKeysIdResponse(rsp *http.Response) (*DeleteKeysIdResponse, error) {
+// ParseDeleteKeysIDResponse parses an HTTP response from a DeleteKeysIDWithResponse call
+func ParseDeleteKeysIDResponse(rsp *http.Response) (*DeleteKeysIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteKeysIdResponse{
+	response := &DeleteKeysIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20834,15 +20834,15 @@ func ParsePostPanesResponse(rsp *http.Response) (*PostPanesResponse, error) {
 	return response, nil
 }
 
-// ParseDeletePanesIdResponse parses an HTTP response from a DeletePanesIdWithResponse call
-func ParseDeletePanesIdResponse(rsp *http.Response) (*DeletePanesIdResponse, error) {
+// ParseDeletePanesIDResponse parses an HTTP response from a DeletePanesIDWithResponse call
+func ParseDeletePanesIDResponse(rsp *http.Response) (*DeletePanesIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeletePanesIdResponse{
+	response := &DeletePanesIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20884,15 +20884,15 @@ func ParseDeletePanesIdResponse(rsp *http.Response) (*DeletePanesIdResponse, err
 	return response, nil
 }
 
-// ParsePatchPanesIdResponse parses an HTTP response from a PatchPanesIdWithResponse call
-func ParsePatchPanesIdResponse(rsp *http.Response) (*PatchPanesIdResponse, error) {
+// ParsePatchPanesIDResponse parses an HTTP response from a PatchPanesIDWithResponse call
+func ParsePatchPanesIDResponse(rsp *http.Response) (*PatchPanesIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PatchPanesIdResponse{
+	response := &PatchPanesIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -20954,15 +20954,15 @@ func ParseGetPublicEventsStreamTriggerSlugResponse(rsp *http.Response) (*GetPubl
 	return response, nil
 }
 
-// ParseGetPublicEventsStreamIdResponse parses an HTTP response from a GetPublicEventsStreamIdWithResponse call
-func ParseGetPublicEventsStreamIdResponse(rsp *http.Response) (*GetPublicEventsStreamIdResponse, error) {
+// ParseGetPublicEventsStreamIDResponse parses an HTTP response from a GetPublicEventsStreamIDWithResponse call
+func ParseGetPublicEventsStreamIDResponse(rsp *http.Response) (*GetPublicEventsStreamIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicEventsStreamIdResponse{
+	response := &GetPublicEventsStreamIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21226,15 +21226,15 @@ func ParseGetPublicTriggersResponse(rsp *http.Response) (*GetPublicTriggersRespo
 	return response, nil
 }
 
-// ParseGetPublicTriggersIdResponse parses an HTTP response from a GetPublicTriggersIdWithResponse call
-func ParseGetPublicTriggersIdResponse(rsp *http.Response) (*GetPublicTriggersIdResponse, error) {
+// ParseGetPublicTriggersIDResponse parses an HTTP response from a GetPublicTriggersIDWithResponse call
+func ParseGetPublicTriggersIDResponse(rsp *http.Response) (*GetPublicTriggersIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicTriggersIdResponse{
+	response := &GetPublicTriggersIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21266,15 +21266,15 @@ func ParseGetPublicTriggersIdResponse(rsp *http.Response) (*GetPublicTriggersIdR
 	return response, nil
 }
 
-// ParseGetPublicTriggersIdEventsResponse parses an HTTP response from a GetPublicTriggersIdEventsWithResponse call
-func ParseGetPublicTriggersIdEventsResponse(rsp *http.Response) (*GetPublicTriggersIdEventsResponse, error) {
+// ParseGetPublicTriggersIDEventsResponse parses an HTTP response from a GetPublicTriggersIDEventsWithResponse call
+func ParseGetPublicTriggersIDEventsResponse(rsp *http.Response) (*GetPublicTriggersIDEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicTriggersIdEventsResponse{
+	response := &GetPublicTriggersIDEventsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21306,15 +21306,15 @@ func ParseGetPublicTriggersIdEventsResponse(rsp *http.Response) (*GetPublicTrigg
 	return response, nil
 }
 
-// ParsePostPublicTriggersIdEventsResponse parses an HTTP response from a PostPublicTriggersIdEventsWithResponse call
-func ParsePostPublicTriggersIdEventsResponse(rsp *http.Response) (*PostPublicTriggersIdEventsResponse, error) {
+// ParsePostPublicTriggersIDEventsResponse parses an HTTP response from a PostPublicTriggersIDEventsWithResponse call
+func ParsePostPublicTriggersIDEventsResponse(rsp *http.Response) (*PostPublicTriggersIDEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostPublicTriggersIdEventsResponse{
+	response := &PostPublicTriggersIDEventsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21367,15 +21367,15 @@ func ParsePostPublicTriggersIdEventsResponse(rsp *http.Response) (*PostPublicTri
 	return response, nil
 }
 
-// ParsePostPublicTriggersIdEventsBatchResponse parses an HTTP response from a PostPublicTriggersIdEventsBatchWithResponse call
-func ParsePostPublicTriggersIdEventsBatchResponse(rsp *http.Response) (*PostPublicTriggersIdEventsBatchResponse, error) {
+// ParsePostPublicTriggersIDEventsBatchResponse parses an HTTP response from a PostPublicTriggersIDEventsBatchWithResponse call
+func ParsePostPublicTriggersIDEventsBatchResponse(rsp *http.Response) (*PostPublicTriggersIDEventsBatchResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostPublicTriggersIdEventsBatchResponse{
+	response := &PostPublicTriggersIDEventsBatchResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21428,15 +21428,15 @@ func ParsePostPublicTriggersIdEventsBatchResponse(rsp *http.Response) (*PostPubl
 	return response, nil
 }
 
-// ParseGetPublicTriggersIdGeoResponse parses an HTTP response from a GetPublicTriggersIdGeoWithResponse call
-func ParseGetPublicTriggersIdGeoResponse(rsp *http.Response) (*GetPublicTriggersIdGeoResponse, error) {
+// ParseGetPublicTriggersIDGeoResponse parses an HTTP response from a GetPublicTriggersIDGeoWithResponse call
+func ParseGetPublicTriggersIDGeoResponse(rsp *http.Response) (*GetPublicTriggersIDGeoResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicTriggersIdGeoResponse{
+	response := &GetPublicTriggersIDGeoResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21475,15 +21475,15 @@ func ParseGetPublicTriggersIdGeoResponse(rsp *http.Response) (*GetPublicTriggers
 	return response, nil
 }
 
-// ParseGetPublicTriggersIdMetadataResponse parses an HTTP response from a GetPublicTriggersIdMetadataWithResponse call
-func ParseGetPublicTriggersIdMetadataResponse(rsp *http.Response) (*GetPublicTriggersIdMetadataResponse, error) {
+// ParseGetPublicTriggersIDMetadataResponse parses an HTTP response from a GetPublicTriggersIDMetadataWithResponse call
+func ParseGetPublicTriggersIDMetadataResponse(rsp *http.Response) (*GetPublicTriggersIDMetadataResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicTriggersIdMetadataResponse{
+	response := &GetPublicTriggersIDMetadataResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21522,15 +21522,15 @@ func ParseGetPublicTriggersIdMetadataResponse(rsp *http.Response) (*GetPublicTri
 	return response, nil
 }
 
-// ParseGetPublicTriggersIdStatsResponse parses an HTTP response from a GetPublicTriggersIdStatsWithResponse call
-func ParseGetPublicTriggersIdStatsResponse(rsp *http.Response) (*GetPublicTriggersIdStatsResponse, error) {
+// ParseGetPublicTriggersIDStatsResponse parses an HTTP response from a GetPublicTriggersIDStatsWithResponse call
+func ParseGetPublicTriggersIDStatsResponse(rsp *http.Response) (*GetPublicTriggersIDStatsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetPublicTriggersIdStatsResponse{
+	response := &GetPublicTriggersIDStatsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21907,15 +21907,15 @@ func ParsePostTenantsInvitationsTokenAcceptResponse(rsp *http.Response) (*PostTe
 	return response, nil
 }
 
-// ParseDeleteTenantsIdResponse parses an HTTP response from a DeleteTenantsIdWithResponse call
-func ParseDeleteTenantsIdResponse(rsp *http.Response) (*DeleteTenantsIdResponse, error) {
+// ParseDeleteTenantsIDResponse parses an HTTP response from a DeleteTenantsIDWithResponse call
+func ParseDeleteTenantsIDResponse(rsp *http.Response) (*DeleteTenantsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTenantsIdResponse{
+	response := &DeleteTenantsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -21971,15 +21971,15 @@ func ParseDeleteTenantsIdResponse(rsp *http.Response) (*DeleteTenantsIdResponse,
 	return response, nil
 }
 
-// ParseGetTenantsIdResponse parses an HTTP response from a GetTenantsIdWithResponse call
-func ParseGetTenantsIdResponse(rsp *http.Response) (*GetTenantsIdResponse, error) {
+// ParseGetTenantsIDResponse parses an HTTP response from a GetTenantsIDWithResponse call
+func ParseGetTenantsIDResponse(rsp *http.Response) (*GetTenantsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTenantsIdResponse{
+	response := &GetTenantsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22032,15 +22032,15 @@ func ParseGetTenantsIdResponse(rsp *http.Response) (*GetTenantsIdResponse, error
 	return response, nil
 }
 
-// ParsePatchTenantsIdResponse parses an HTTP response from a PatchTenantsIdWithResponse call
-func ParsePatchTenantsIdResponse(rsp *http.Response) (*PatchTenantsIdResponse, error) {
+// ParsePatchTenantsIDResponse parses an HTTP response from a PatchTenantsIDWithResponse call
+func ParsePatchTenantsIDResponse(rsp *http.Response) (*PatchTenantsIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PatchTenantsIdResponse{
+	response := &PatchTenantsIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22093,15 +22093,15 @@ func ParsePatchTenantsIdResponse(rsp *http.Response) (*PatchTenantsIdResponse, e
 	return response, nil
 }
 
-// ParseGetTenantsIdInvitationsResponse parses an HTTP response from a GetTenantsIdInvitationsWithResponse call
-func ParseGetTenantsIdInvitationsResponse(rsp *http.Response) (*GetTenantsIdInvitationsResponse, error) {
+// ParseGetTenantsIDInvitationsResponse parses an HTTP response from a GetTenantsIDInvitationsWithResponse call
+func ParseGetTenantsIDInvitationsResponse(rsp *http.Response) (*GetTenantsIDInvitationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTenantsIdInvitationsResponse{
+	response := &GetTenantsIDInvitationsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22154,15 +22154,15 @@ func ParseGetTenantsIdInvitationsResponse(rsp *http.Response) (*GetTenantsIdInvi
 	return response, nil
 }
 
-// ParsePostTenantsIdInvitationsResponse parses an HTTP response from a PostTenantsIdInvitationsWithResponse call
-func ParsePostTenantsIdInvitationsResponse(rsp *http.Response) (*PostTenantsIdInvitationsResponse, error) {
+// ParsePostTenantsIDInvitationsResponse parses an HTTP response from a PostTenantsIDInvitationsWithResponse call
+func ParsePostTenantsIDInvitationsResponse(rsp *http.Response) (*PostTenantsIDInvitationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTenantsIdInvitationsResponse{
+	response := &PostTenantsIDInvitationsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22215,15 +22215,15 @@ func ParsePostTenantsIdInvitationsResponse(rsp *http.Response) (*PostTenantsIdIn
 	return response, nil
 }
 
-// ParseDeleteTenantsIdInvitationsIidResponse parses an HTTP response from a DeleteTenantsIdInvitationsIidWithResponse call
-func ParseDeleteTenantsIdInvitationsIidResponse(rsp *http.Response) (*DeleteTenantsIdInvitationsIidResponse, error) {
+// ParseDeleteTenantsIDInvitationsIidResponse parses an HTTP response from a DeleteTenantsIDInvitationsIidWithResponse call
+func ParseDeleteTenantsIDInvitationsIidResponse(rsp *http.Response) (*DeleteTenantsIDInvitationsIidResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTenantsIdInvitationsIidResponse{
+	response := &DeleteTenantsIDInvitationsIidResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22272,15 +22272,15 @@ func ParseDeleteTenantsIdInvitationsIidResponse(rsp *http.Response) (*DeleteTena
 	return response, nil
 }
 
-// ParsePostTenantsIdLeaveResponse parses an HTTP response from a PostTenantsIdLeaveWithResponse call
-func ParsePostTenantsIdLeaveResponse(rsp *http.Response) (*PostTenantsIdLeaveResponse, error) {
+// ParsePostTenantsIDLeaveResponse parses an HTTP response from a PostTenantsIDLeaveWithResponse call
+func ParsePostTenantsIDLeaveResponse(rsp *http.Response) (*PostTenantsIDLeaveResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTenantsIdLeaveResponse{
+	response := &PostTenantsIDLeaveResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22333,15 +22333,15 @@ func ParsePostTenantsIdLeaveResponse(rsp *http.Response) (*PostTenantsIdLeaveRes
 	return response, nil
 }
 
-// ParseGetTenantsIdMembersResponse parses an HTTP response from a GetTenantsIdMembersWithResponse call
-func ParseGetTenantsIdMembersResponse(rsp *http.Response) (*GetTenantsIdMembersResponse, error) {
+// ParseGetTenantsIDMembersResponse parses an HTTP response from a GetTenantsIDMembersWithResponse call
+func ParseGetTenantsIDMembersResponse(rsp *http.Response) (*GetTenantsIDMembersResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTenantsIdMembersResponse{
+	response := &GetTenantsIDMembersResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22394,15 +22394,15 @@ func ParseGetTenantsIdMembersResponse(rsp *http.Response) (*GetTenantsIdMembersR
 	return response, nil
 }
 
-// ParseDeleteTenantsIdMembersMidResponse parses an HTTP response from a DeleteTenantsIdMembersMidWithResponse call
-func ParseDeleteTenantsIdMembersMidResponse(rsp *http.Response) (*DeleteTenantsIdMembersMidResponse, error) {
+// ParseDeleteTenantsIDMembersMidResponse parses an HTTP response from a DeleteTenantsIDMembersMidWithResponse call
+func ParseDeleteTenantsIDMembersMidResponse(rsp *http.Response) (*DeleteTenantsIDMembersMidResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTenantsIdMembersMidResponse{
+	response := &DeleteTenantsIDMembersMidResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22455,15 +22455,15 @@ func ParseDeleteTenantsIdMembersMidResponse(rsp *http.Response) (*DeleteTenantsI
 	return response, nil
 }
 
-// ParsePatchTenantsIdMembersMidResponse parses an HTTP response from a PatchTenantsIdMembersMidWithResponse call
-func ParsePatchTenantsIdMembersMidResponse(rsp *http.Response) (*PatchTenantsIdMembersMidResponse, error) {
+// ParsePatchTenantsIDMembersMidResponse parses an HTTP response from a PatchTenantsIDMembersMidWithResponse call
+func ParsePatchTenantsIDMembersMidResponse(rsp *http.Response) (*PatchTenantsIDMembersMidResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PatchTenantsIdMembersMidResponse{
+	response := &PatchTenantsIDMembersMidResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22631,15 +22631,15 @@ func ParsePostTriggersResponse(rsp *http.Response) (*PostTriggersResponse, error
 	return response, nil
 }
 
-// ParseDeleteTriggersIdResponse parses an HTTP response from a DeleteTriggersIdWithResponse call
-func ParseDeleteTriggersIdResponse(rsp *http.Response) (*DeleteTriggersIdResponse, error) {
+// ParseDeleteTriggersIDResponse parses an HTTP response from a DeleteTriggersIDWithResponse call
+func ParseDeleteTriggersIDResponse(rsp *http.Response) (*DeleteTriggersIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTriggersIdResponse{
+	response := &DeleteTriggersIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22688,15 +22688,15 @@ func ParseDeleteTriggersIdResponse(rsp *http.Response) (*DeleteTriggersIdRespons
 	return response, nil
 }
 
-// ParseGetTriggersIdResponse parses an HTTP response from a GetTriggersIdWithResponse call
-func ParseGetTriggersIdResponse(rsp *http.Response) (*GetTriggersIdResponse, error) {
+// ParseGetTriggersIDResponse parses an HTTP response from a GetTriggersIDWithResponse call
+func ParseGetTriggersIDResponse(rsp *http.Response) (*GetTriggersIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdResponse{
+	response := &GetTriggersIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22742,15 +22742,15 @@ func ParseGetTriggersIdResponse(rsp *http.Response) (*GetTriggersIdResponse, err
 	return response, nil
 }
 
-// ParsePatchTriggersIdResponse parses an HTTP response from a PatchTriggersIdWithResponse call
-func ParsePatchTriggersIdResponse(rsp *http.Response) (*PatchTriggersIdResponse, error) {
+// ParsePatchTriggersIDResponse parses an HTTP response from a PatchTriggersIDWithResponse call
+func ParsePatchTriggersIDResponse(rsp *http.Response) (*PatchTriggersIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PatchTriggersIdResponse{
+	response := &PatchTriggersIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22810,15 +22810,15 @@ func ParsePatchTriggersIdResponse(rsp *http.Response) (*PatchTriggersIdResponse,
 	return response, nil
 }
 
-// ParseGetTriggersIdAccessResponse parses an HTTP response from a GetTriggersIdAccessWithResponse call
-func ParseGetTriggersIdAccessResponse(rsp *http.Response) (*GetTriggersIdAccessResponse, error) {
+// ParseGetTriggersIDAccessResponse parses an HTTP response from a GetTriggersIDAccessWithResponse call
+func ParseGetTriggersIDAccessResponse(rsp *http.Response) (*GetTriggersIDAccessResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdAccessResponse{
+	response := &GetTriggersIDAccessResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22857,15 +22857,15 @@ func ParseGetTriggersIdAccessResponse(rsp *http.Response) (*GetTriggersIdAccessR
 	return response, nil
 }
 
-// ParsePostTriggersIdAccessResponse parses an HTTP response from a PostTriggersIdAccessWithResponse call
-func ParsePostTriggersIdAccessResponse(rsp *http.Response) (*PostTriggersIdAccessResponse, error) {
+// ParsePostTriggersIDAccessResponse parses an HTTP response from a PostTriggersIDAccessWithResponse call
+func ParsePostTriggersIDAccessResponse(rsp *http.Response) (*PostTriggersIDAccessResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTriggersIdAccessResponse{
+	response := &PostTriggersIDAccessResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22911,15 +22911,15 @@ func ParsePostTriggersIdAccessResponse(rsp *http.Response) (*PostTriggersIdAcces
 	return response, nil
 }
 
-// ParseDeleteTriggersIdAccessAccessIdResponse parses an HTTP response from a DeleteTriggersIdAccessAccessIdWithResponse call
-func ParseDeleteTriggersIdAccessAccessIdResponse(rsp *http.Response) (*DeleteTriggersIdAccessAccessIdResponse, error) {
+// ParseDeleteTriggersIDAccessAccessIDResponse parses an HTTP response from a DeleteTriggersIDAccessAccessIDWithResponse call
+func ParseDeleteTriggersIDAccessAccessIDResponse(rsp *http.Response) (*DeleteTriggersIDAccessAccessIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTriggersIdAccessAccessIdResponse{
+	response := &DeleteTriggersIDAccessAccessIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -22954,15 +22954,15 @@ func ParseDeleteTriggersIdAccessAccessIdResponse(rsp *http.Response) (*DeleteTri
 	return response, nil
 }
 
-// ParseGetTriggersIdEventsResponse parses an HTTP response from a GetTriggersIdEventsWithResponse call
-func ParseGetTriggersIdEventsResponse(rsp *http.Response) (*GetTriggersIdEventsResponse, error) {
+// ParseGetTriggersIDEventsResponse parses an HTTP response from a GetTriggersIDEventsWithResponse call
+func ParseGetTriggersIDEventsResponse(rsp *http.Response) (*GetTriggersIDEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdEventsResponse{
+	response := &GetTriggersIDEventsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23015,15 +23015,15 @@ func ParseGetTriggersIdEventsResponse(rsp *http.Response) (*GetTriggersIdEventsR
 	return response, nil
 }
 
-// ParsePostTriggersIdEventsResponse parses an HTTP response from a PostTriggersIdEventsWithResponse call
-func ParsePostTriggersIdEventsResponse(rsp *http.Response) (*PostTriggersIdEventsResponse, error) {
+// ParsePostTriggersIDEventsResponse parses an HTTP response from a PostTriggersIDEventsWithResponse call
+func ParsePostTriggersIDEventsResponse(rsp *http.Response) (*PostTriggersIDEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTriggersIdEventsResponse{
+	response := &PostTriggersIDEventsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23090,15 +23090,15 @@ func ParsePostTriggersIdEventsResponse(rsp *http.Response) (*PostTriggersIdEvent
 	return response, nil
 }
 
-// ParsePostTriggersIdEventsBatchResponse parses an HTTP response from a PostTriggersIdEventsBatchWithResponse call
-func ParsePostTriggersIdEventsBatchResponse(rsp *http.Response) (*PostTriggersIdEventsBatchResponse, error) {
+// ParsePostTriggersIDEventsBatchResponse parses an HTTP response from a PostTriggersIDEventsBatchWithResponse call
+func ParsePostTriggersIDEventsBatchResponse(rsp *http.Response) (*PostTriggersIDEventsBatchResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTriggersIdEventsBatchResponse{
+	response := &PostTriggersIDEventsBatchResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23165,15 +23165,15 @@ func ParsePostTriggersIdEventsBatchResponse(rsp *http.Response) (*PostTriggersId
 	return response, nil
 }
 
-// ParseGetTriggersIdEventsExportResponse parses an HTTP response from a GetTriggersIdEventsExportWithResponse call
-func ParseGetTriggersIdEventsExportResponse(rsp *http.Response) (*GetTriggersIdEventsExportResponse, error) {
+// ParseGetTriggersIDEventsExportResponse parses an HTTP response from a GetTriggersIDEventsExportWithResponse call
+func ParseGetTriggersIDEventsExportResponse(rsp *http.Response) (*GetTriggersIDEventsExportResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdEventsExportResponse{
+	response := &GetTriggersIDEventsExportResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23181,15 +23181,15 @@ func ParseGetTriggersIdEventsExportResponse(rsp *http.Response) (*GetTriggersIdE
 	return response, nil
 }
 
-// ParseGetTriggersIdGeoResponse parses an HTTP response from a GetTriggersIdGeoWithResponse call
-func ParseGetTriggersIdGeoResponse(rsp *http.Response) (*GetTriggersIdGeoResponse, error) {
+// ParseGetTriggersIDGeoResponse parses an HTTP response from a GetTriggersIDGeoWithResponse call
+func ParseGetTriggersIDGeoResponse(rsp *http.Response) (*GetTriggersIDGeoResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdGeoResponse{
+	response := &GetTriggersIDGeoResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23242,15 +23242,15 @@ func ParseGetTriggersIdGeoResponse(rsp *http.Response) (*GetTriggersIdGeoRespons
 	return response, nil
 }
 
-// ParseGetTriggersIdInvitationsResponse parses an HTTP response from a GetTriggersIdInvitationsWithResponse call
-func ParseGetTriggersIdInvitationsResponse(rsp *http.Response) (*GetTriggersIdInvitationsResponse, error) {
+// ParseGetTriggersIDInvitationsResponse parses an HTTP response from a GetTriggersIDInvitationsWithResponse call
+func ParseGetTriggersIDInvitationsResponse(rsp *http.Response) (*GetTriggersIDInvitationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdInvitationsResponse{
+	response := &GetTriggersIDInvitationsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23289,15 +23289,15 @@ func ParseGetTriggersIdInvitationsResponse(rsp *http.Response) (*GetTriggersIdIn
 	return response, nil
 }
 
-// ParsePostTriggersIdInvitationsResponse parses an HTTP response from a PostTriggersIdInvitationsWithResponse call
-func ParsePostTriggersIdInvitationsResponse(rsp *http.Response) (*PostTriggersIdInvitationsResponse, error) {
+// ParsePostTriggersIDInvitationsResponse parses an HTTP response from a PostTriggersIDInvitationsWithResponse call
+func ParsePostTriggersIDInvitationsResponse(rsp *http.Response) (*PostTriggersIDInvitationsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTriggersIdInvitationsResponse{
+	response := &PostTriggersIDInvitationsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23343,15 +23343,15 @@ func ParsePostTriggersIdInvitationsResponse(rsp *http.Response) (*PostTriggersId
 	return response, nil
 }
 
-// ParseDeleteTriggersIdInvitationsInvitationIdResponse parses an HTTP response from a DeleteTriggersIdInvitationsInvitationIdWithResponse call
-func ParseDeleteTriggersIdInvitationsInvitationIdResponse(rsp *http.Response) (*DeleteTriggersIdInvitationsInvitationIdResponse, error) {
+// ParseDeleteTriggersIDInvitationsInvitationIDResponse parses an HTTP response from a DeleteTriggersIDInvitationsInvitationIDWithResponse call
+func ParseDeleteTriggersIDInvitationsInvitationIDResponse(rsp *http.Response) (*DeleteTriggersIDInvitationsInvitationIDResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &DeleteTriggersIdInvitationsInvitationIdResponse{
+	response := &DeleteTriggersIDInvitationsInvitationIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23386,15 +23386,15 @@ func ParseDeleteTriggersIdInvitationsInvitationIdResponse(rsp *http.Response) (*
 	return response, nil
 }
 
-// ParseGetTriggersIdMetadataResponse parses an HTTP response from a GetTriggersIdMetadataWithResponse call
-func ParseGetTriggersIdMetadataResponse(rsp *http.Response) (*GetTriggersIdMetadataResponse, error) {
+// ParseGetTriggersIDMetadataResponse parses an HTTP response from a GetTriggersIDMetadataWithResponse call
+func ParseGetTriggersIDMetadataResponse(rsp *http.Response) (*GetTriggersIDMetadataResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdMetadataResponse{
+	response := &GetTriggersIDMetadataResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23447,15 +23447,15 @@ func ParseGetTriggersIdMetadataResponse(rsp *http.Response) (*GetTriggersIdMetad
 	return response, nil
 }
 
-// ParseGetTriggersIdMetadataFacetsResponse parses an HTTP response from a GetTriggersIdMetadataFacetsWithResponse call
-func ParseGetTriggersIdMetadataFacetsResponse(rsp *http.Response) (*GetTriggersIdMetadataFacetsResponse, error) {
+// ParseGetTriggersIDMetadataFacetsResponse parses an HTTP response from a GetTriggersIDMetadataFacetsWithResponse call
+func ParseGetTriggersIDMetadataFacetsResponse(rsp *http.Response) (*GetTriggersIDMetadataFacetsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdMetadataFacetsResponse{
+	response := &GetTriggersIDMetadataFacetsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23515,15 +23515,15 @@ func ParseGetTriggersIdMetadataFacetsResponse(rsp *http.Response) (*GetTriggersI
 	return response, nil
 }
 
-// ParseGetTriggersIdPanesResponse parses an HTTP response from a GetTriggersIdPanesWithResponse call
-func ParseGetTriggersIdPanesResponse(rsp *http.Response) (*GetTriggersIdPanesResponse, error) {
+// ParseGetTriggersIDPanesResponse parses an HTTP response from a GetTriggersIDPanesWithResponse call
+func ParseGetTriggersIDPanesResponse(rsp *http.Response) (*GetTriggersIDPanesResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdPanesResponse{
+	response := &GetTriggersIDPanesResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23569,15 +23569,15 @@ func ParseGetTriggersIdPanesResponse(rsp *http.Response) (*GetTriggersIdPanesRes
 	return response, nil
 }
 
-// ParsePutTriggersIdPanesOrderResponse parses an HTTP response from a PutTriggersIdPanesOrderWithResponse call
-func ParsePutTriggersIdPanesOrderResponse(rsp *http.Response) (*PutTriggersIdPanesOrderResponse, error) {
+// ParsePutTriggersIDPanesOrderResponse parses an HTTP response from a PutTriggersIDPanesOrderWithResponse call
+func ParsePutTriggersIDPanesOrderResponse(rsp *http.Response) (*PutTriggersIDPanesOrderResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PutTriggersIdPanesOrderResponse{
+	response := &PutTriggersIDPanesOrderResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23630,15 +23630,15 @@ func ParsePutTriggersIdPanesOrderResponse(rsp *http.Response) (*PutTriggersIdPan
 	return response, nil
 }
 
-// ParseGetTriggersIdStatsResponse parses an HTTP response from a GetTriggersIdStatsWithResponse call
-func ParseGetTriggersIdStatsResponse(rsp *http.Response) (*GetTriggersIdStatsResponse, error) {
+// ParseGetTriggersIDStatsResponse parses an HTTP response from a GetTriggersIDStatsWithResponse call
+func ParseGetTriggersIDStatsResponse(rsp *http.Response) (*GetTriggersIDStatsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &GetTriggersIdStatsResponse{
+	response := &GetTriggersIDStatsResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -23698,15 +23698,15 @@ func ParseGetTriggersIdStatsResponse(rsp *http.Response) (*GetTriggersIdStatsRes
 	return response, nil
 }
 
-// ParsePostTriggersIdTransferResponse parses an HTTP response from a PostTriggersIdTransferWithResponse call
-func ParsePostTriggersIdTransferResponse(rsp *http.Response) (*PostTriggersIdTransferResponse, error) {
+// ParsePostTriggersIDTransferResponse parses an HTTP response from a PostTriggersIDTransferWithResponse call
+func ParsePostTriggersIDTransferResponse(rsp *http.Response) (*PostTriggersIDTransferResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
 	defer func() { _ = rsp.Body.Close() }()
 	if err != nil {
 		return nil, err
 	}
 
-	response := &PostTriggersIdTransferResponse{
+	response := &PostTriggersIDTransferResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}

@@ -5,3 +5,14 @@ generate:
   models: true
   client: true
 output: internal/cli/apiclient/apiclient.gen.go
+output-options:
+  # Go initialisms (ID, URL, RPM...) like the hand-written DTOs.
+  name-normalizer: ToCamelCaseWithInitialisms
+  # The API counts in int64 and sums in float64; the OpenAPI defaults are int and float32.
+  type-mapping:
+    integer:
+      default:
+        type: int64
+    number:
+      default:
+        type: float64
