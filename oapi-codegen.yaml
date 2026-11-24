@@ -1,0 +1,7 @@
+# Config of `make gen-client` (oapi-codegen v2, see docs). The input is docs/openapi.json
+# converted to OpenAPI 3.0 on the fly; nothing generated is edited by hand.
+package: apiclient
+generate:
+  models: true
+  client: true
+output: internal/cli/apiclient/apiclient.gen.go
