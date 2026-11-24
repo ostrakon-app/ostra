@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
@@ -22,8 +22,8 @@ var registerCmd = &cobra.Command{
 	Use:   "register",
 	Short: "Create a new account",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.RegisterResponse
-		httpResp, err := apiClient.Post("/auth/register", nil, &resp)
+		var resp apiclient.DtoRegisterResponse
+		httpResp, err := respond(&resp)(api.PostAuthRegister(bg))
 		if err != nil {
 			return err
 		}
@@ -32,7 +32,7 @@ var registerCmd = &cobra.Command{
 		}
 
 		if flagQuiet {
-			fmt.Println(resp.OSP)
+			fmt.Println(resp.Osp)
 			return nil
 		}
 
@@ -42,7 +42,7 @@ var registerCmd = &cobra.Command{
 			return f.WriteObject(resp)
 		default:
 			fmt.Printf("Account ID: %s\n", resp.AccountID)
-			fmt.Printf("OSP:        %s\n", resp.OSP)
+			fmt.Printf("OSP:        %s\n", resp.Osp)
 			fmt.Println()
 			fmt.Println("Save your OSP — it's your only way to log in.")
 			return nil
@@ -65,9 +65,9 @@ var loginCmd = &cobra.Command{
 			return fmt.Errorf("OSP is required")
 		}
 
-		body := dto.LoginRequest{OSP: osp}
-		var resp dto.LoginResponse
-		httpResp, err := apiClient.Post("/auth/login", body, &resp)
+		body := apiclient.DtoLoginRequest{Osp: osp}
+		var resp apiclient.DtoLoginResponse
+		httpResp, err := respond(&resp)(api.PostAuthLogin(bg, body))
 		if err != nil {
 			return err
 		}
@@ -77,8 +77,8 @@ var loginCmd = &cobra.Command{
 
 		tokens := &client.Tokens{
 			AccessToken:  resp.AccessToken,
-			RefreshToken: resp.RefreshToken,
-			ExpiresIn:    resp.ExpiresIn,
+			RefreshToken: deref(resp.RefreshToken),
+			ExpiresIn:    int64(resp.ExpiresIn),
 		}
 		if err := tokenStore.Save(tokens); err != nil {
 			return fmt.Errorf("save tokens: %w", err)
@@ -109,7 +109,7 @@ var logoutCmd = &cobra.Command{
 				return newExitError(client.MapExitCode(http.StatusForbidden), "forbidden", "logout --all needs a login session, run ostra login (an API key is in use)")
 			}
 
-			httpResp, err := apiClient.Post("/auth/logout-all", nil, nil)
+			httpResp, err := respond(nil)(api.PostAuthLogoutAll(bg))
 			if err != nil {
 				return err
 			}
@@ -137,8 +137,8 @@ var authStatusCmd = &cobra.Command{
 	Use:   "status",
 	Short: "Show current auth status",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.AccountResponse
-		httpResp, err := apiClient.Get("/auth/me", nil, &resp)
+		var resp apiclient.DtoAccountResponse
+		httpResp, err := respond(&resp)(api.GetAuthMe(bg))
 		if err != nil {
 			return err
 		}
@@ -191,7 +191,7 @@ var authStatusCmd = &cobra.Command{
 			}
 			fmt.Printf("Expiry:   %s\n", expiryText)
 			fmt.Printf("Limits:   %d RPM, %d max triggers, retention %s\n",
-				resp.Limits.RPM, resp.Limits.MaxTriggers, resp.Limits.Retention)
+				resp.Limits.Rpm, resp.Limits.MaxTriggers, resp.Limits.Retention)
 			return nil
 		}
 	},
@@ -204,8 +204,8 @@ var authRotateCmd = &cobra.Command{
 		authRequirementKey: authRequirementJWT,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.RotateResponse
-		httpResp, err := apiClient.Post("/auth/rotate", nil, &resp)
+		var resp apiclient.DtoRotateResponse
+		httpResp, err := respond(&resp)(api.PostAuthRotate(bg))
 		if err != nil {
 			return err
 		}
@@ -214,7 +214,7 @@ var authRotateCmd = &cobra.Command{
 		}
 
 		if flagQuiet {
-			fmt.Println(resp.OSP)
+			fmt.Println(resp.Osp)
 			return nil
 		}
 
@@ -223,7 +223,7 @@ var authRotateCmd = &cobra.Command{
 			f := output.NewJSONFormatter(os.Stdout, false)
 			return f.WriteObject(resp)
 		default:
-			fmt.Printf("New OSP: %s\n", resp.OSP)
+			fmt.Printf("New OSP: %s\n", resp.Osp)
 			fmt.Println("Refresh tokens revoked, old OSP no longer valid. Access tokens already issued stay valid until they expire (15 minutes max). Save your new OSP.")
 			return nil
 		}
@@ -241,10 +241,10 @@ func init() {
 // handleAPIError parses an error response and returns an error carrying the
 // mapped exit code.
 func handleAPIError(resp *client.Response) error {
-	var apiErr dto.ErrorResponse
+	var apiErr apiclient.DtoErrorResponse
 	if err := client.UnmarshalBody(resp.Body, &apiErr); err != nil {
 		return fmt.Errorf("API error (HTTP %d)", resp.StatusCode)
 	}
 
-	return newExitError(client.MapExitCode(resp.StatusCode), apiErr.Error, apiErr.Message)
+	return newExitError(client.MapExitCode(resp.StatusCode), apiErr.Error, deref(apiErr.Message))
 }

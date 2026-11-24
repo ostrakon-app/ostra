@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -24,8 +24,8 @@ var apiKeysListCmd = &cobra.Command{
 		outputCSVKey:       outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.APIKeyResponse
-		httpResp, err := apiClient.Get("/keys", nil, &resp)
+		var resp []apiclient.DtoAPIKeyResponse
+		httpResp, err := respond(&resp)(api.GetKeys(bg))
 		if err != nil {
 			return err
 		}
@@ -79,13 +79,13 @@ var apiKeysCreateCmd = &cobra.Command{
 		authRequirementKey: authRequirementJWT,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.CreateAPIKeyRequest{
+		body := apiclient.DtoCreateAPIKeyRequest{
 			Name:   apiKeyCreateName,
 			Scopes: strings.Split(apiKeyCreateScopes, ","),
 		}
 
-		var resp dto.APIKeyCreatedResponse
-		httpResp, err := apiClient.Post("/keys", body, &resp)
+		var resp apiclient.DtoAPIKeyCreatedResponse
+		httpResp, err := respond(&resp)(api.PostKeys(bg, body))
 		if err != nil {
 			return err
 		}
@@ -122,7 +122,7 @@ var apiKeysRevokeCmd = &cobra.Command{
 		authRequirementKey: authRequirementJWT,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		httpResp, err := apiClient.Delete("/keys/"+args[0], nil, nil)
+		httpResp, err := respond(nil)(api.DeleteKeysID(bg, args[0]))
 		if err != nil {
 			return err
 		}

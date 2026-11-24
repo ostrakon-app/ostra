@@ -3,15 +3,14 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"net/url"
 	"os"
 
 	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
-	"github.com/ostrakon-app/ostrakon/api/internal/core/domain"
 )
 
 // panesAuthMessage is the local error of every panes command run with an API
@@ -35,10 +34,10 @@ var panesCmd = &cobra.Command{
 	Short: "Manage Explore panes (login session required)",
 }
 
-func paneRows(panes []dto.PaneResponse) [][]string {
+func paneRows(panes []apiclient.DtoPaneResponse) [][]string {
 	rows := make([][]string, len(panes))
 	for i, p := range panes {
-		rows[i] = []string{p.ID.String(), p.Name, p.ScopeType, p.ScopeID.String(), string(p.Config.Viz), p.Config.Dimension, p.Width, fmt.Sprintf("%d", p.Position)}
+		rows[i] = []string{p.ID.String(), p.Name, p.ScopeType, p.ScopeID.String(), string(p.Config.Viz), p.Config.Dimension, string(p.Width), fmt.Sprintf("%d", p.Position)}
 	}
 	return rows
 }
@@ -56,16 +55,17 @@ var panesListCmd = &cobra.Command{
 		if paneListTrigger != "" && paneListGroup != "" {
 			return fmt.Errorf("--trigger and --group are mutually exclusive")
 		}
-		path := "/panes"
+		var resp []apiclient.DtoPaneResponse
+		var httpResp *client.Response
+		var err error
 		switch {
 		case paneListTrigger != "":
-			path = "/triggers/" + url.PathEscape(paneListTrigger) + "/panes"
+			httpResp, err = respond(&resp)(api.GetTriggersIDPanes(bg, paneListTrigger))
 		case paneListGroup != "":
-			path = "/groups/" + url.PathEscape(paneListGroup) + "/panes"
+			httpResp, err = respond(&resp)(api.GetGroupsIDPanes(bg, paneListGroup))
+		default:
+			httpResp, err = respond(&resp)(api.GetPanes(bg))
 		}
-
-		var resp []dto.PaneResponse
-		httpResp, err := apiClient.Get(path, nil, &resp)
 		if err != nil {
 			return err
 		}
@@ -103,25 +103,26 @@ func paneConfigFlags(cmd *cobra.Command) {
 }
 
 // applyPaneConfigFlags overlays the config flags that were passed onto cfg.
-func applyPaneConfigFlags(cmd *cobra.Command, cfg *domain.PaneConfig) error {
+func applyPaneConfigFlags(cmd *cobra.Command, cfg *apiclient.DomainPaneConfig) error {
 	f := cmd.Flags()
 	if f.Changed("viz") {
 		v, _ := f.GetString("viz")
-		cfg.Viz = domain.PaneViz(v)
+		cfg.Viz = apiclient.DomainPaneViz(v)
 	}
 	if f.Changed("dimension") {
 		cfg.Dimension, _ = f.GetString("dimension")
 	}
 	if f.Changed("cross") {
-		cfg.Cross, _ = f.GetString("cross")
+		v, _ := f.GetString("cross")
+		cfg.Cross = optStr(v)
 	}
 	if f.Changed("range") {
 		v, _ := f.GetString("range")
-		cfg.Range = domain.PaneRange(v)
+		cfg.Range = (*apiclient.DomainPaneRange)(optStr(v))
 	}
 	if f.Changed("interval") {
 		v, _ := f.GetString("interval")
-		cfg.Interval = domain.PaneInterval(v)
+		cfg.Interval = apiclient.DomainPaneInterval(v)
 	}
 	if f.Changed("filters") {
 		raw, _ := f.GetString("filters")
@@ -129,7 +130,7 @@ func applyPaneConfigFlags(cmd *cobra.Command, cfg *domain.PaneConfig) error {
 		if err := json.Unmarshal([]byte(raw), &filters); err != nil {
 			return fmt.Errorf("--filters must be a JSON object: %w", err)
 		}
-		cfg.Filters = filters
+		cfg.Filters = &filters
 	}
 	return nil
 }
@@ -157,23 +158,23 @@ var panesCreateCmd = &cobra.Command{
 		if (paneCreateTrigger == "") == (paneCreateGroup == "") {
 			return fmt.Errorf("pass exactly one of --trigger or --group")
 		}
-		scopeType, scopeID := string(domain.PaneScopeTrigger), paneCreateTrigger
+		scopeType, scopeID := "trigger", paneCreateTrigger
 		if paneCreateGroup != "" {
-			scopeType, scopeID = string(domain.PaneScopeGroup), paneCreateGroup
+			scopeType, scopeID = "group", paneCreateGroup
 		}
 		id, err := uuid.Parse(scopeID)
 		if err != nil {
 			return fmt.Errorf("invalid %s id: %w", scopeType, err)
 		}
 
-		var cfg domain.PaneConfig
+		var cfg apiclient.DomainPaneConfig
 		if err := applyPaneConfigFlags(cmd, &cfg); err != nil {
 			return err
 		}
 
-		body := dto.CreatePaneRequest{ScopeType: scopeType, ScopeID: id, Name: paneCreateName, Config: cfg}
-		var resp dto.PaneResponse
-		httpResp, err := apiClient.Post("/panes", body, &resp)
+		body := apiclient.DtoCreatePaneRequest{ScopeType: scopeType, ScopeID: id, Name: paneCreateName, Config: cfg}
+		var resp apiclient.DtoPaneResponse
+		httpResp, err := respond(&resp)(api.PostPanes(bg, body))
 		if err != nil {
 			return err
 		}
@@ -206,8 +207,8 @@ var panesUpdateCmd = &cobra.Command{
 		body.SetStringDirect(cmd, "width", "width")
 
 		if paneConfigChanged(cmd) {
-			var panes []dto.PaneResponse
-			httpResp, err := apiClient.Get("/panes", nil, &panes)
+			var panes []apiclient.DtoPaneResponse
+			httpResp, err := respond(&panes)(api.GetPanes(bg))
 			if err != nil {
 				return err
 			}
@@ -218,7 +219,7 @@ var panesUpdateCmd = &cobra.Command{
 			if err != nil {
 				return newExitError(4, "not_found", "pane not found")
 			}
-			var current *dto.PaneResponse
+			var current *apiclient.DtoPaneResponse
 			for i := range panes {
 				if panes[i].ID == wantID {
 					current = &panes[i]
@@ -239,8 +240,8 @@ var panesUpdateCmd = &cobra.Command{
 			return fmt.Errorf("no fields to update — use flags like --name, --width, --viz, --dimension")
 		}
 
-		var resp dto.PaneResponse
-		httpResp, err := apiClient.Patch("/panes/"+url.PathEscape(args[0]), body, &resp)
+		var resp apiclient.DtoPaneResponse
+		httpResp, err := respond(&resp)(api.PatchPanesIDWithBody(bg, args[0], "application/json", jsonReader(body)))
 		if err != nil {
 			return err
 		}
@@ -262,7 +263,7 @@ var panesDeleteCmd = &cobra.Command{
 	Args:        cobra.ExactArgs(1),
 	Annotations: paneAnnotations(false),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		httpResp, err := apiClient.Delete("/panes/"+url.PathEscape(args[0]), nil, nil)
+		httpResp, err := respond(nil)(api.DeletePanesID(bg, args[0]))
 		if err != nil {
 			return err
 		}

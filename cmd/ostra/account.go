@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -19,8 +19,8 @@ var accountMeCmd = &cobra.Command{
 	Use:   "me",
 	Short: "Show account info",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.AccountResponse
-		httpResp, err := apiClient.Get("/auth/me", nil, &resp)
+		var resp apiclient.DtoAccountResponse
+		httpResp, err := respond(&resp)(api.GetAuthMe(bg))
 		if err != nil {
 			return err
 		}
@@ -38,7 +38,7 @@ var accountMeCmd = &cobra.Command{
 				fmt.Printf("Name:         %s\n", *resp.DisplayName)
 			}
 			fmt.Printf("Plan:         %s\n", resp.Plan)
-			fmt.Printf("RPM:          %d\n", resp.Limits.RPM)
+			fmt.Printf("RPM:          %d\n", resp.Limits.Rpm)
 			fmt.Printf("Max Triggers: %d\n", resp.Limits.MaxTriggers)
 			fmt.Printf("Retention:    %s\n", resp.Limits.Retention)
 			fmt.Printf("Created:      %s\n", resp.CreatedAt.Format("2006-01-02"))
@@ -54,8 +54,8 @@ var accountUsageCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.UsageResponse
-		httpResp, err := apiClient.Get("/account/usage", nil, &resp)
+		var resp apiclient.DtoUsageResponse
+		httpResp, err := respond(&resp)(api.GetAccountUsage(bg))
 		if err != nil {
 			return err
 		}
@@ -75,15 +75,15 @@ var accountUsageCmd = &cobra.Command{
 				fmt.Sprintf("%d", resp.Triggers.Max),
 				fmt.Sprintf("%d", resp.Events.Current),
 				fmt.Sprintf("%d", resp.Events.Max),
-				fmt.Sprintf("%d", resp.APIRequests.CurrentRPM),
-				fmt.Sprintf("%d", resp.APIRequests.MaxRPM),
+				fmt.Sprintf("%d", resp.APIRequests.CurrentRpm),
+				fmt.Sprintf("%d", resp.APIRequests.MaxRpm),
 			}}
 			return f.WriteTable([]string{"Period", "Triggers", "Triggers Max", "Events", "Events Max", "RPM", "RPM Max"}, rows)
 		default:
 			fmt.Printf("Period:     %s\n", resp.Period)
 			fmt.Printf("Triggers:   %d / %d\n", resp.Triggers.Current, resp.Triggers.Max)
 			fmt.Printf("Events:     %d / %d\n", resp.Events.Current, resp.Events.Max)
-			fmt.Printf("API RPM:    %d / %d\n", resp.APIRequests.CurrentRPM, resp.APIRequests.MaxRPM)
+			fmt.Printf("API RPM:    %d / %d\n", resp.APIRequests.CurrentRpm, resp.APIRequests.MaxRpm)
 			return nil
 		}
 	},
@@ -115,8 +115,8 @@ Up to 20 characters: letters, digits, space, - _ and . only. Not unique. Use --c
 			name = args[0]
 		}
 
-		var resp dto.AccountResponse
-		httpResp, err := apiClient.Patch("/auth/me", map[string]string{"display_name": name}, &resp)
+		var resp apiclient.DtoAccountResponse
+		httpResp, err := respond(&resp)(api.PatchAuthMe(bg, apiclient.DtoUpdateAccountRequest{DisplayName: &name}))
 		if err != nil {
 			return err
 		}

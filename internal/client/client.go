@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 )
 
 // ExitTimeout is the exit code of a request that timed out.
@@ -169,6 +171,52 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 	return result, nil
 }
 
+// Do sends a request built by the generated apiclient (it implements its
+// HttpRequestDoer): it refreshes an expired JWT, attaches the resolved auth
+// method and maps timeouts like the hand-written helpers above.
+func (c *Client) Do(req *http.Request) (*http.Response, error) {
+	if err := c.refreshIfNeeded(); err != nil {
+		return nil, err
+	}
+	req.Header.Set("Accept", "application/json")
+	c.setAuth(req)
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		if isTimeout(err) {
+			return nil, fmt.Errorf("%w: %w", ErrTimeout, err)
+		}
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	return resp, nil
+}
+
+// Read drains the response of a generated apiclient call into a Response. A 2xx
+// body is decoded into out when out is not nil; a non-2xx body is an error
+// object that does not fit the success type, so the caller reads it from Body.
+func Read(resp *http.Response, err error, out interface{}) (*Response, error) {
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		if isTimeout(err) {
+			return nil, fmt.Errorf("%w: %w", ErrTimeout, err)
+		}
+		return nil, fmt.Errorf("read response: %w", err)
+	}
+
+	result := &Response{StatusCode: resp.StatusCode, Body: body}
+	if out != nil && len(body) > 0 && result.OK() {
+		if err := json.Unmarshal(body, out); err != nil {
+			return result, fmt.Errorf("decode response: %w", err)
+		}
+	}
+	return result, nil
+}
+
 // buildURL joins the base URL, the path and the non-empty query values.
 func (c *Client) buildURL(path string, query map[string]string) (string, error) {
 	u, err := url.Parse(c.baseURL + path)
@@ -252,19 +300,6 @@ func isTimeout(err error) bool {
 	return errors.As(err, &ne) && ne.Timeout()
 }
 
-// refreshRequest mirrors dto.RefreshRequest without coupling the CLI client to
-// the API DTO layer.
-type refreshRequest struct {
-	RefreshToken string `json:"refresh_token"`
-}
-
-// refreshResponse mirrors the token fields of dto.LoginResponse.
-type refreshResponse struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
-	ExpiresIn    int64  `json:"expires_in"`
-}
-
 // refreshIfNeeded exchanges an expired access token for new ones and persists
 // them. It only runs on the JWT auth path; API keys are never refreshed.
 func (c *Client) refreshIfNeeded() error {
@@ -276,8 +311,8 @@ func (c *Client) refreshIfNeeded() error {
 		return nil
 	}
 
-	var resp refreshResponse
-	res, err := c.doOnce("POST", "/auth/refresh", nil, refreshRequest{RefreshToken: refreshToken}, &resp, false)
+	var resp apiclient.DtoLoginResponse
+	res, err := c.doOnce("POST", "/auth/refresh", nil, apiclient.DtoRefreshRequest{RefreshToken: refreshToken}, &resp, false)
 	if errors.Is(err, ErrTimeout) {
 		// Do not burn a second full timeout on the original request.
 		return err
@@ -288,10 +323,14 @@ func (c *Client) refreshIfNeeded() error {
 		return nil
 	}
 
+	refreshedToken := ""
+	if resp.RefreshToken != nil {
+		refreshedToken = *resp.RefreshToken
+	}
 	refreshed := &Tokens{
 		AccessToken:  resp.AccessToken,
-		RefreshToken: resp.RefreshToken,
-		ExpiresIn:    resp.ExpiresIn,
+		RefreshToken: refreshedToken,
+		ExpiresIn:    int64(resp.ExpiresIn),
 	}
 	// Swap in memory first so the retry uses the fresh access token even if
 	// persistence fails below.

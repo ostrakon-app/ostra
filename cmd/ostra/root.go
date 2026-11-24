@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
@@ -109,6 +110,10 @@ var rootCmd = &cobra.Command{
 		apiClient = client.New(cfg.Endpoint, authResolver).
 			WithTokenStore(tokenStore).
 			WithTimeouts(cfg.Timeout, cfg.ConnectTimeout)
+		api, err = apiclient.NewClient(cfg.Endpoint, apiclient.WithHTTPClient(apiClient))
+		if err != nil {
+			return fmt.Errorf("api client: %w", err)
+		}
 
 		// Fail early when a JWT-only command is invoked with API key auth,
 		// instead of sending a request the server would reject with 403.

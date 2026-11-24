@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -13,7 +14,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
@@ -193,11 +194,13 @@ func buildEventBody(hook bool, maxBody int) ([]byte, error) {
 		addHookMeta(meta)
 	}
 
-	var body dto.CreateEventRequest
+	var body apiclient.DtoCreateEventRequest
 	if len(meta) > 0 {
-		if body.Metadata, err = json.Marshal(meta); err != nil {
+		raw, err := json.Marshal(meta)
+		if err != nil {
 			return nil, err
 		}
+		body.Metadata = (*json.RawMessage)(&raw)
 	}
 	data, err := json.Marshal(body)
 	if err != nil {
@@ -211,7 +214,7 @@ func buildEventBody(hook bool, maxBody int) ([]byte, error) {
 			}
 		}
 		stubMeta, _ := json.Marshal(stub)
-		return json.Marshal(dto.CreateEventRequest{Metadata: stubMeta})
+		return json.Marshal(apiclient.DtoCreateEventRequest{Metadata: (*json.RawMessage)(&stubMeta)})
 	}
 	return data, nil
 }
@@ -231,7 +234,7 @@ func sendSingle(triggerID string) error {
 	if err != nil {
 		return err
 	}
-	httpResp, err := apiClient.Post("/triggers/"+triggerID+"/events", json.RawMessage(body), nil)
+	httpResp, err := respond(nil)(api.PostTriggersIDEventsWithBody(bg, triggerID, nil, "application/json", bytes.NewReader(body)))
 	if err != nil {
 		return err
 	}
@@ -264,13 +267,13 @@ func sendBatch(triggerID string) error {
 		return fmt.Errorf("read batch input: %w", err)
 	}
 
-	var batch dto.CreateBatchEventRequest
+	var batch apiclient.DtoCreateBatchEventRequest
 	if err := json.Unmarshal(data, &batch); err != nil {
 		return fmt.Errorf("parse batch input: %w", err)
 	}
 
-	var resp dto.BatchEventResponse
-	httpResp, err := apiClient.Post("/triggers/"+triggerID+"/events/batch", batch, &resp)
+	var resp apiclient.DtoBatchEventResponse
+	httpResp, err := respond(&resp)(api.PostTriggersIDEventsBatch(bg, triggerID, nil, batch))
 	if err != nil {
 		return err
 	}
@@ -329,7 +332,7 @@ func runHookSend(cmd *cobra.Command, arg string) error {
 		return nil
 	}
 
-	httpResp, err := apiClient.Post("/triggers/"+id+"/events", json.RawMessage(body), nil)
+	httpResp, err := respond(nil)(api.PostTriggersIDEventsWithBody(bg, id, nil, "application/json", bytes.NewReader(body)))
 	if err != nil {
 		return fail(id, err)
 	}

@@ -17,7 +17,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/stream"
 )
@@ -220,8 +220,8 @@ func (n *triggerNames) name(id string) string {
 			name = name[:8]
 		}
 	}
-	var resp dto.TriggerResponse
-	if r, err := apiClient.Get("/triggers/"+id, nil, &resp); err == nil && r.StatusCode == http.StatusOK && resp.Name != "" {
+	var resp apiclient.DtoTriggerResponse
+	if r, err := respond(&resp)(api.GetTriggersID(bg, id)); err == nil && r.StatusCode == http.StatusOK && resp.Name != "" {
 		name = resp.Name
 	}
 	n.cache[id] = name

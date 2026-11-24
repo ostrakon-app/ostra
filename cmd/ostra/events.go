@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -33,19 +33,20 @@ var eventsListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		query := map[string]string{
-			"from":   eventsFrom,
-			"to":     eventsTo,
-			"filter": eventsFilter,
-			"sort":   eventsSort,
-			"cursor": eventsCursor,
+		params := &apiclient.GetTriggersIDEventsParams{
+			From:   optStr(eventsFrom),
+			To:     optStr(eventsTo),
+			Filter: optStr(eventsFilter),
+			Sort:   optStr(eventsSort),
+			Cursor: optStr(eventsCursor),
 		}
 		if eventsLimit > 0 {
-			query["limit"] = fmt.Sprintf("%d", eventsLimit)
+			limit := int64(eventsLimit)
+			params.Limit = &limit
 		}
 
-		var resp dto.EventsListResponse
-		httpResp, err := apiClient.Get("/triggers/"+args[0]+"/events", query, &resp)
+		var resp apiclient.DtoEventsListResponse
+		httpResp, err := respond(&resp)(api.GetTriggersIDEvents(bg, args[0], params))
 		if err != nil {
 			return err
 		}
@@ -103,16 +104,16 @@ var eventsStatsCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		query := map[string]string{
-			"from":     statsFrom,
-			"to":       statsTo,
-			"interval": statsInterval,
-			"filter":   statsFilter,
-			"measure":  statsMeasure,
+		params := &apiclient.GetTriggersIDStatsParams{
+			From:     optStr(statsFrom),
+			To:       optStr(statsTo),
+			Interval: optStr(statsInterval),
+			Filter:   optStr(statsFilter),
+			Measure:  optStr(statsMeasure),
 		}
 
-		var resp dto.StatsResponse
-		httpResp, err := apiClient.Get("/triggers/"+args[0]+"/stats", query, &resp)
+		var resp apiclient.DtoStatsResponse
+		httpResp, err := respond(&resp)(api.GetTriggersIDStats(bg, args[0], params))
 		if err != nil {
 			return err
 		}
@@ -132,7 +133,7 @@ var eventsStatsCmd = &cobra.Command{
 			fmt.Printf("Trigger: %s\n", resp.TriggerID)
 			fmt.Printf("Period:  %s → %s\n", resp.From, resp.To)
 			if resp.TotalValue != nil {
-				fmt.Printf("Measure: %s\n", resp.Measure)
+				fmt.Printf("Measure: %s\n", deref(resp.Measure))
 				fmt.Printf("Sum:     %s\n", formatMeasureValue(*resp.TotalValue))
 				fmt.Printf("Events:  %d\n\n", resp.Total)
 			} else {
@@ -147,7 +148,7 @@ var eventsStatsCmd = &cobra.Command{
 
 // statsRows lays out the buckets: Time and Count, plus Value with --measure sum:<key>
 // (Count is then the number of events summed).
-func statsRows(resp dto.StatsResponse) ([]string, [][]string) {
+func statsRows(resp apiclient.DtoStatsResponse) ([]string, [][]string) {
 	summed := resp.TotalValue != nil
 	header := []string{"Time", "Count"}
 	if summed {

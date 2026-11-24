@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -24,8 +24,8 @@ var triggersListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.TriggerResponse
-		httpResp, err := apiClient.Get("/triggers", nil, &resp)
+		var resp []apiclient.DtoTriggerResponse
+		httpResp, err := respond(&resp)(api.GetTriggers(bg, nil))
 		if err != nil {
 			return err
 		}
@@ -76,8 +76,8 @@ var triggersGetCmd = &cobra.Command{
 	Short: "Get trigger details",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.TriggerResponse
-		httpResp, err := apiClient.Get("/triggers/"+args[0], nil, &resp)
+		var resp apiclient.DtoTriggerResponse
+		httpResp, err := respond(&resp)(api.GetTriggersID(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -126,7 +126,7 @@ var triggersCreateCmd = &cobra.Command{
 	Args:    cobra.MaximumNArgs(1),
 	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.CreateTriggerRequest{
+		body := apiclient.DtoCreateTriggerRequest{
 			Name: triggerCreateName,
 		}
 		if triggerCreateColor != "" {
@@ -137,11 +137,11 @@ var triggersCreateCmd = &cobra.Command{
 		}
 		if triggerCreateTags != "" {
 			tags := strings.Split(triggerCreateTags, ",")
-			body.Tags = tags
+			body.Tags = &tags
 		}
 
-		var resp dto.TriggerResponse
-		httpResp, err := apiClient.Post("/triggers", body, &resp)
+		var resp apiclient.DtoTriggerResponse
+		httpResp, err := respond(&resp)(api.PostTriggers(bg, body))
 		if err != nil {
 			return err
 		}
@@ -189,8 +189,8 @@ var triggersUpdateCmd = &cobra.Command{
 			return fmt.Errorf("no fields to update — use flags like --name, --color, --group")
 		}
 
-		var resp dto.TriggerResponse
-		httpResp, err := apiClient.Patch("/triggers/"+args[0], body, &resp)
+		var resp apiclient.DtoTriggerResponse
+		httpResp, err := respond(&resp)(api.PatchTriggersIDWithBody(bg, args[0], "application/json", jsonReader(body)))
 		if err != nil {
 			return err
 		}
@@ -226,7 +226,7 @@ var triggersDeleteCmd = &cobra.Command{
 			}
 		}
 
-		httpResp, err := apiClient.Delete("/triggers/"+args[0], nil, nil)
+		httpResp, err := respond(nil)(api.DeleteTriggersID(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -249,8 +249,8 @@ var triggersMetadataCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.MetadataSchemaResponse
-		httpResp, err := apiClient.Get("/triggers/"+args[0]+"/metadata", nil, &resp)
+		var resp apiclient.DtoMetadataSchemaResponse
+		httpResp, err := respond(&resp)(api.GetTriggersIDMetadata(bg, args[0]))
 		if err != nil {
 			return err
 		}

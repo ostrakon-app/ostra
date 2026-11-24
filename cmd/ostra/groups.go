@@ -7,7 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -23,8 +23,8 @@ var groupsListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.GroupResponse
-		httpResp, err := apiClient.Get("/groups", nil, &resp)
+		var resp []apiclient.DtoGroupResponse
+		httpResp, err := respond(&resp)(api.GetGroups(bg, nil))
 		if err != nil {
 			return err
 		}
@@ -59,8 +59,8 @@ var groupsGetCmd = &cobra.Command{
 	Short: "Get group details",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.GroupResponse
-		httpResp, err := apiClient.Get("/groups/"+args[0], nil, &resp)
+		var resp apiclient.DtoGroupResponse
+		httpResp, err := respond(&resp)(api.GetGroupsID(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -97,14 +97,14 @@ var groupsCreateCmd = &cobra.Command{
 	Args:    cobra.MaximumNArgs(1),
 	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.CreateGroupRequest{
+		body := apiclient.DtoCreateGroupRequest{
 			Name:  groupCreateName,
 			Color: groupCreateColor,
 			Icon:  groupCreateIcon,
 		}
 
-		var resp dto.GroupResponse
-		httpResp, err := apiClient.Post("/groups", body, &resp)
+		var resp apiclient.DtoGroupResponse
+		httpResp, err := respond(&resp)(api.PostGroups(bg, body))
 		if err != nil {
 			return err
 		}
@@ -150,8 +150,8 @@ var groupsUpdateCmd = &cobra.Command{
 			return fmt.Errorf("no fields to update — use flags like --name, --color, --icon")
 		}
 
-		var resp dto.GroupResponse
-		httpResp, err := apiClient.Patch("/groups/"+args[0], body, &resp)
+		var resp apiclient.DtoGroupResponse
+		httpResp, err := respond(&resp)(api.PatchGroupsIDWithBody(bg, args[0], "application/json", jsonReader(body)))
 		if err != nil {
 			return err
 		}
@@ -187,7 +187,7 @@ var groupsDeleteCmd = &cobra.Command{
 			}
 		}
 
-		httpResp, err := apiClient.Delete("/groups/"+args[0], nil, nil)
+		httpResp, err := respond(nil)(api.DeleteGroupsID(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -210,8 +210,8 @@ var groupsTriggersCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.TriggerResponse
-		httpResp, err := apiClient.Get("/groups/"+args[0]+"/triggers", nil, &resp)
+		var resp []apiclient.DtoTriggerResponse
+		httpResp, err := respond(&resp)(api.GetGroupsIDTriggers(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -263,14 +263,14 @@ var groupsStatsCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		query := map[string]string{
-			"from":     groupStatsFrom,
-			"to":       groupStatsTo,
-			"interval": groupStatsInterval,
+		params := &apiclient.GetGroupsIDStatsParams{
+			From:     optStr(groupStatsFrom),
+			To:       optStr(groupStatsTo),
+			Interval: optStr(groupStatsInterval),
 		}
 
-		var resp dto.GroupStatsResponse
-		httpResp, err := apiClient.Get("/groups/"+args[0]+"/stats", query, &resp)
+		var resp apiclient.DtoGroupStatsResponse
+		httpResp, err := respond(&resp)(api.GetGroupsIDStats(bg, args[0], params))
 		if err != nil {
 			return err
 		}

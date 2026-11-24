@@ -3,14 +3,13 @@ package main
 import (
 	"bufio"
 	"fmt"
-	"net/url"
 	"os"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
@@ -28,7 +27,15 @@ func confirmPrompt(question string) bool {
 	return answer == "y" || answer == "Y"
 }
 
-func printTenant(t dto.TenantResponse, role string) {
+// tenantOf drops the role of a tenant with role (the API embeds the tenant in it).
+func tenantOf(t apiclient.DtoTenantWithRoleResponse) apiclient.DtoTenantResponse {
+	return apiclient.DtoTenantResponse{
+		Color: t.Color, CreatedAt: t.CreatedAt, Description: t.Description, ID: t.ID, Name: t.Name,
+		OwnerID: t.OwnerID, Plan: t.Plan, Slug: t.Slug, TriggerCount: t.TriggerCount, UpdatedAt: t.UpdatedAt,
+	}
+}
+
+func printTenant(t apiclient.DtoTenantResponse, role string) {
 	fmt.Printf("ID:          %s\n", t.ID)
 	fmt.Printf("Name:        %s\n", t.Name)
 	fmt.Printf("Slug:        %s\n", t.Slug)
@@ -54,8 +61,8 @@ var tenantsListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.TenantWithRoleResponse
-		httpResp, err := apiClient.Get("/tenants", nil, &resp)
+		var resp []apiclient.DtoTenantWithRoleResponse
+		httpResp, err := respond(&resp)(api.GetTenants(bg))
 		if err != nil {
 			return err
 		}
@@ -84,8 +91,8 @@ var tenantsGetCmd = &cobra.Command{
 	Short: "Get tenant details",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.TenantWithRoleResponse
-		httpResp, err := apiClient.Get("/tenants/"+url.PathEscape(args[0]), nil, &resp)
+		var resp apiclient.DtoTenantWithRoleResponse
+		httpResp, err := respond(&resp)(api.GetTenantsID(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -96,7 +103,7 @@ var tenantsGetCmd = &cobra.Command{
 		if outFormat == "json" {
 			return output.NewJSONFormatter(os.Stdout, flagQuiet).WriteObject(resp)
 		}
-		printTenant(resp.TenantResponse, resp.Role)
+		printTenant(tenantOf(resp), resp.Role)
 		return nil
 	},
 }
@@ -114,17 +121,17 @@ var tenantsCreateCmd = &cobra.Command{
 	Args:    cobra.MaximumNArgs(1),
 	PreRunE: bindCreateName,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.CreateTenantRequest{
+		body := apiclient.DtoCreateTenantRequest{
 			Name:  tenantCreateName,
-			Slug:  tenantCreateSlug,
-			Color: tenantCreateColor,
+			Slug:  optStr(tenantCreateSlug),
+			Color: optStr(tenantCreateColor),
 		}
 		if cmd.Flags().Changed("description") {
 			body.Description = &tenantCreateDescription
 		}
 
-		var resp dto.TenantResponse
-		httpResp, err := apiClient.Post("/tenants", body, &resp)
+		var resp apiclient.DtoTenantResponse
+		httpResp, err := respond(&resp)(api.PostTenants(bg, body))
 		if err != nil {
 			return err
 		}
@@ -169,8 +176,8 @@ var tenantsUpdateCmd = &cobra.Command{
 			return fmt.Errorf("no fields to update — use flags like --name, --description, --color")
 		}
 
-		var resp dto.TenantResponse
-		httpResp, err := apiClient.Patch("/tenants/"+url.PathEscape(args[0]), body, &resp)
+		var resp apiclient.DtoTenantResponse
+		httpResp, err := respond(&resp)(api.PatchTenantsIDWithBody(bg, args[0], "application/json", jsonReader(body)))
 		if err != nil {
 			return err
 		}
@@ -207,8 +214,8 @@ var tenantsDeleteCmd = &cobra.Command{
 			}
 		}
 
-		body := dto.DeleteTenantRequest{TransferTriggers: tenantDeleteTransferTriggers}
-		httpResp, err := apiClient.Delete("/tenants/"+url.PathEscape(args[0]), body, nil)
+		body := apiclient.DtoDeleteTenantRequest{TransferTriggers: tenantDeleteTransferTriggers}
+		httpResp, err := respond(nil)(api.DeleteTenantsID(bg, args[0], body))
 		if err != nil {
 			return err
 		}
@@ -228,7 +235,7 @@ var tenantsLeaveCmd = &cobra.Command{
 	Short: "Leave a tenant (not allowed for the owner)",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		httpResp, err := apiClient.Post("/tenants/"+url.PathEscape(args[0])+"/leave", nil, nil)
+		httpResp, err := respond(nil)(api.PostTenantsIDLeave(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -258,8 +265,8 @@ var tenantsMembersListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.TenantMemberResponse
-		httpResp, err := apiClient.Get("/tenants/"+url.PathEscape(args[0])+"/members", nil, &resp)
+		var resp []apiclient.DtoTenantMemberResponse
+		httpResp, err := respond(&resp)(api.GetTenantsIDMembers(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -295,10 +302,9 @@ var tenantsMembersSetRoleCmd = &cobra.Command{
 	Long:  "Change a member's role. <member> is the member ID shown by `members list` (first column), not the account ID.",
 	Args:  cobra.ExactArgs(3),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.UpdateMemberRoleRequest{Role: args[2]}
-		var resp dto.TenantMemberResponse
-		path := "/tenants/" + url.PathEscape(args[0]) + "/members/" + url.PathEscape(args[1])
-		httpResp, err := apiClient.Patch(path, body, &resp)
+		body := apiclient.DtoUpdateMemberRoleRequest{Role: args[2]}
+		var resp apiclient.DtoTenantMemberResponse
+		httpResp, err := respond(&resp)(api.PatchTenantsIDMembersMid(bg, args[0], args[1], body))
 		if err != nil {
 			return err
 		}
@@ -322,8 +328,7 @@ var tenantsMembersRemoveCmd = &cobra.Command{
 	Long:  "Remove a member. <member> is the member ID shown by `members list` (first column), not the account ID.",
 	Args:  cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		path := "/tenants/" + url.PathEscape(args[0]) + "/members/" + url.PathEscape(args[1])
-		httpResp, err := apiClient.Delete(path, nil, nil)
+		httpResp, err := respond(nil)(api.DeleteTenantsIDMembersMid(bg, args[0], args[1]))
 		if err != nil {
 			return err
 		}
@@ -345,7 +350,7 @@ var tenantsInvitationsCmd = &cobra.Command{
 	Short: "Manage tenant invitations",
 }
 
-func invitationStatus(inv dto.TenantInvitationResponse) string {
+func invitationStatus(inv apiclient.DtoTenantInvitationResponse) string {
 	switch {
 	case inv.UsedAt != nil:
 		return "used"
@@ -364,8 +369,8 @@ var tenantsInvitationsListCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp []dto.TenantInvitationResponse
-		httpResp, err := apiClient.Get("/tenants/"+url.PathEscape(args[0])+"/invitations", nil, &resp)
+		var resp []apiclient.DtoTenantInvitationResponse
+		httpResp, err := respond(&resp)(api.GetTenantsIDInvitations(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -378,7 +383,7 @@ var tenantsInvitationsListCmd = &cobra.Command{
 		}
 		rows := make([][]string, len(resp))
 		for i, inv := range resp {
-			rows[i] = []string{inv.ID.String(), inv.TokenPreview, inv.Role, inv.ExpiresAt.Format("2006-01-02 15:04"), invitationStatus(inv)}
+			rows[i] = []string{inv.ID.String(), deref(inv.TokenPreview), inv.Role, inv.ExpiresAt.Format("2006-01-02 15:04"), invitationStatus(inv)}
 		}
 		headers := []string{"ID", "Token", "Role", "Expires", "Status"}
 		if outFormat == "csv" {
@@ -398,13 +403,16 @@ var tenantsInvitationsCreateCmd = &cobra.Command{
 	Short: "Create an invitation",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		body := dto.CreateTenantInvitationRequest{
-			Role:      invitationCreateRole,
-			ExpiresIn: invitationCreateExpiresIn,
+		body := apiclient.DtoCreateTenantInvitationRequest{
+			Role: invitationCreateRole,
+		}
+		if invitationCreateExpiresIn != 0 {
+			expiresIn := int64(invitationCreateExpiresIn)
+			body.ExpiresIn = &expiresIn
 		}
 
-		var resp dto.TenantInvitationResponse
-		httpResp, err := apiClient.Post("/tenants/"+url.PathEscape(args[0])+"/invitations", body, &resp)
+		var resp apiclient.DtoTenantInvitationResponse
+		httpResp, err := respond(&resp)(api.PostTenantsIDInvitations(bg, args[0], body))
 		if err != nil {
 			return err
 		}
@@ -413,7 +421,7 @@ var tenantsInvitationsCreateCmd = &cobra.Command{
 		}
 
 		if flagQuiet {
-			fmt.Println(resp.Token)
+			fmt.Println(deref(resp.Token))
 			return nil
 		}
 		if outFormat == "json" {
@@ -422,8 +430,8 @@ var tenantsInvitationsCreateCmd = &cobra.Command{
 		fmt.Printf("ID:      %s\n", resp.ID)
 		fmt.Printf("Role:    %s\n", resp.Role)
 		fmt.Printf("Expires: %s\n", resp.ExpiresAt.Format("2006-01-02 15:04"))
-		fmt.Printf("Token:   %s\n", resp.Token)
-		fmt.Printf("Link:    /#/invitations/%s (on the web app)\n", resp.Token)
+		fmt.Printf("Token:   %s\n", deref(resp.Token))
+		fmt.Printf("Link:    /#/invitations/%s (on the web app)\n", deref(resp.Token))
 		fmt.Println()
 		fmt.Println("Share the link or the token. Accept with: ostra tenants invitations accept <token>")
 		return nil
@@ -435,8 +443,7 @@ var tenantsInvitationsRevokeCmd = &cobra.Command{
 	Short: "Revoke an invitation",
 	Args:  cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		path := "/tenants/" + url.PathEscape(args[0]) + "/invitations/" + url.PathEscape(args[1])
-		httpResp, err := apiClient.Delete(path, nil, nil)
+		httpResp, err := respond(nil)(api.DeleteTenantsIDInvitationsIid(bg, args[0], args[1]))
 		if err != nil {
 			return err
 		}
@@ -456,8 +463,8 @@ var tenantsInvitationsShowCmd = &cobra.Command{
 	Short: "Preview an invitation before accepting it",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.InvitationPreviewResponse
-		httpResp, err := apiClient.Get("/tenants/invitations/"+url.PathEscape(args[0]), nil, &resp)
+		var resp apiclient.DtoInvitationPreviewResponse
+		httpResp, err := respond(&resp)(api.GetTenantsInvitationsToken(bg, args[0]))
 		if err != nil {
 			return err
 		}
@@ -484,8 +491,8 @@ var tenantsInvitationsAcceptCmd = &cobra.Command{
 	Short: "Accept an invitation and join the tenant",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp dto.TenantMemberResponse
-		httpResp, err := apiClient.Post("/tenants/invitations/"+url.PathEscape(args[0])+"/accept", nil, &resp)
+		var resp apiclient.DtoTenantMemberResponse
+		httpResp, err := respond(&resp)(api.PostTenantsInvitationsTokenAccept(bg, args[0]))
 		if err != nil {
 			return err
 		}
