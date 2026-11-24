@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Smoke test of the oj CLI against a real local API (BEC-318).
+# Smoke test of the ostra CLI against a real local API (BEC-318).
 #
 # Starts throwaway timescaledb and redis containers on random loopback ports, builds
-# the API and oj from this checkout, applies the migrations, starts the API, then
-# runs oj for real: auth, triggers (positional create), events send / list / stats
+# the API and ostra from this checkout, applies the migrations, starts the API, then
+# runs ostra for real: auth, triggers (positional create), events send / list / stats
 # --measure, groups, tenants, panes, API keys, account, and the API version warning.
 # Everything is removed on exit. It needs docker, go, curl, jq and openssl.
 #
@@ -22,7 +22,7 @@ work=$(mktemp -d)
 suffix="ostra-smoke-$$"
 api_pid=""
 cleanup() {
-  [ -n "$api_pid" ] && kill "$api_pid" 2>/dev/null || true
+  if [ -n "$api_pid" ]; then kill "$api_pid" 2>/dev/null || true; fi
   docker rm -f "${suffix}-db" "${suffix}-redis" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
@@ -89,7 +89,7 @@ start_api() { # start_api <binary>
 }
 stop_api() { kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; api_pid=""; }
 
-# --- oj helpers ------------------------------------------------------------------
+# --- ostra helpers ---------------------------------------------------------------
 export HOME="$work/home"
 mkdir -p "$HOME"
 export XDG_STATE_HOME="$work/state"
@@ -97,7 +97,7 @@ export BCTL_ENDPOINT="http://127.0.0.1:${api_port}/api/v1"
 export BCTL_NO_VERSION_CHECK=1
 unset BCTL_API_KEY BCTL_API_KEY_FILE BCTL_OUTPUT BCTL_TIMEOUT BCTL_CONNECT_TIMEOUT
 ostra() { "$work/ostra" "$@"; }
-# oj runs ostra with JSON output and drops the {"data": ...} envelope.
+# oj is a thin wrapper: it runs ostra with JSON output and drops the {"data": ...} envelope.
 oj() { ostra "$@" -o json | jq -c 'if type == "object" and has("data") then .data else . end'; }
 
 assert_eq() { # assert_eq <what> <got> <want>
@@ -116,7 +116,7 @@ step "auth"
 reg=$(oj register)
 osp=$(printf '%s' "$reg" | jq -r .osp)
 account_id=$(printf '%s' "$reg" | jq -r .account_id)
-[ -n "$osp" ] && [ "$osp" != null ] || fail "register returned no osp"
+if [ -z "$osp" ] || [ "$osp" = null ]; then fail "register returned no osp"; fi
 ok "auth register"
 ostra login --osp "$osp" >/dev/null
 ok "auth login"
