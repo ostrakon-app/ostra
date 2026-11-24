@@ -123,6 +123,9 @@ var rootCmd = &cobra.Command{
 
 		return nil
 	},
+	PersistentPostRun: func(cmd *cobra.Command, args []string) {
+		checkAPIVersion(cmd)
+	},
 	SilenceUsage:  true,
 	SilenceErrors: true,
 }

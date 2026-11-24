@@ -10,6 +10,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"sync/atomic"
 	"time"
 
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
@@ -27,6 +28,7 @@ type Client struct {
 	auth       *AuthResolver
 	tokenStore *TokenStore
 	http       *http.Client
+	used       atomic.Bool
 }
 
 // New creates a new ostra client.
@@ -37,6 +39,9 @@ func New(baseURL string, auth *AuthResolver) *Client {
 		http:    &http.Client{},
 	}
 }
+
+// Used reports whether the client sent at least one request.
+func (c *Client) Used() bool { return c.used.Load() }
 
 // WithTimeouts bounds the whole request (timeout) and the TCP dial plus TLS
 // handshake (connect). Zero disables the corresponding bound.
@@ -110,6 +115,7 @@ func (c *Client) do(method, path string, query map[string]string, body interface
 // doOnce performs a single request. applyAuth controls whether the resolved
 // auth method is attached; the refresh request itself runs unauthenticated.
 func (c *Client) doOnce(method, path string, query map[string]string, body interface{}, out interface{}, applyAuth bool) (*Response, error) {
+	c.used.Store(true)
 	u, err := c.buildURL(path, query)
 	if err != nil {
 		return nil, err
@@ -175,6 +181,7 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 // HttpRequestDoer): it refreshes an expired JWT, attaches the resolved auth
 // method and maps timeouts like the hand-written helpers above.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
+	c.used.Store(true)
 	if err := c.refreshIfNeeded(); err != nil {
 		return nil, err
 	}
