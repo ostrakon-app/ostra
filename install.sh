@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install bctl, the BeCounted CLI.
+# Install bctl, the Ostrakon CLI.
 #
 #   curl -fsSL https://ostrakon.dev/install.sh | sh
 #
