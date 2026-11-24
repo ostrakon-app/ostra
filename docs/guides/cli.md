@@ -1,8 +1,8 @@
-# CLI (bctl)
+# CLI (ostra)
 
-`bctl` is the BeCounted command-line client. The API remains the product: everything `bctl` does can also be done with `curl`. This guide shows both side by side, for the same request.
+`ostra` is the Ostrakon command-line client. The API remains the product: everything `ostra` does can also be done with `curl`. This guide shows both side by side, for the same request.
 
-Full reference of commands and options: [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md) in the repository.
+Full reference of commands and options: [`docs/cli/ostra.md`](https://github.com/ostrakon-app/ostrakon/blob/main/docs/cli/ostra.md) in the repository.
 
 ## Install
 
@@ -13,51 +13,51 @@ curl -fsSL https://ostrakon.dev/install.sh | sh
 The script installs the version deployed on the site into `~/.local/bin` (no sudo) after verifying the archive checksum. Nothing is downloaded from GitHub: the binaries are served by the site under `/bctl/`. Only the currently deployed version is served. Linux and macOS, amd64 and arm64. Check the installation:
 
 ```bash
-bctl version
+ostra version
 ```
 
 Other ways:
 
 - **Manual download**: archives `bctl_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` under `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` gives the deployed version; the links are also in Settings > About). Verify with `sha256sum --ignore-missing -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` comes from the same site as the archives: it detects a corrupted file, not a compromised site.
 - **Older version**: only the deployed version is served. Older ones are in the GitHub releases for people with access to the repository, otherwise `go install`.
-- **Go**: `go install github.com/ostrakon-app/ostrakon/api/cmd/bctl@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
+- **Go**: `go install github.com/ostrakon-app/ostrakon/api/cmd/ostra@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
 
-### Update bctl
+### Update ostra
 
 ```bash
-bctl update            # installs the version deployed on the site (vOLD -> vNEW)
-bctl update --check    # check only: exit code 10 if an update exists
+ostra update            # installs the version deployed on the site (vOLD -> vNEW)
+ostra update --check    # check only: exit code 10 if an update exists
 ```
 
-The command reads `/bctl/latest/VERSION`, verifies the archive checksum, then replaces the binary in place (written alongside, then renamed). If the binary is in a non-writable directory (system path, package manager), nothing is changed: rerun `install.sh` or use `sudo`. A dev build (`dev`, `git describe`) refuses without `--force`. Only the deployed version is served. No automatic update, `BCTL_BASE_URL` changes the download root. Details: [`docs/cli/bctl.md`](https://github.com/hokanosekai/becounted/blob/main/docs/cli/bctl.md).
+The command reads `/bctl/latest/VERSION`, verifies the archive checksum, then replaces the binary in place (written alongside, then renamed). If the binary is in a non-writable directory (system path, package manager), nothing is changed: rerun `install.sh` or use `sudo`. A dev build (`dev`, `git describe`) refuses without `--force`. Only the deployed version is served. No automatic update, `BCTL_BASE_URL` changes the download root. Details: [`docs/cli/ostra.md`](https://github.com/ostrakon-app/ostrakon/blob/main/docs/cli/ostra.md).
 
 ### Shell completion
 
 ```bash
-source <(bctl completion bash)                              # bash, current session
-source <(bctl completion zsh)                               # zsh, current session
-bctl completion fish | source                               # fish, current session
-bctl completion fish > ~/.config/fish/completions/bctl.fish # fish, permanent
+source <(ostra completion bash)                              # bash, current session
+source <(ostra completion zsh)                               # zsh, current session
+ostra completion fish | source                               # fish, current session
+ostra completion fish > ~/.config/fish/completions/ostra.fish # fish, permanent
 ```
 
-For the other permanent cases (bash, zsh), `bctl completion <shell> --help` gives the instructions.
+For the other permanent cases (bash, zsh), `ostra completion <shell> --help` gives the instructions.
 
 ## Authenticate with an API key
 
-For a script, a hook or a server, use an API key (see [API Keys](/docs/guides/api-keys)). Create it in the web interface (**Settings** > **Developer** > **API keys**) or with `bctl` after a `bctl login`:
+For a script, a hook or a server, use an API key (see [API Keys](/docs/guides/api-keys)). Create it in the web interface (**Settings** > **Developer** > **API keys**) or with `ostra` after a `ostra login`:
 
 ```bash
-bctl api-keys create --name my-script --scopes "trigger:hit:*"
+ostra api-keys create --name my-script --scopes "trigger:hit:*"
 ```
 
 The key is shown only once. The `trigger:hit:<id>` scope (or `trigger:hit:*`) is enough to send events.
 
-Store it in a file readable only by you, then point `bctl` at it:
+Store it in a file readable only by you, then point `ostra` at it:
 
 ```bash
-mkdir -p ~/.config/bctl
-(umask 077; printf '%s' "sk_..." > ~/.config/bctl/key)
-bctl config set api_key_file ~/.config/bctl/key
+mkdir -p ~/.config/ostra
+(umask 077; printf '%s' "sk_..." > ~/.config/ostra/key)
+ostra config set api_key_file ~/.config/ostra/key
 ```
 
 Or pass it through the environment: `export BCTL_API_KEY=sk_...`. Avoid `--api-key sk_...`: command-line arguments are visible to the other users of the machine.
@@ -79,8 +79,8 @@ curl -X POST "$BC_URL/triggers/$TRIGGER/events" \
   -H "Content-Type: application/json" \
   -d '{}'
 
-# bctl
-bctl events send "$TRIGGER"
+# ostra
+ostra events send "$TRIGGER"
 ```
 
 ## Recipe 2: typed metadata
@@ -92,15 +92,15 @@ curl -X POST "$BC_URL/triggers/$TRIGGER/events" \
   -H "Content-Type: application/json" \
   -d '{"metadata": {"source": "deploy", "duration_ms": 1840, "ok": true}}'
 
-# bctl
-bctl events send "$TRIGGER" \
+# ostra
+ostra events send "$TRIGGER" \
   --meta source=deploy --meta duration_ms=1840 --meta ok=true
 ```
 
 With `--meta`, a value that is valid JSON is sent typed: `1840` is a number, `true` a boolean, `deploy` a string. To force a string (a `1.0` version, a numeric identifier), use `--meta-str version=1.0`. For a full object, `--meta-json '{"a": 1}'`, or `--meta-json -` to read it from standard input:
 
 ```bash
-echo '{"source": "cron", "n": 3}' | bctl events send "$TRIGGER" --meta-json -
+echo '{"source": "cron", "n": 3}' | ostra events send "$TRIGGER" --meta-json -
 ```
 
 ## Recipe 3: send without ever getting in the way (git hook, shell function)
@@ -115,26 +115,26 @@ curl -fsS -m 3 -X POST "$BC_URL/triggers/$TRIGGER/events" \
   -d "$(jq -nc --arg repo "$(basename "$PWD")" --arg branch "$(git branch --show-current)" \
         '{metadata: {repo: $repo, branch: $branch}}')" >/dev/null 2>&1 &
 
-# bctl: an alias instead of the UUID, then --hook
-bctl config set alias.commits "$TRIGGER"
-bctl events send commits --hook \
+# ostra: an alias instead of the UUID, then --hook
+ostra config set alias.commits "$TRIGGER"
+ostra events send commits --hook \
   --meta-str repo="$(basename "$PWD")" --meta-str branch="$(git branch --show-current)"
 ```
 
-`--hook` makes the send silent, always with exit code 0, and detaches it into the background (returns in a few milliseconds). It adds `host` and `ts` to the metadata. Failures are not lost: they are appended to `~/.local/state/bctl/failed.log` (the last 200 lines). With `--strict`, `bctl` stays in the foreground and returns the real exit codes.
+`--hook` makes the send silent, always with exit code 0, and detaches it into the background (returns in a few milliseconds). It adds `host` and `ts` to the metadata. Failures are not lost: they are appended to `~/.local/state/ostra/failed.log` (the last 200 lines). With `--strict`, `ostra` stays in the foreground and returns the real exit codes.
 
 A git hook, `.git/hooks/post-commit`:
 
 ```bash
 #!/bin/sh
-bctl events send commits --hook \
+ostra events send commits --hook \
   --meta-str repo="$(basename "$PWD")" --meta-str branch="$(git branch --show-current)"
 ```
 
 A shell function (bash, zsh):
 
 ```bash
-hit() { bctl events send pc-hit --hook --meta-str cmd="$1" --meta exit="${2:-0}"; }
+hit() { ostra events send pc-hit --hook --meta-str cmd="$1" --meta exit="${2:-0}"; }
 ```
 
 ## Read your data
@@ -143,16 +143,16 @@ hit() { bctl events send pc-hit --hook --meta-str cmd="$1" --meta exit="${2:-0}"
 # curl
 curl -H "X-API-Key: $BC_KEY" "$BC_URL/triggers/$TRIGGER/stats?from=now-24h&interval=1h"
 
-# bctl
-bctl events stats "$TRIGGER" --from now-24h --interval 1h
+# ostra
+ostra events stats "$TRIGGER" --from now-24h --interval 1h
 
 # sum a numeric metadata key (BEC-312): the value column holds the sum
-bctl events stats "$TRIGGER" --from now-168h --interval 1d --measure sum:cost_usd
+ostra events stats "$TRIGGER" --from now-168h --interval 1d --measure sum:cost_usd
 ```
 
 `--measure` takes `count` (default) or `sum:<key>`: with a sum the table and the CSV get a `Value` column and the header shows the total. An invalid measure is reported with the message of the API (`400`).
 
-Reading requires the `trigger:stats:<id>` scope. When the output is redirected (pipe), `bctl` writes JSON; in a terminal, a table. `-o json`, `-o table` or `-o csv` (tabular commands) force the format.
+Reading requires the `trigger:stats:<id>` scope. When the output is redirected (pipe), `ostra` writes JSON; in a terminal, a table. `-o json`, `-o table` or `-o csv` (tabular commands) force the format.
 
 ## Set your display name
 
@@ -163,77 +163,77 @@ Members of your organizations and the people you invite see your account id by d
 curl -X PATCH -H "Authorization: Bearer $BC_TOKEN" -H "Content-Type: application/json" \
   -d '{"display_name": "Alice"}' "$BC_URL/auth/me"
 
-# bctl
-bctl account set-name Alice
-bctl account set-name --clear
-bctl account me
+# ostra
+ostra account set-name Alice
+ostra account set-name --clear
+ostra account me
 ```
 
-Setting the name is JWT only: with an API key, `bctl account set-name` fails locally with exit code 3. `bctl account me` shows the name when there is one.
+Setting the name is JWT only: with an API key, `ostra account set-name` fails locally with exit code 3. `ostra account me` shows the name when there is one.
 
 ## Follow events live
 
 ```bash
 # Every trigger you can read (trigger:stats scope on all triggers)
-bctl events stream
+ostra events stream
 
 # One trigger, by alias or UUID
-bctl events stream commits
+ostra events stream commits
 
 # One JSON object per line, for jq
-bctl events stream commits --json | jq -r '.metadata.cmd'
+ostra events stream commits --json | jq -r '.metadata.cmd'
 
 # Each event on its own, with its id and full metadata (debugging a hook)
-bctl events stream commits --events --json
+ostra events stream commits --events --json
 ```
 
-A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `bctl` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. `--events` follows each event individually (one line per event, `--json` for the full event with its `id` and `metadata`) instead of aggregated batches, like `tail -f`: the server caps it per connection (100 events per second by default), prints `server dropped <n> events` on stderr when it drops some, and events sent in the instant you connect can be missed. A local failure (the refreshed token cannot be written to disk) stops with exit code 1 and names the file, with no retry. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad or expired key 2 (run `bctl auth login`). `--timeout` does not apply to the stream itself.
+A line per event in a terminal: time, trigger name, metadata summary (a batch shows up as one `batch of <n> events` line). `--json` (or a redirected output) prints the server messages as they come, one per line. Heartbeats are never printed. After a network drop or a server restart `ostra` reconnects with a growing delay (1 s to 30 s) and says so on stderr (`-q` silences it). The server does not number its events, so `Last-Event-ID` resume is not possible: what happened while disconnected is not replayed. `--events` follows each event individually (one line per event, `--json` for the full event with its `id` and `metadata`) instead of aggregated batches, like `tail -f`: the server caps it per connection (100 events per second by default), prints `server dropped <n> events` on stderr when it drops some, and events sent in the instant you connect can be missed. A local failure (the refreshed token cannot be written to disk) stops with exit code 1 and names the file, with no retry. Ctrl+C stops with exit code 0; a missing scope exits 3, a bad or expired key 2 (run `ostra auth login`). `--timeout` does not apply to the stream itself.
 
 ## Manage organizations
 
-`bctl tenants` covers organizations, their members and their invitations, with the same routes as the app (see [Organizations (Tenants)](/docs/guides/tenants)). It works with a login session or an API key, each route checking its scope or your role in the organization: a refusal prints the API message and exits with code 3.
+`ostra tenants` covers organizations, their members and their invitations, with the same routes as the app (see [Organizations (Tenants)](/docs/guides/tenants)). It works with a login session or an API key, each route checking its scope or your role in the organization: a refusal prints the API message and exits with code 3.
 
 ```bash
 # Organizations you belong to, then one in detail
-bctl tenants list
-bctl tenants get "$TENANT"
+ostra tenants list
+ostra tenants get "$TENANT"
 
 # Create, rename, delete (asks for confirmation, --yes for scripts)
-bctl tenants create "Acme" --color "#6366f1"
-bctl tenants update "$TENANT" --name "Acme Corp"
-bctl tenants delete "$TENANT" --transfer-triggers
+ostra tenants create "Acme" --color "#6366f1"
+ostra tenants update "$TENANT" --name "Acme Corp"
+ostra tenants delete "$TENANT" --transfer-triggers
 
 # Members: the first column of "members list" is the member id
-bctl tenants members list "$TENANT"
-bctl tenants members set-role "$TENANT" "$MEMBER" viewer
-bctl tenants members remove "$TENANT" "$MEMBER"
-bctl tenants leave "$TENANT"
+ostra tenants members list "$TENANT"
+ostra tenants members set-role "$TENANT" "$MEMBER" viewer
+ostra tenants members remove "$TENANT" "$MEMBER"
+ostra tenants leave "$TENANT"
 
 # Invitations: create prints the token and the link, the invitee accepts
-bctl tenants invitations create "$TENANT" --role member --expires-in 48
-bctl tenants invitations list "$TENANT"
-bctl tenants invitations revoke "$TENANT" "$INVITATION"
-bctl tenants invitations show "$TOKEN"
-bctl tenants invitations accept "$TOKEN"
+ostra tenants invitations create "$TENANT" --role member --expires-in 48
+ostra tenants invitations list "$TENANT"
+ostra tenants invitations revoke "$TENANT" "$INVITATION"
+ostra tenants invitations show "$TOKEN"
+ostra tenants invitations accept "$TOKEN"
 ```
 
 `tenants create` takes the name as an argument, `--name` still works (both with different values is an error). `tenants delete` asks `[y/N]` unless you pass `--yes`; without `--transfer-triggers` the triggers are deleted with their events. `--description ""` and `--color ""` clear the value. The owner cannot leave: delete the organization instead.
 
 ## Manage panes
 
-`bctl panes` lists, creates, updates and deletes the Explore panes (see [Panes](/docs/guides/panes)). Panes are JWT only: with an API key, every `bctl panes` command fails locally with `panes require a login session (bctl auth login), API keys are not accepted` (exit code 3), run `bctl login` first.
+`ostra panes` lists, creates, updates and deletes the Explore panes (see [Panes](/docs/guides/panes)). Panes are JWT only: with an API key, every `ostra panes` command fails locally with `panes require a login session (ostra auth login), API keys are not accepted` (exit code 3), run `ostra login` first.
 
 ```bash
 # All your panes, or those of one trigger or group
-bctl panes list
-bctl panes list --trigger "$TRIGGER"
-bctl panes list --group "$GROUP"
+ostra panes list
+ostra panes list --trigger "$TRIGGER"
+ostra panes list --group "$GROUP"
 
 # Create, change, delete
-bctl panes create --trigger "$TRIGGER" --name "Hourly activity" \
+ostra panes create --trigger "$TRIGGER" --name "Hourly activity" \
   --viz heatmap --dimension metadata.hour --cross metadata.weekday --interval 1h
-bctl panes update "$PANE" --width full --range 7d
-bctl panes delete "$PANE"
+ostra panes update "$PANE" --width full --range 7d
+ostra panes delete "$PANE"
 ```
 
 `panes update` keeps the fields of the config you do not pass (it reads the pane first, the API replaces the whole config). Reordering panes is only available in the app.
@@ -244,7 +244,7 @@ bctl panes delete "$PANE"
 - Zero dependencies: a one-line script in a cron or a CI, without downloading a binary.
 - A language that already has its HTTP client: call the API directly.
 
-Prefer `bctl` when you send from a workstation or a hook (aliases, typed metadata without hand-escaping JSON, detached sending, failure log) or when you manage triggers, groups and keys from the terminal.
+Prefer `ostra` when you send from a workstation or a hook (aliases, typed metadata without hand-escaping JSON, detached sending, failure log) or when you manage triggers, groups and keys from the terminal.
 
 ## Exit codes
 

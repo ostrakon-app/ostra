@@ -1,10 +1,12 @@
-# bctl — BeCounted CLI
+# ostra — Ostrakon CLI
 
-Terminal client for BeCounted. Binary `bctl`, code in `api/cmd/bctl/`, HTTP client in `api/internal/cli/`.
+Terminal client for Ostrakon. Binary `ostra`, code in `api/cmd/ostra/`, HTTP client in `api/internal/cli/`.
 
-This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and bctl side by side), see the [CLI guide](../guides/cli.md). Design spec: [features/bctl.md](../features/bctl.md).
+This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and ostra side by side), see the [CLI guide](../guides/cli.md). Design spec: [features/bctl.md](../features/bctl.md).
 
 ## Install
+
+> Transition: the CLI was renamed from `bctl` to `ostra`. Until the download site is moved, `install.sh` and `update` still fetch the `bctl_*` archives and install the binary as `bctl`; it is the same program and prints a deprecation notice. Copy it to `ostra` or build it with `make build-cli`. The config moved from `~/.config/bctl/` to `~/.config/ostra/` (the old files are still read, see [configuration](../configuration.md)).
 
 ### Install script
 
@@ -34,8 +36,8 @@ v=$(curl -fsSL "$site/latest/VERSION") os=linux arch=amd64
 curl -fsSLO "$site/$v/bctl_${v}_${os}_${arch}.tar.gz"
 curl -fsSLO "$site/$v/SHA256SUMS"
 sha256sum --ignore-missing -c SHA256SUMS    # macOS: shasum -a 256 -c SHA256SUMS
-tar -xzf "bctl_${v}_${os}_${arch}.tar.gz" bctl
-install -m 755 bctl ~/.local/bin/bctl
+tar -xzf "bctl_${v}_${os}_${arch}.tar.gz" ostra
+install -m 755 ostra ~/.local/bin/ostra
 ```
 
 `SHA256SUMS` comes from the same site as the archives: it catches a corrupted download, not a compromised site. The GitHub release keeps the same archives and `SHA256SUMS` for people with access to the repository.
@@ -43,51 +45,51 @@ install -m 755 bctl ~/.local/bin/bctl
 ### `go install`
 
 ```bash
-go install github.com/ostrakon-app/ostrakon/api/cmd/bctl@main      # or @<commit>
+go install github.com/ostrakon-app/ostrakon/api/cmd/ostra@main      # or @<commit>
 ```
 
-Produces `bctl`. `@vX.Y.Z` does not resolve: the Go module lives in `api/`, so Go looks for tags named `api/vX.Y.Z` and the repo tags are plain `vX.Y.Z`. `install.sh` is the official path. Details: [features/bctl-release.md](../features/bctl-release.md).
+Produces `ostra`. `@vX.Y.Z` does not resolve: the Go module lives in `api/`, so Go looks for tags named `api/vX.Y.Z` and the repo tags are plain `vX.Y.Z`. `install.sh` is the official path. Details: [features/bctl-release.md](../features/bctl-release.md).
 
 ### Build from source
 
 ```bash
-cd api && make build-cli    # -> api/bin/bctl
+cd api && make build-cli    # -> api/bin/ostra
 # manual equivalent
-cd api && go build -o bin/bctl ./cmd/bctl
+cd api && go build -o bin/ostra ./cmd/ostra
 ```
 
-`build-cli` only exists in `api/Makefile`. It injects `main.Version` (`git describe --tags --always --dirty`), `main.Commit` and `main.BuildDate` through `-ldflags`. Without ldflags, `bctl version` falls back to the Go build info.
+`build-cli` only exists in `api/Makefile`. It injects `main.Version` (`git describe --tags --always --dirty`), `main.Commit` and `main.BuildDate` through `-ldflags`. Without ldflags, `ostra version` falls back to the Go build info.
 
 ### Shell completion
 
-`bctl completion` is the cobra built-in. Each subcommand prints its own loading instructions with `--help`.
+`ostra completion` is the cobra built-in. Each subcommand prints its own loading instructions with `--help`.
 
 ```bash
 # bash (needs the bash-completion package)
-source <(bctl completion bash)                                  # current session
-bctl completion bash > /etc/bash_completion.d/bctl              # Linux, every session
-bctl completion bash > "$(brew --prefix)/etc/bash_completion.d/bctl"   # macOS
+source <(ostra completion bash)                                  # current session
+ostra completion bash > /etc/bash_completion.d/ostra              # Linux, every session
+ostra completion bash > "$(brew --prefix)/etc/bash_completion.d/ostra"   # macOS
 
 # zsh
 echo "autoload -U compinit; compinit" >> ~/.zshrc               # once, if completion is not enabled yet
-source <(bctl completion zsh)                                   # current session
-bctl completion zsh > "${fpath[1]}/_bctl"                       # every session
+source <(ostra completion zsh)                                   # current session
+ostra completion zsh > "${fpath[1]}/_ostra"                       # every session
 
 # fish
-bctl completion fish | source                                   # current session
-bctl completion fish > ~/.config/fish/completions/bctl.fish     # every session
+ostra completion fish | source                                   # current session
+ostra completion fish > ~/.config/fish/completions/ostra.fish     # every session
 ```
 
-`--no-descriptions` drops the descriptions from the generated script. `bctl completion powershell` also exists.
+`--no-descriptions` drops the descriptions from the generated script. `ostra completion powershell` also exists.
 
 ## Updating
 
 ```bash
-bctl update            # install the version the site serves, prints vOLD -> vNEW
-bctl update --check    # only report; exit 10 when an update exists
+ostra update            # install the version the site serves, prints vOLD -> vNEW
+ostra update --check    # only report; exit 10 when an update exists
 ```
 
-`update` reads `<base>/latest/VERSION`, compares it with the running version (numerically: `v0.10.0` is newer than `v0.9.0`) and, when the site serves a newer one, downloads the archive for the current OS and architecture plus `SHA256SUMS`. The archive is checked against `SHA256SUMS` before anything is extracted, then only the `bctl` entry is written to a temporary file next to the binary and renamed over it (atomic). The downloaded binary is never run. Already up to date, or the site serving an older version than yours: it says so, exits 0 and changes nothing (no downgrade). Nothing runs in the background and no other command checks for updates.
+`update` reads `<base>/latest/VERSION`, compares it with the running version (numerically: `v0.10.0` is newer than `v0.9.0`) and, when the site serves a newer one, downloads the archive for the current OS and architecture plus `SHA256SUMS`. The archive is checked against `SHA256SUMS` before anything is extracted, then only the `ostra` entry is written to a temporary file next to the binary and renamed over it (atomic). The downloaded binary is never run. Already up to date, or the site serving an older version than yours: it says so, exits 0 and changes nothing (no downgrade). Nothing runs in the background and no other command checks for updates.
 
 | Flag | Default | Description |
 |------|---------|-------------|
@@ -102,33 +104,33 @@ bctl update --check    # only report; exit 10 when an update exists
 - **Safety.** A checksum mismatch, a missing `SHA256SUMS` entry, a truncated download or a corrupt archive leaves the current binary as it was. Every download is size-capped.
 - `-o json` prints `current`, `latest`, `update_available` and `updated`; `--quiet` prints nothing (use the exit code).
 
-[`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `bctl`. Only the version currently deployed is served, both ways.
+[`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `ostra`. Only the version currently deployed is served, both ways.
 
 ## Auth
 
-BeCounted uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
+Ostrakon uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
 
 ### Human flow (OSP to JWT)
 
 ```bash
-bctl register                 # POST /auth/register -> prints account ID + OSP
-bctl login --osp <osp>        # POST /auth/login -> stores the tokens
-bctl logout                   # removes the local tokens
-bctl logout --all             # POST /auth/logout-all, then removes the local tokens
+ostra register                 # POST /auth/register -> prints account ID + OSP
+ostra login --osp <osp>        # POST /auth/login -> stores the tokens
+ostra logout                   # removes the local tokens
+ostra logout --all             # POST /auth/logout-all, then removes the local tokens
 ```
 
-- `bctl logout --all` needs a login session (JWT): with an API key it fails locally, run `bctl login` first.
-- `bctl login` without `--osp` prompts for the OSP on stdin.
-- Tokens are written to `~/.config/bctl/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
+- `ostra logout --all` needs a login session (JWT): with an API key it fails locally, run `ostra login` first.
+- `ostra login` without `--osp` prompts for the OSP on stdin.
+- Tokens are written to `~/.config/ostra/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
 - `register` prints the OSP but **does not store it**: keep it, it is the only way back in.
-- **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `bctl login` again. API-key auth is never refreshed.
-- **JWT-only commands are checked locally.** `bctl auth rotate`, every `bctl api-keys` command and every `bctl panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
+- **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `ostra login` again. API-key auth is never refreshed.
+- **JWT-only commands are checked locally.** `ostra auth rotate`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
 
 ### Agent flow (API key)
 
 ```bash
 export BCTL_API_KEY=sk_...
-bctl triggers list
+ostra triggers list
 ```
 
 Key resolution, first match wins:
@@ -138,20 +140,20 @@ Key resolution, first match wins:
 3. env `BCTL_API_KEY`
 4. `api_key_file` of the config file (or env `BCTL_API_KEY_FILE`, which overrides it)
 5. `api_key` written by hand in the config file
-6. JWT tokens from `~/.config/bctl/auth.json`
+6. JWT tokens from `~/.config/ostra/auth.json`
 
 Header sent: `X-API-Key: <key>` for an API key, `Authorization: Bearer <token>` for a JWT. Prefer `--api-key-file` or the env over `--api-key`: argv is visible to other users of the machine. Key files may end with whitespace; an empty file is an error.
 
-### `bctl auth status`
+### `ostra auth status`
 
 Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), its source, token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json` (`method` and `source` fields).
 
 The method and source come from the same resolution as the requests (see the order above). Source for an API key: `flag` (`--api-key`), `file` (`--api-key-file`), `env` (`BCTL_API_KEY` or `BCTL_API_KEY_FILE`) or `config` (`api_key_file` or `api_key` in the config file). For JWT it is `login` (stored tokens); `none` has an empty source.
 
-### `bctl auth rotate`
+### `ostra auth rotate`
 
 ```bash
-bctl auth rotate              # POST /auth/rotate -> prints the new OSP
+ostra auth rotate              # POST /auth/rotate -> prints the new OSP
 ```
 
 Revokes every refresh token (the old OSP no longer logs in). Access tokens already issued stay valid until they expire (15 min max). `--quiet` prints the OSP only. JWT auth required.
@@ -244,31 +246,31 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 ## Commands
 
-`triggers create`, `groups create` and `tenants create` take the name as an optional positional argument (`bctl groups create Work --color ... --icon ...`). `--name` still works. Giving both with different values fails locally before any request; giving neither keeps the usual `required flag(s) "name" not set` error.
+`triggers create`, `groups create` and `tenants create` take the name as an optional positional argument (`ostra groups create Work --color ... --icon ...`). `--name` still works. Giving both with different values fails locally before any request; giving neither keeps the usual `required flag(s) "name" not set` error.
 
 ### Accounts
 
 | Command | Route | Description |
 |---------|-------|-------------|
-| `bctl register` | `POST /auth/register` | Creates an account, prints account ID + OSP |
-| `bctl login [--osp <osp>]` | `POST /auth/login` | OSP login, stores the tokens |
-| `bctl logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
-| `bctl auth status` | `GET /auth/me` | Account, plan, auth method and source, expiry, limits |
-| `bctl auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
-| `bctl account me` | `GET /auth/me` | ID, name (when set), plan, RPM, max triggers, retention, creation date |
-| `bctl account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
-| `bctl account set-name <name>` / `--clear` | `PATCH /auth/me` | Sets or clears the display name shown to tenant members (JWT only) |
+| `ostra register` | `POST /auth/register` | Creates an account, prints account ID + OSP |
+| `ostra login [--osp <osp>]` | `POST /auth/login` | OSP login, stores the tokens |
+| `ostra logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
+| `ostra auth status` | `GET /auth/me` | Account, plan, auth method and source, expiry, limits |
+| `ostra auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
+| `ostra account me` | `GET /auth/me` | ID, name (when set), plan, RPM, max triggers, retention, creation date |
+| `ostra account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
+| `ostra account set-name <name>` / `--clear` | `PATCH /auth/me` | Sets or clears the display name shown to tenant members (JWT only) |
 
 ### Triggers
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl triggers list` | `GET /triggers` | — |
-| `bctl triggers get <id>` | `GET /triggers/:id` | — |
-| `bctl triggers create [name]` | `POST /triggers` | the name, as the argument or `--name` (required), `--color`, `--description`, `--tags a,b` |
-| `bctl triggers update <id>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
-| `bctl triggers delete <id>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
-| `bctl triggers metadata <id>` | `GET /triggers/:id/metadata` | — |
+| `ostra triggers list` | `GET /triggers` | — |
+| `ostra triggers get <id>` | `GET /triggers/:id` | — |
+| `ostra triggers create [name]` | `POST /triggers` | the name, as the argument or `--name` (required), `--color`, `--description`, `--tags a,b` |
+| `ostra triggers update <id>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
+| `ostra triggers delete <id>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
+| `ostra triggers metadata <id>` | `GET /triggers/:id/metadata` | — |
 
 - `list` (table): ID truncated to 8 characters, Name, Events, Group.
 - A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
@@ -279,11 +281,11 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` and its flags |
-| `bctl events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
-| `bctl events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
-| `bctl events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>`, `--measure count\|sum:<key>` |
-| `bctl events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json`, `--events` |
+| `ostra events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` and its flags |
+| `ostra events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
+| `ostra events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
+| `ostra events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>`, `--measure count\|sum:<key>` |
+| `ostra events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json`, `--events` |
 
 The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:*`); reading events (and streaming one trigger) needs `trigger:stats:<id>`; streaming all triggers needs `trigger:stats:*`.
 
@@ -296,8 +298,8 @@ The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:
 - With no metadata at all the body is `{}`.
 
 ```bash
-bctl events send "$TRIGGER" --meta source=deploy --meta duration_ms=1840 --meta ok=true
-echo '{"source":"cron","n":3}' | bctl events send "$TRIGGER" --meta-json - --meta-str host=box
+ostra events send "$TRIGGER" --meta source=deploy --meta duration_ms=1840 --meta ok=true
+echo '{"source":"cron","n":3}' | ostra events send "$TRIGGER" --meta-json - --meta-str host=box
 ```
 
 #### Aliases
@@ -305,7 +307,7 @@ echo '{"source":"cron","n":3}' | bctl events send "$TRIGGER" --meta-json - --met
 The first argument is a UUID (used as is) or a slug resolved from:
 
 1. `--aliases-file <path>` (or `aliases_file` in the config): an object `{slug: uuid}`, JSON or YAML. It wins over the config file aliases.
-2. the `aliases` map of the config file, managed with `bctl config set alias.<slug> <uuid>` and `bctl config unset alias.<slug>`.
+2. the `aliases` map of the config file, managed with `ostra config set alias.<slug> <uuid>` and `ostra config unset alias.<slug>`.
 
 An unknown slug fails before any network call. A slug cannot look like a UUID, and its target must be a UUID.
 
@@ -313,21 +315,21 @@ An unknown slug fails before any network call. A slug cannot look like a UUID, a
 
 For fire-and-forget senders (a git hook, a shell function, a cron job): silent, always exit 0, sent in the background so the calling program is never slowed down.
 
-- Failures (non-2xx, timeout, unknown alias, bad input, even an unknown flag) are appended to `$XDG_STATE_HOME/bctl/failed.log` (default `~/.local/state/bctl/failed.log`, `0600`) and the log is capped to its last 200 lines. One line per failure: `<RFC3339 UTC> trigger=<id-or-alias> error=<message>`.
+- Failures (non-2xx, timeout, unknown alias, bad input, even an unknown flag) are appended to `$XDG_STATE_HOME/ostra/failed.log` (default `~/.local/state/ostra/failed.log`, `0600`) and the log is capped to its last 200 lines. One line per failure: `<RFC3339 UTC> trigger=<id-or-alias> error=<message>`.
 - Flags: `--fail-log <path>`, `--fail-log-max-lines <n>` (`0` = no cap). Config keys `fail_log`, `fail_log_max_lines`.
 - Metadata `host` (hostname) and `ts` (RFC3339 UTC) are added unless you provide them.
 - A body above 4096 bytes (`--max-body <n>`, config `max_body_bytes`; `0` = no cap) is replaced by `{"truncated": true, "original_bytes": <n>, "host": ..., "ts": ...}`.
 - `--sync`: same semantics, in the foreground. `--strict`: foreground with real exit codes (failures are still logged). `--sync` and `--strict` require `--hook`. `--hook` does not accept `--batch`.
-- Mechanism: the parent validates, resolves the alias and builds the body, then starts `bctl` again (hidden `--payload-stdin` flag) in a new session with the body on a pipe, and returns right away (a few milliseconds). `--api-key` reaches the child through its environment, never through argv. `--endpoint`, `--api-key-file`, `--timeout`, `--connect-timeout` and the log flags are forwarded.
+- Mechanism: the parent validates, resolves the alias and builds the body, then starts `ostra` again (hidden `--payload-stdin` flag) in a new session with the body on a pipe, and returns right away (a few milliseconds). `--api-key` reaches the child through its environment, never through argv. `--endpoint`, `--api-key-file`, `--timeout`, `--connect-timeout` and the log flags are forwarded.
 
 ```bash
-bctl events send pc-hit --hook --meta-str cmd="$cmd" --meta exit=$?
-echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --hook --strict
+ostra events send pc-hit --hook --meta-str cmd="$cmd" --meta exit=$?
+echo '{"k":"v"}' | ostra events send pc-hit --meta-json - --hook --strict
 ```
 
 #### Streaming (`events stream`)
 
-`bctl events stream [trigger-or-alias]` follows events live over SSE.
+`ostra events stream [trigger-or-alias]` follows events live over SSE.
 
 - No argument: `GET /events/stream`, every trigger the key can read stats on (needs `trigger:stats:*`). With an argument: `GET /events/stream/:id` (needs `trigger:stats:<id>`). Aliases resolve as in `events send`.
 - Auth: the same JWT or API key as the other commands, sent as headers (`Authorization` / `X-API-Key`), never in the URL. An expired JWT is refreshed before each connection.
@@ -336,14 +338,14 @@ echo '{"k":"v"}' | bctl events send pc-hit --meta-json - --hook --strict
 - `--events`: per-event stream (`?mode=events`) for debugging hooks and integrations, like `tail -f`. One line per event (`<time>  <trigger>  <k=v ...>`); with `--json`, the full event (`id`, `trigger_id`, `event_time`, `metadata`, `source`) as NDJSON. The server caps it per connection (`sse.event_stream_max_rate`, 100 events/s by default): above the cap events are dropped and `server dropped <n> events` goes to stderr (`-q` silences it); a connection that stays over the cap is closed and the client reconnects. Events sent in the instant you connect can be missed. Without `--events` the stream stays aggregated.
 - `connected` and `dropped` frames, heartbeats and comments are never printed as lines.
 - Reconnect: on a network drop, a server restart, HTTP 429 or 5xx, the delay doubles from 1 s to 30 s (reset after a connection that held 10 s). Notices go to stderr (`-q` silences them).
-- Last-Event-ID: the client sends it when the server has sent an `id:` (per-event streams do), but the BeCounted SSE handler ignores the header. Events emitted while disconnected are lost, not replayed.
+- Last-Event-ID: the client sends it when the server has sent an `id:` (per-event streams do), but the Ostrakon SSE handler ignores the header. Events emitted while disconnected are lost, not replayed.
 - Exit codes: Ctrl+C or SIGTERM exits 0; 401 exits 2 and 403 exits 3 with the server message, without retrying; other 4xx are not retried either. `--timeout` does not bound the stream (`--connect-timeout` still applies to each connection).
 - Limit: the connection cap per user is enforced server-side (503, retried).
 
 ```bash
-bctl events stream pc-hit
-bctl events stream --json | jq -r 'select(.type == "event") | .metadata'
-bctl events stream pc-hit --events --json | jq -c '{id, metadata}'
+ostra events stream pc-hit
+ostra events stream --json | jq -r 'select(.type == "event") | .metadata'
+ostra events stream pc-hit --events --json | jq -c '{id, metadata}'
 ```
 
 #### Reading
@@ -369,13 +371,13 @@ Batch output: `Accepted <n>/<total> events` (or JSON with `--output json`).
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl groups list` | `GET /groups` | — |
-| `bctl groups get <id>` | `GET /groups/:id` | — |
-| `bctl groups create [name]` | `POST /groups` | the name (argument or `--name`), `--color`, `--icon` (all required) |
-| `bctl groups update <id>` | `PATCH /groups/:id` | `--name`, `--color`, `--icon` |
-| `bctl groups delete <id>` | `DELETE /groups/:id` | `--force` |
-| `bctl groups triggers <id>` | `GET /groups/:id/triggers` | — |
-| `bctl groups stats <id>` | `GET /groups/:id/stats` | `--from`, `--to`, `--interval <dur>` |
+| `ostra groups list` | `GET /groups` | — |
+| `ostra groups get <id>` | `GET /groups/:id` | — |
+| `ostra groups create [name]` | `POST /groups` | the name (argument or `--name`), `--color`, `--icon` (all required) |
+| `ostra groups update <id>` | `PATCH /groups/:id` | `--name`, `--color`, `--icon` |
+| `ostra groups delete <id>` | `DELETE /groups/:id` | `--force` |
+| `ostra groups triggers <id>` | `GET /groups/:id/triggers` | — |
+| `ostra groups stats <id>` | `GET /groups/:id/stats` | `--from`, `--to`, `--interval <dur>` |
 
 - `list` (table): ID (8 chars), Name, Color, Icon, Triggers, Events.
 - `groups update` needs at least one flag.
@@ -386,20 +388,20 @@ Routes under `/tenants`, JWT or API key (each route checks its scope or the role
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl tenants list` | `GET /tenants` | — |
-| `bctl tenants get <id>` | `GET /tenants/:id` | — |
-| `bctl tenants create [name]` | `POST /tenants` | the name, as the argument or `--name` (required), `--slug`, `--description`, `--color` |
-| `bctl tenants update <id>` | `PATCH /tenants/:id` | `--name`, `--description`, `--color` |
-| `bctl tenants delete <id>` | `DELETE /tenants/:id` | `--yes` / `-y` (skip confirmation), `--transfer-triggers` |
-| `bctl tenants leave <tenant>` | `POST /tenants/:id/leave` | — |
-| `bctl tenants members list <tenant>` | `GET /tenants/:id/members` | — |
-| `bctl tenants members set-role <tenant> <member> <role>` | `PATCH /tenants/:id/members/:mid` | — |
-| `bctl tenants members remove <tenant> <member>` | `DELETE /tenants/:id/members/:mid` | — |
-| `bctl tenants invitations list <tenant>` | `GET /tenants/:id/invitations` | — |
-| `bctl tenants invitations create <tenant>` | `POST /tenants/:id/invitations` | `--role` (admin, member, viewer; default member), `--expires-in <hours>` (default 168) |
-| `bctl tenants invitations revoke <tenant> <invitation>` | `DELETE /tenants/:id/invitations/:iid` | — |
-| `bctl tenants invitations show <token>` | `GET /tenants/invitations/:token` | — |
-| `bctl tenants invitations accept <token>` | `POST /tenants/invitations/:token/accept` | — |
+| `ostra tenants list` | `GET /tenants` | — |
+| `ostra tenants get <id>` | `GET /tenants/:id` | — |
+| `ostra tenants create [name]` | `POST /tenants` | the name, as the argument or `--name` (required), `--slug`, `--description`, `--color` |
+| `ostra tenants update <id>` | `PATCH /tenants/:id` | `--name`, `--description`, `--color` |
+| `ostra tenants delete <id>` | `DELETE /tenants/:id` | `--yes` / `-y` (skip confirmation), `--transfer-triggers` |
+| `ostra tenants leave <tenant>` | `POST /tenants/:id/leave` | — |
+| `ostra tenants members list <tenant>` | `GET /tenants/:id/members` | — |
+| `ostra tenants members set-role <tenant> <member> <role>` | `PATCH /tenants/:id/members/:mid` | — |
+| `ostra tenants members remove <tenant> <member>` | `DELETE /tenants/:id/members/:mid` | — |
+| `ostra tenants invitations list <tenant>` | `GET /tenants/:id/invitations` | — |
+| `ostra tenants invitations create <tenant>` | `POST /tenants/:id/invitations` | `--role` (admin, member, viewer; default member), `--expires-in <hours>` (default 168) |
+| `ostra tenants invitations revoke <tenant> <invitation>` | `DELETE /tenants/:id/invitations/:iid` | — |
+| `ostra tenants invitations show <token>` | `GET /tenants/invitations/:token` | — |
+| `ostra tenants invitations accept <token>` | `POST /tenants/invitations/:token/accept` | — |
 
 - `<member>` is the **member ID** (first column of `members list`), not the account ID. Roles are `admin`, `member`, `viewer`; the owner cannot be changed, removed or leave.
 - `delete` is owner-only and always asks `[y/N]` on stdin unless `--yes` is given (an unanswered prompt cancels, exit 0, nothing is sent). Without `--transfer-triggers` the tenant's triggers are deleted with their events; with it they move to your personal account (409 `trigger_name_conflict` if a name is already taken there).
@@ -411,31 +413,31 @@ Routes under `/tenants`, JWT or API key (each route checks its scope or the role
 
 ### Panes
 
-Explore panes (saved charts of a trigger or a group). The routes are **JWT-only**: with an API key every `panes` command fails locally before any request, exit 3, `panes require a login session (bctl auth login), API keys are not accepted`.
+Explore panes (saved charts of a trigger or a group). The routes are **JWT-only**: with an API key every `panes` command fails locally before any request, exit 3, `panes require a login session (ostra auth login), API keys are not accepted`.
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl panes list` | `GET /panes` | — |
-| `bctl panes list --trigger <id>` | `GET /triggers/:id/panes` | — |
-| `bctl panes list --group <id>` | `GET /groups/:id/panes` | — |
-| `bctl panes create` | `POST /panes` | `--trigger <id>` or `--group <id>` (exactly one), `--name`, `--viz`, `--dimension`, `--interval` (required), `--cross`, `--range`, `--filters '<json>'` |
-| `bctl panes update <id>` | `PATCH /panes/:id` | `--name`, `--width half\|full`, `--viz`, `--dimension`, `--cross`, `--range`, `--interval`, `--filters` |
-| `bctl panes delete <id>` | `DELETE /panes/:id` | — |
+| `ostra panes list` | `GET /panes` | — |
+| `ostra panes list --trigger <id>` | `GET /triggers/:id/panes` | — |
+| `ostra panes list --group <id>` | `GET /groups/:id/panes` | — |
+| `ostra panes create` | `POST /panes` | `--trigger <id>` or `--group <id>` (exactly one), `--name`, `--viz`, `--dimension`, `--interval` (required), `--cross`, `--range`, `--filters '<json>'` |
+| `ostra panes update <id>` | `PATCH /panes/:id` | `--name`, `--width half\|full`, `--viz`, `--dimension`, `--cross`, `--range`, `--interval`, `--filters` |
+| `ostra panes delete <id>` | `DELETE /panes/:id` | — |
 
 - `list` (table) ends with a `<n> pane(s)` line; `--trigger` and `--group` are mutually exclusive.
 - Config flags map onto the pane `config` (`viz`, `dimension`, `cross`, `range`, `interval`, `filters`); `--filters` takes a JSON object. `viz`: `heatmap`, `punchcard`, `map`, `bars`, `donut`, `cols`, `line`, `table`, `stack`. `interval`: `1m`, `5m`, `30m`, `1h`, `6h`, `1d`. `range`: `1h`, `6h`, `24h`, `7d`, `30d`, or empty to follow the page.
 - The API replaces the whole config on update: when a config flag is passed, `update` first reads the pane (`GET /panes`) and sends its config back with your changes, so unchanged fields stay. `--cross ""` clears the cross dimension.
-- Reordering panes (`PUT .../panes/order`) is not in bctl.
+- Reordering panes (`PUT .../panes/order`) is not in ostra.
 
 ### API keys
 
-All three commands need JWT auth (`bctl login`).
+All three commands need JWT auth (`ostra login`).
 
 | Command | Route | Flags |
 |---------|-------|-------|
-| `bctl api-keys list` | `GET /keys` | — |
-| `bctl api-keys create` | `POST /keys` | `--name`, `--scopes` (both required) |
-| `bctl api-keys revoke <id>` | `DELETE /keys/:id` | — |
+| `ostra api-keys list` | `GET /keys` | — |
+| `ostra api-keys create` | `POST /keys` | `--name`, `--scopes` (both required) |
+| `ostra api-keys revoke <id>` | `DELETE /keys/:id` | — |
 
 - Scopes are comma-separated, API format (`trigger:hit:*,trigger:stats:*`).
 - `create` prints the key once; `--quiet` prints only the key.
@@ -444,26 +446,26 @@ All three commands need JWT auth (`bctl login`).
 
 | Command | Description |
 |---------|-------------|
-| `bctl config set <key> <value>` | Writes a value (see keys below) |
-| `bctl config unset <key>` | Removes an alias, or resets a key to its default |
-| `bctl config get <key>` | Reads a value (raw output, ignores `--output`) |
-| `bctl config list` | Prints the whole config (table, JSON or CSV) |
+| `ostra config set <key> <value>` | Writes a value (see keys below) |
+| `ostra config unset <key>` | Removes an alias, or resets a key to its default |
+| `ostra config get <key>` | Reads a value (raw output, ignores `--output`) |
+| `ostra config list` | Prints the whole config (table, JSON or CSV) |
 
 `set` and `unset` edit the file only: env vars and flags do not leak into it. `get` and `list` show the effective values (env and flags applied).
 
 ### Version
 
 ```bash
-bctl version                  # version only (terminal)
-bctl version --output json    # {"data": {"version": "...", "commit": "...", "build_date": "..."}}
-bctl version --quiet          # version only
+ostra version                  # version only (terminal)
+ostra version --output json    # {"data": {"version": "...", "commit": "...", "build_date": "..."}}
+ostra version --quiet          # version only
 ```
 
 The version comes from `main.Version` (set at build with `-ldflags`, `dev` otherwise). When it is `dev`, the module version and `vcs.revision` / `vcs.time` of the Go build info fill in; `unknown` if nothing is available.
 
 ### Completion
 
-`bctl completion bash|zsh|fish|powershell`, see [Shell completion](#shell-completion).
+`ostra completion bash|zsh|fish|powershell`, see [Shell completion](#shell-completion).
 
 ## PATCH semantics
 
@@ -483,7 +485,7 @@ Fields: `name`, `color`, `description`, `group` (as `group_id`), `tags` (empty b
 
 ## Config file
 
-Path: `~/.config/bctl/config.yaml` (`0600`, tightened on every write).
+Path: `~/.config/ostra/config.yaml` (`0600`, tightened on every write).
 
 ```yaml
 endpoint: https://ostrakon.dev/api/v1
@@ -498,7 +500,7 @@ Order of precedence: CLI flag, then `BCTL_*` env var, then file, then default.
 
 ### Keys
 
-Settable with `bctl config set <key> <value>`; `unset` restores the default.
+Settable with `ostra config set <key> <value>`; `unset` restores the default.
 
 | Key | Default | Role |
 |-----|---------|------|
@@ -508,7 +510,7 @@ Settable with `bctl config set <key> <value>`; `unset` restores the default.
 | `connect_timeout` | `5s` | Connect timeout |
 | `api_key_file` | — | File holding the API key |
 | `aliases_file` | — | `{slug: uuid}` file, JSON or YAML |
-| `fail_log` | `$XDG_STATE_HOME/bctl/failed.log` | Hook failure log path |
+| `fail_log` | `$XDG_STATE_HOME/ostra/failed.log` | Hook failure log path |
 | `fail_log_max_lines` | `200` | Failure log cap (`0` = none) |
 | `max_body_bytes` | `4096` | Hook body cap (`0` = none) |
 | `alias.<slug>` | — | Trigger alias (value is a UUID) |
