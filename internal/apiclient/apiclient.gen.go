@@ -11793,6 +11793,8 @@ type PostAuthRegisterResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *DtoRegisterResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *DtoErrorResponse
 }
@@ -11800,6 +11802,11 @@ type PostAuthRegisterResponse struct {
 // GetJSON201 returns the response for an HTTP 201 `application/json` response
 func (r PostAuthRegisterResponse) GetJSON201() *DtoRegisterResponse {
 	return r.JSON201
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthRegisterResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -19505,6 +19512,13 @@ func ParsePostAuthRegisterResponse(rsp *http.Response) (*PostAuthRegisterRespons
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest DtoErrorResponse
