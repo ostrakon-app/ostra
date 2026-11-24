@@ -43,7 +43,7 @@ install -m 755 bctl ~/.local/bin/bctl
 ### `go install`
 
 ```bash
-go install github.com/hokanosekai/becounted/api/cmd/bctl@main      # or @<commit>
+go install github.com/ostrakon-app/ostrakon/api/cmd/bctl@main      # or @<commit>
 ```
 
 Produces `bctl`. `@vX.Y.Z` does not resolve: the Go module lives in `api/`, so Go looks for tags named `api/vX.Y.Z` and the repo tags are plain `vX.Y.Z`. `install.sh` is the official path. Details: [features/bctl-release.md](../features/bctl-release.md).

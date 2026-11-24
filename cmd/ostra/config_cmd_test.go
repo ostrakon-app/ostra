@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/hokanosekai/becounted/api/internal/cli/config"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
 )
 
 // fileConfig is a config file where every key differs from the defaults, so a

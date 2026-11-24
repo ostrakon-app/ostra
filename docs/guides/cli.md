@@ -20,7 +20,7 @@ Other ways:
 
 - **Manual download**: archives `bctl_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` under `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` gives the deployed version; the links are also in Settings > About). Verify with `sha256sum --ignore-missing -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` comes from the same site as the archives: it detects a corrupted file, not a compromised site.
 - **Older version**: only the deployed version is served. Older ones are in the GitHub releases for people with access to the repository, otherwise `go install`.
-- **Go**: `go install github.com/hokanosekai/becounted/api/cmd/bctl@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
+- **Go**: `go install github.com/ostrakon-app/ostrakon/api/cmd/bctl@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
 
 ### Update bctl
 

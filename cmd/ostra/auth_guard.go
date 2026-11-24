@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/hokanosekai/becounted/api/internal/cli/client"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 )
 
 const (

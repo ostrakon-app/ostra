@@ -17,9 +17,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/hokanosekai/becounted/api/internal/adapter/api/dto"
-	"github.com/hokanosekai/becounted/api/internal/cli/client"
-	"github.com/hokanosekai/becounted/api/internal/cli/stream"
+	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/stream"
 )
 
 var eventsStreamJSON, eventsStreamEvents bool

@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/hokanosekai/becounted/api/internal/cli/output"
-	"github.com/hokanosekai/becounted/api/internal/cli/update"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/update"
 )
 
 // exitUpdateAvailable is the exit code of `update --check` when a newer

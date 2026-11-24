@@ -7,10 +7,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hokanosekai/becounted/api/internal/cli/client"
-	"github.com/hokanosekai/becounted/api/internal/cli/config"
-	"github.com/hokanosekai/becounted/api/internal/cli/faillog"
-	"github.com/hokanosekai/becounted/api/internal/cli/output"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
 // Version, Commit and BuildDate are set at build time via -ldflags. When Version

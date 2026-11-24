@@ -30,7 +30,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hokanosekai/becounted/api/internal/cli/client"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
 )
 
 // DefaultBaseURL is the root of the downloads, the same default as install.sh.

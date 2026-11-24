@@ -9,9 +9,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
-	"github.com/hokanosekai/becounted/api/internal/adapter/api/dto"
-	"github.com/hokanosekai/becounted/api/internal/cli/output"
-	"github.com/hokanosekai/becounted/api/internal/core/domain"
+	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostrakon/api/internal/core/domain"
 )
 
 // panesAuthMessage is the local error of every panes command run with an API

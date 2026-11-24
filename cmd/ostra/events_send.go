@@ -13,10 +13,10 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/hokanosekai/becounted/api/internal/adapter/api/dto"
-	"github.com/hokanosekai/becounted/api/internal/cli/client"
-	"github.com/hokanosekai/becounted/api/internal/cli/faillog"
-	"github.com/hokanosekai/becounted/api/internal/cli/output"
+	"github.com/ostrakon-app/ostrakon/api/internal/adapter/api/dto"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 )
 
 var (
