@@ -60,7 +60,8 @@ jobs:
           test "$(wc -l < SHA256SUMS)" -eq 4
           sha256sum -c SHA256SUMS
           tar -xzf bctl_v0.0.0-ci_linux_amd64.tar.gz
-          ./bctl version --quiet | grep -qx v0.0.0-ci
+          ./ostra version --quiet | grep -qx v0.0.0-ci
+          ./bctl version --quiet 2>/dev/null | grep -qx v0.0.0-ci
 
       - name: Test install.sh against the archives
         run: scripts/test-install.sh v0.0.0-ci dist

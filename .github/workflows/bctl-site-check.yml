@@ -34,8 +34,8 @@ env:
   VERSION: v0.0.0-ci
   # Image tag and container name carry the run id: the runner VM has one Docker daemon
   # shared by every job, so two runs (two PRs) must not share a name (docs/ci.md).
-  IMAGE: becounted-web:bctl-ci-${{ github.run_id }}-${{ github.run_attempt }}
-  CONTAINER: becounted-web-ci-${{ github.run_id }}-${{ github.run_attempt }}
+  IMAGE: ostrakon-web:bctl-ci-${{ github.run_id }}-${{ github.run_attempt }}
+  CONTAINER: ostrakon-web-ci-${{ github.run_id }}-${{ github.run_attempt }}
 
 jobs:
   bctl-site:
