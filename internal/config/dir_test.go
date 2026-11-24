@@ -90,3 +90,16 @@ func TestFilePathFallsBackForAuthJSON(t *testing.T) {
 	assert.Equal(t, legacy, config.FilePath("auth.json"))
 	assert.Contains(t, notice.String(), "auth.json")
 }
+
+func TestFilePathResolvesEachFileIndependently(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	captureNotice(t)
+	newConfig := filepath.Join(home, ".config", "ostra", "config.yaml")
+	legacyAuth := filepath.Join(home, ".config", "bctl", "auth.json")
+	writeFile(t, newConfig, "endpoint: https://new.example/api/v1\n")
+	writeFile(t, legacyAuth, "{}")
+
+	assert.Equal(t, newConfig, config.FilePath("config.yaml"))
+	assert.Equal(t, legacyAuth, config.FilePath("auth.json"))
+}
