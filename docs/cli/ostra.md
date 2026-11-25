@@ -572,3 +572,7 @@ make -C api gen-client  # docs/openapi.json -> api/internal/cli/apiclient/apicli
 ### License
 
 `api/cmd/ostra/LICENSE` is the MIT license of the future `ostra` repository. It has no effect while `ostra` lives in this AGPL monorepo, see `api/cmd/ostra/README.md`.
+
+### Generate the command reference
+
+Release tooling only (hidden from `--help`). `ostra docs --dir out` writes one Markdown page per command to `out/`, named `ostra_<cmd>_<sub>.md`, with a `title`/`description` frontmatter and relative `SEE ALSO` links. `--dir` is required, nothing is written to the current directory by default. The output has no date and no machine-dependent value, and it needs no endpoint, config or network.

@@ -39,7 +39,7 @@ var (
 
 var rootCmd = &cobra.Command{
 	Use:   "ostra",
-	Short: "Ostrakon CLI — manage triggers, events, and stats",
+	Short: "Ostrakon CLI: manage triggers, events, and stats",
 	Long:  "ostra is the command-line client for Ostrakon event tracking.",
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		// set/unset edit the file only: env, flags and the key file do not
@@ -147,14 +147,14 @@ func init() {
 }
 
 // needsEndpoint reports whether cmd sends a request to the API. version, help,
-// completion, config and the local `logout` work without an endpoint.
+// completion, config, docs and the local `logout` work without an endpoint.
 func needsEndpoint(cmd *cobra.Command) bool {
 	if cmd == logoutCmd {
 		return logoutAll
 	}
 	for c := cmd; c != nil; c = c.Parent() {
 		switch c {
-		case versionCmd, configCmd:
+		case versionCmd, configCmd, docsCmd:
 			return false
 		}
 		switch c.Name() {
