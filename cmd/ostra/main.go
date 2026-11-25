@@ -57,9 +57,6 @@ func run(args []string) (code int) {
 	hook, strict := hookMode(args)
 	swallow := hook && !strict
 	if swallow {
-		defer config.SetWarnOutput(config.SetWarnOutput(io.Discard))
-	}
-	if swallow {
 		defer func() {
 			if r := recover(); r != nil {
 				logHookFailure(args, fmt.Errorf("panic: %v", r))

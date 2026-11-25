@@ -127,8 +127,7 @@ func (c *Config) Save() error {
 	return c.SaveTo(DefaultPath())
 }
 
-// ApplyEnv overrides config values from OSTRA_* environment variables, with
-// BCTL_* as a deprecated fallback.
+// ApplyEnv overrides config values from OSTRA_* environment variables.
 func (c *Config) ApplyEnv() error {
 	if v := Getenv("ENDPOINT"); v != "" {
 		c.Endpoint = v

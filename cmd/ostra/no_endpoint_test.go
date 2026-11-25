@@ -8,14 +8,14 @@ import (
 )
 
 // noEndpointEnv makes the environment hermetic: an empty HOME (no config file)
-// and no endpoint from the environment, flags or BCTL_ fallback.
+// and no endpoint from the environment or flags.
 func noEndpointEnv(t *testing.T) {
 	t.Helper()
 	resetRootFlags(t)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CONFIG_HOME", "")
-	t.Setenv("BCTL_ENDPOINT", "")
-	t.Setenv("BCTL_API_KEY", "")
+	t.Setenv("OSTRA_ENDPOINT", "")
+	t.Setenv("OSTRA_API_KEY", "")
 }
 
 func TestRun_NoEndpointFailsWithHowToSetIt(t *testing.T) {

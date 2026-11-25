@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"strings"
 	"sync"
 	"testing"
 
@@ -16,14 +15,7 @@ import (
 
 // TestMain turns the API version check off: it adds a /system/info request that
 // the tests of the other commands do not expect. The version tests turn it on.
-// It also drops any BCTL_* variable of the caller: they are a fallback for the
-// OSTRA_* ones, so an exported BCTL_API_KEY would leak into the tests.
 func TestMain(m *testing.M) {
-	for _, kv := range os.Environ() {
-		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "BCTL_") {
-			os.Unsetenv(name)
-		}
-	}
 	os.Setenv("OSTRA_NO_VERSION_CHECK", "1")
 	os.Exit(m.Run())
 }
