@@ -112,9 +112,9 @@ func resetRootFlags(t *testing.T) {
 	flagQuiet = false
 	resetFlagSet(rootCmd)
 
-	t.Setenv("BCTL_ENDPOINT", "")
-	t.Setenv("BCTL_OUTPUT", "")
-	t.Setenv("BCTL_API_KEY", "")
+	t.Setenv("OSTRA_ENDPOINT", "")
+	t.Setenv("OSTRA_OUTPUT", "")
+	t.Setenv("OSTRA_API_KEY", "")
 }
 
 // captureStdout runs fn while redirecting os.Stdout to a buffer, returning

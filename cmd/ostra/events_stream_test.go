@@ -74,8 +74,8 @@ func newStreamEnv(t *testing.T, status int) (*streamServer, context.Context, con
 		}
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("BCTL_ENDPOINT", srv.URL)
-	t.Setenv("BCTL_API_KEY", "sk_test")
+	t.Setenv("OSTRA_ENDPOINT", srv.URL)
+	t.Setenv("OSTRA_API_KEY", "sk_test")
 	return s, ctx, cancel
 }
 

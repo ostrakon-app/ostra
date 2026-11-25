@@ -161,12 +161,12 @@ func newExitError(code int, errCode, message string) error {
 const (
 	keySourceFlag   = "flag"   // --api-key
 	keySourceFile   = "file"   // --api-key-file
-	keySourceEnv    = "env"    // BCTL_API_KEY or BCTL_API_KEY_FILE
+	keySourceEnv    = "env"    // OSTRA_API_KEY or OSTRA_API_KEY_FILE
 	keySourceConfig = "config" // api_key_file or api_key in the config file
 )
 
-// resolveAPIKey picks the API key: --api-key, --api-key-file, BCTL_API_KEY,
-// api_key_file (config or BCTL_API_KEY_FILE), then api_key in the config file.
+// resolveAPIKey picks the API key: --api-key, --api-key-file, OSTRA_API_KEY,
+// api_key_file (config or OSTRA_API_KEY_FILE), then api_key in the config file.
 // It returns the key and its source, or "" when none is set (JWT auth then applies).
 func resolveAPIKey() (string, string, error) {
 	if flagAPIKey != "" {
@@ -181,7 +181,7 @@ func resolveAPIKey() (string, string, error) {
 	}
 	if cfg.APIKeyFile != "" {
 		source := keySourceConfig
-		if os.Getenv("BCTL_API_KEY_FILE") != "" {
+		if config.Getenv("API_KEY_FILE") != "" {
 			source = keySourceEnv
 		}
 		key, err := readKeyFile(cfg.APIKeyFile)

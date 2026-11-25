@@ -31,8 +31,8 @@ func TestGroupsUpdate_IconCannotBeCleared(t *testing.T) {
 			_, _ = w.Write([]byte(`{"id":"` + groupID + `","name":"g","color":"#fff","icon":"folder"}`))
 		}))
 		t.Cleanup(srv.Close)
-		t.Setenv("BCTL_ENDPOINT", srv.URL)
-		t.Setenv("BCTL_API_KEY", "sk_test")
+		t.Setenv("OSTRA_ENDPOINT", srv.URL)
+		t.Setenv("OSTRA_API_KEY", "sk_test")
 
 		rootCmd.SetArgs(append([]string{"groups", "update", groupID}, args...))
 		captureStdout(t, func() { err = rootCmd.Execute() })

@@ -61,11 +61,11 @@ func runAgainstStub(t *testing.T, mode authMode, stdinData string, reply func(r 
 		_, _ = w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("BCTL_ENDPOINT", srv.URL)
+	t.Setenv("OSTRA_ENDPOINT", srv.URL)
 
 	switch mode {
 	case authAPIKey:
-		t.Setenv("BCTL_API_KEY", "sk_test")
+		t.Setenv("OSTRA_API_KEY", "sk_test")
 	case authJWT:
 		require.NoError(t, client.NewTokenStore(client.DefaultTokenPath()).Save(&client.Tokens{
 			AccessToken:  "jwt-token",

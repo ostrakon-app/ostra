@@ -97,7 +97,7 @@ ostra update --check    # only report; exit 10 when an update exists
 | `--version` | — | Install this version. It must be the one the site currently serves, anything else is refused (older versions: GitHub release for repository members, or `go install`) |
 | `--force` | `false` | Update a dev build; reinstall the served version even when it is not newer |
 
-- **Base URL.** `BCTL_BASE_URL` (default `https://ostrakon.dev/bctl`, same as `install.sh`): the root of the downloads, a trailing slash is fine. It does not depend on `--endpoint` or `BCTL_ENDPOINT`, and there is no config key. `--timeout` and `--connect-timeout` apply (the archive gets at least two minutes). No API key or token is read or sent: `update` works with no config at all.
+- **Base URL.** `OSTRA_BASE_URL` (default `https://ostrakon.dev/bctl`, same as `install.sh`): the root of the downloads, a trailing slash is fine. It does not depend on `--endpoint` or `OSTRA_ENDPOINT`, and there is no config key. `--timeout` and `--connect-timeout` apply (the archive gets at least two minutes). No API key or token is read or sent: `update` works with no config at all.
 - **Dev builds.** A release build is exactly `vMAJOR.MINOR.PATCH`. A build with version `dev`, empty, `git describe` output (`v0.7.0-3-gabcdef-dirty`) or a Go pseudo-version refuses to update unless `--force`.
 - **What is replaced.** The real file behind `os.Executable()` (symlinks resolved), keeping its mode.
 - **Unwritable location.** When the directory of the binary refuses a new file (system path, package manager), nothing is downloaded or modified and the error says to re-run the install script (`curl -fsSL https://ostrakon.dev/install.sh | sh`) or to use `sudo` / your package manager.
@@ -129,7 +129,7 @@ ostra logout --all             # POST /auth/logout-all, then removes the local t
 ### Agent flow (API key)
 
 ```bash
-export BCTL_API_KEY=sk_...
+export OSTRA_API_KEY=sk_...
 ostra triggers list
 ```
 
@@ -137,8 +137,8 @@ Key resolution, first match wins:
 
 1. `--api-key <key>`
 2. `--api-key-file <path>`
-3. env `BCTL_API_KEY`
-4. `api_key_file` of the config file (or env `BCTL_API_KEY_FILE`, which overrides it)
+3. env `OSTRA_API_KEY`
+4. `api_key_file` of the config file (or env `OSTRA_API_KEY_FILE`, which overrides it)
 5. `api_key` written by hand in the config file
 6. JWT tokens from `~/.config/ostra/auth.json`
 
@@ -148,7 +148,7 @@ Header sent: `X-API-Key: <key>` for an API key, `Authorization: Bearer <token>` 
 
 Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), its source, token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json` (`method` and `source` fields).
 
-The method and source come from the same resolution as the requests (see the order above). Source for an API key: `flag` (`--api-key`), `file` (`--api-key-file`), `env` (`BCTL_API_KEY` or `BCTL_API_KEY_FILE`) or `config` (`api_key_file` or `api_key` in the config file). For JWT it is `login` (stored tokens); `none` has an empty source.
+The method and source come from the same resolution as the requests (see the order above). Source for an API key: `flag` (`--api-key`), `file` (`--api-key-file`), `env` (`OSTRA_API_KEY` or `OSTRA_API_KEY_FILE`) or `config` (`api_key_file` or `api_key` in the config file). For JWT it is `login` (stored tokens); `none` has an empty source.
 
 ### `ostra auth rotate`
 
@@ -176,7 +176,7 @@ Durations use Go syntax (`500ms`, `3s`, `1m`). A negative value is rejected.
 
 ### Format resolution
 
-Order: `--output`, then `output` from the config file or `BCTL_OUTPUT`, then TTY detection.
+Order: `--output`, then `output` from the config file or `OSTRA_OUTPUT`, then TTY detection.
 
 - stdout is a terminal: `table`
 - stdout is a pipe or a file: `json`
@@ -187,7 +187,7 @@ An unknown `--output` value is not rejected: commands that render tables print t
 
 CSV exists for tabular commands only: `triggers list`, `triggers metadata`, `events list`, `events stats`, `groups list`, `groups triggers`, `groups stats`, `tenants list`, `tenants members list`, `tenants invitations list`, `panes list`, `api-keys list`, `account usage`, `config list`.
 
-Any other command fails with `csv output is not supported for this command` (exit 1) instead of silently printing a table. This applies whether csv comes from `--output`, the config file or `BCTL_OUTPUT`.
+Any other command fails with `csv output is not supported for this command` (exit 1) instead of silently printing a table. This applies whether csv comes from `--output`, the config file or `OSTRA_OUTPUT`.
 
 ### JSON envelope
 
@@ -496,7 +496,7 @@ aliases:
   pc-hit: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
-Order of precedence: CLI flag, then `BCTL_*` env var, then file, then default.
+Order of precedence: CLI flag, then `OSTRA_*` env var, then file, then default. The old `BCTL_*` names are still read when the `OSTRA_*` one is unset or empty, and print a deprecation notice on stderr (once per variable).
 
 ### Keys
 
@@ -521,12 +521,12 @@ Settable with `ostra config set <key> <value>`; `unset` restores the default.
 
 | Variable | Flag | Config key | Default |
 |----------|------|------------|---------|
-| `BCTL_ENDPOINT` | `--endpoint` | `endpoint` | `https://ostrakon.dev/api/v1` |
-| `BCTL_TIMEOUT` | `--timeout` | `timeout` | `10s` |
-| `BCTL_CONNECT_TIMEOUT` | `--connect-timeout` | `connect_timeout` | `5s` |
-| `BCTL_API_KEY_FILE` | `--api-key-file` | `api_key_file` | — |
-| `BCTL_OUTPUT` | `--output` | `output` | auto (TTY) |
-| `BCTL_API_KEY` | `--api-key` | — | — (never persisted) |
+| `OSTRA_ENDPOINT` | `--endpoint` | `endpoint` | `https://ostrakon.dev/api/v1` |
+| `OSTRA_TIMEOUT` | `--timeout` | `timeout` | `10s` |
+| `OSTRA_CONNECT_TIMEOUT` | `--connect-timeout` | `connect_timeout` | `5s` |
+| `OSTRA_API_KEY_FILE` | `--api-key-file` | `api_key_file` | — |
+| `OSTRA_OUTPUT` | `--output` | `output` | auto (TTY) |
+| `OSTRA_API_KEY` | `--api-key` | — | — (never persisted) |
 
 `XDG_STATE_HOME` moves the failure log. The install script has its own variables, see [Install script](#install-script).
 
@@ -557,7 +557,7 @@ make -C api gen-client  # docs/openapi.json -> api/internal/cli/apiclient/apicli
 
 ### Minimum API version
 
-`minAPIVersion` (`api/cmd/ostra/apiversion.go`) is the oldest API this `ostra` supports. After a command that sent a request, `ostra` reads `version` from `GET /system/info` (at most once per 24h and endpoint, cached in `~/.config/ostra/api-version-check.json`, 2s timeout) and prints a warning on stderr when it is older. It never blocks or fails a command: auth errors, network errors, dev builds (`version` not semver), `events send --hook` and `BCTL_NO_VERSION_CHECK=1` are silent. Raise `minAPIVersion` when a command starts relying on something a release introduced.
+`minAPIVersion` (`api/cmd/ostra/apiversion.go`) is the oldest API this `ostra` supports. After a command that sent a request, `ostra` reads `version` from `GET /system/info` (at most once per 24h and endpoint, cached in `~/.config/ostra/api-version-check.json`, 2s timeout) and prints a warning on stderr when it is older. It never blocks or fails a command: auth errors, network errors, dev builds (`version` not semver), `events send --hook` and `OSTRA_NO_VERSION_CHECK=1` are silent. Raise `minAPIVersion` when a command starts relying on something a release introduced.
 
 ### Smoke test against a real API
 

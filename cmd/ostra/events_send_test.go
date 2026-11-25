@@ -78,8 +78,8 @@ func newSendEnv(t *testing.T, status int, delay time.Duration) (*recorder, strin
 	}))
 	t.Cleanup(srv.Close)
 
-	t.Setenv("BCTL_ENDPOINT", srv.URL)
-	t.Setenv("BCTL_API_KEY", "sk_test")
+	t.Setenv("OSTRA_ENDPOINT", srv.URL)
+	t.Setenv("OSTRA_API_KEY", "sk_test")
 	return rec, filepath.Join(os.Getenv("XDG_STATE_HOME"), "ostra", "failed.log")
 }
 
@@ -90,8 +90,8 @@ func resetSendState(t *testing.T) {
 	resetRootFlags(t)
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
-	t.Setenv("BCTL_TIMEOUT", "")
-	t.Setenv("BCTL_CONNECT_TIMEOUT", "")
+	t.Setenv("OSTRA_TIMEOUT", "")
+	t.Setenv("OSTRA_CONNECT_TIMEOUT", "")
 
 	for _, c := range []*cobra.Command{rootCmd, eventsSendCmd} {
 		resetFlagSet(c)
@@ -358,7 +358,7 @@ func TestEventsSend_HookDetaches(t *testing.T) {
 
 func TestResolveAPIKey_FileAndPriority(t *testing.T) {
 	rec, _ := newSendEnv(t, 201, 0)
-	t.Setenv("BCTL_API_KEY", "")
+	t.Setenv("OSTRA_API_KEY", "")
 	keyFile := filepath.Join(t.TempDir(), "key")
 	require.NoError(t, os.WriteFile(keyFile, []byte("sk_from_file\n"), 0600))
 
@@ -398,7 +398,7 @@ func TestRun_HookAlwaysExitsZeroAndLogs(t *testing.T) {
 		{"bad timeout flag", nil, []string{testTrigger, "--hook", "--timeout=abc"}},
 		{"negative timeout", nil, []string{testTrigger, "--hook", "--timeout=-1s"}},
 		{"missing argument", nil, []string{"--hook"}},
-		{"bad timeout env", map[string]string{"BCTL_TIMEOUT": "zz"}, []string{testTrigger, "--hook"}},
+		{"bad timeout env", map[string]string{"OSTRA_TIMEOUT": "zz"}, []string{testTrigger, "--hook"}},
 		{"unknown flag", nil, []string{testTrigger, "--hook", "--nope"}},
 	}
 	for _, tt := range tests {
@@ -436,7 +436,7 @@ func TestRun_NonHookKeepsRealExitCode(t *testing.T) {
 
 func TestHookDetach_APIKeyNeverOnArgvAndParentReturnsFast(t *testing.T) {
 	rec, _ := newSendEnv(t, 201, 0)
-	t.Setenv("BCTL_API_KEY", "")
+	t.Setenv("OSTRA_API_KEY", "")
 	var got detachSpec
 	detachFn = func(s detachSpec) error { got = s; return nil }
 
@@ -450,13 +450,13 @@ func TestHookDetach_APIKeyNeverOnArgvAndParentReturnsFast(t *testing.T) {
 		assert.NotContains(t, a, "sk_secret_value")
 	}
 	assert.NotContains(t, got.Args, "--api-key")
-	assert.Contains(t, got.Env, "BCTL_API_KEY=sk_secret_value")
+	assert.Contains(t, got.Env, "OSTRA_API_KEY=sk_secret_value")
 }
 
 // TestHelperProcess is the child of TestSpawnDetached_LargePayload: it drains
 // stdin and records how many bytes it got.
 func TestHelperProcess(t *testing.T) {
-	out := os.Getenv("BCTL_TEST_HELPER_OUT")
+	out := os.Getenv("OSTRA_TEST_HELPER_OUT")
 	if out == "" {
 		t.Skip("helper process only")
 	}
@@ -471,7 +471,7 @@ func TestSpawnDetached_LargePayload(t *testing.T) {
 	start := time.Now()
 	require.NoError(t, spawnDetached(detachSpec{
 		Args:    []string{"-test.run=^TestHelperProcess$"},
-		Env:     []string{"BCTL_TEST_HELPER_OUT=" + out},
+		Env:     []string{"OSTRA_TEST_HELPER_OUT=" + out},
 		Payload: payload,
 	}))
 	assert.Less(t, time.Since(start), 2*time.Second)

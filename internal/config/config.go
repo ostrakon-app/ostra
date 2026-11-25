@@ -129,29 +129,30 @@ func (c *Config) Save() error {
 	return c.SaveTo(DefaultPath())
 }
 
-// ApplyEnv overrides config values from BCTL_* environment variables.
+// ApplyEnv overrides config values from OSTRA_* environment variables, with
+// BCTL_* as a deprecated fallback.
 func (c *Config) ApplyEnv() error {
-	if v := os.Getenv("BCTL_ENDPOINT"); v != "" {
+	if v := Getenv("ENDPOINT"); v != "" {
 		c.Endpoint = v
 	}
-	if v := os.Getenv("BCTL_OUTPUT"); v != "" {
+	if v := Getenv("OUTPUT"); v != "" {
 		c.Output = v
 	}
-	if v := os.Getenv("BCTL_API_KEY"); v != "" {
+	if v := Getenv("API_KEY"); v != "" {
 		c.APIKey = v
 	}
-	if v := os.Getenv("BCTL_API_KEY_FILE"); v != "" {
+	if v := Getenv("API_KEY_FILE"); v != "" {
 		c.APIKeyFile = v
 	}
-	if v := os.Getenv("BCTL_TIMEOUT"); v != "" {
-		d, err := parseDuration("BCTL_TIMEOUT", v)
+	if v := Getenv("TIMEOUT"); v != "" {
+		d, err := parseDuration("OSTRA_TIMEOUT", v)
 		if err != nil {
 			return err
 		}
 		c.Timeout = d
 	}
-	if v := os.Getenv("BCTL_CONNECT_TIMEOUT"); v != "" {
-		d, err := parseDuration("BCTL_CONNECT_TIMEOUT", v)
+	if v := Getenv("CONNECT_TIMEOUT"); v != "" {
+		d, err := parseDuration("OSTRA_CONNECT_TIMEOUT", v)
 		if err != nil {
 			return err
 		}

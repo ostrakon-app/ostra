@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"sync"
 	"testing"
 
@@ -15,8 +16,15 @@ import (
 
 // TestMain turns the API version check off: it adds a /system/info request that
 // the tests of the other commands do not expect. The version tests turn it on.
+// It also drops any BCTL_* variable of the caller: they are a fallback for the
+// OSTRA_* ones, so an exported BCTL_API_KEY would leak into the tests.
 func TestMain(m *testing.M) {
-	os.Setenv("BCTL_NO_VERSION_CHECK", "1")
+	for _, kv := range os.Environ() {
+		if name, _, _ := strings.Cut(kv, "="); strings.HasPrefix(name, "BCTL_") {
+			os.Unsetenv(name)
+		}
+	}
+	os.Setenv("OSTRA_NO_VERSION_CHECK", "1")
 	os.Exit(m.Run())
 }
 
@@ -82,10 +90,10 @@ func newVersionEnv(t *testing.T, infoStatus int, infoBody string, checkOn bool) 
 		_, _ = w.Write([]byte(`[]`))
 	}))
 	t.Cleanup(srv.Close)
-	t.Setenv("BCTL_ENDPOINT", srv.URL)
-	t.Setenv("BCTL_API_KEY", "sk_test")
+	t.Setenv("OSTRA_ENDPOINT", srv.URL)
+	t.Setenv("OSTRA_API_KEY", "sk_test")
 	if checkOn {
-		t.Setenv("BCTL_NO_VERSION_CHECK", "")
+		t.Setenv("OSTRA_NO_VERSION_CHECK", "")
 	}
 	return e
 }
@@ -160,7 +168,7 @@ func TestAPIVersionCheck(t *testing.T) {
 		assert.Empty(t, stderr)
 	})
 
-	t.Run("BCTL_NO_VERSION_CHECK turns it off", func(t *testing.T) {
+	t.Run("OSTRA_NO_VERSION_CHECK turns it off", func(t *testing.T) {
 		e := newVersionEnv(t, http.StatusOK, `{"version":"v0.8.6"}`, false)
 
 		paths, stderr := e.run()

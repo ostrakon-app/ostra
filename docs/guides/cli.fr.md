@@ -60,7 +60,7 @@ mkdir -p ~/.config/ostra
 ostra config set api_key_file ~/.config/ostra/key
 ```
 
-Ou passez-la par l'environnement : `export BCTL_API_KEY=sk_...`. Évitez `--api-key sk_...` : les arguments de la ligne de commande sont visibles des autres utilisateurs de la machine.
+Ou passez-la par l'environnement : `export OSTRA_API_KEY=sk_...`. Évitez `--api-key sk_...` : les arguments de la ligne de commande sont visibles des autres utilisateurs de la machine.
 
 Avec `curl`, la clé part dans l'en-tête `X-API-Key`. Dans les exemples suivants :
 

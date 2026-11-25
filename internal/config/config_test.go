@@ -43,8 +43,8 @@ func TestConfig_LoadMissing(t *testing.T) {
 }
 
 func TestConfig_EnvOverride(t *testing.T) {
-	t.Setenv("BCTL_ENDPOINT", "https://env.example.com/api/v1")
-	t.Setenv("BCTL_OUTPUT", "csv")
+	t.Setenv("OSTRA_ENDPOINT", "https://env.example.com/api/v1")
+	t.Setenv("OSTRA_OUTPUT", "csv")
 
 	cfg := config.New()
 	cfg.ApplyEnv()
@@ -109,10 +109,10 @@ func TestConfig_TimeoutsFromFileAndEnv(t *testing.T) {
 	assert.Equal(t, 2*time.Second, cfg.Timeout)
 	assert.Zero(t, cfg.ConnectTimeout)
 
-	t.Setenv("BCTL_TIMEOUT", "750ms")
+	t.Setenv("OSTRA_TIMEOUT", "750ms")
 	require.NoError(t, cfg.ApplyEnv())
 	assert.Equal(t, 750*time.Millisecond, cfg.Timeout)
 
-	t.Setenv("BCTL_TIMEOUT", "soon")
+	t.Setenv("OSTRA_TIMEOUT", "soon")
 	assert.Error(t, cfg.ApplyEnv())
 }

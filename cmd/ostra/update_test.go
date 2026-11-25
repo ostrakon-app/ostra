@@ -90,10 +90,10 @@ func (s *updSite) requested() []string {
 func updEnv(t *testing.T, base, current string, mode os.FileMode) string {
 	t.Helper()
 	t.Setenv("HOME", t.TempDir())
-	for _, k := range []string{"BCTL_ENDPOINT", "BCTL_OUTPUT", "BCTL_API_KEY", "BCTL_API_KEY_FILE", "BCTL_TIMEOUT", "BCTL_CONNECT_TIMEOUT"} {
+	for _, k := range []string{"OSTRA_ENDPOINT", "OSTRA_OUTPUT", "OSTRA_API_KEY", "OSTRA_API_KEY_FILE", "OSTRA_TIMEOUT", "OSTRA_CONNECT_TIMEOUT"} {
 		t.Setenv(k, "")
 	}
-	t.Setenv("BCTL_BASE_URL", base)
+	t.Setenv("OSTRA_BASE_URL", base)
 
 	exe := filepath.Join(t.TempDir(), "bctl")
 	require.NoError(t, os.WriteFile(exe, []byte(updELF+"old"), mode))
@@ -176,8 +176,8 @@ func TestUpdate_NeedsNoConfigOrCredentials(t *testing.T) {
 	s := newUpdSite(t, "v9.9.9", updELF+"new", nil)
 	updEnv(t, s.srv.URL, "v0.0.1", 0o755)
 	// A key file that does not exist would fail every API command.
-	t.Setenv("BCTL_API_KEY_FILE", filepath.Join(t.TempDir(), "missing"))
-	t.Setenv("BCTL_ENDPOINT", "http://127.0.0.1:1")
+	t.Setenv("OSTRA_API_KEY_FILE", filepath.Join(t.TempDir(), "missing"))
+	t.Setenv("OSTRA_ENDPOINT", "http://127.0.0.1:1")
 
 	code, _, errOut := runUpdateCmd(t)
 	assert.Equal(t, 0, code, errOut)
@@ -411,7 +411,7 @@ func TestUpdate_BaseURLOverride(t *testing.T) {
 	updEnv(t, "not a url", "v0.0.1", 0o755)
 	code, _, errOut := runUpdateCmd(t, "--check")
 	assert.Equal(t, 1, code)
-	assert.Contains(t, errOut, "BCTL_BASE_URL")
+	assert.Contains(t, errOut, "OSTRA_BASE_URL")
 }
 
 func TestUpdate_UnsupportedPlatform(t *testing.T) {

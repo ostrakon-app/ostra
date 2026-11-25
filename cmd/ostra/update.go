@@ -10,6 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
 	"github.com/ostrakon-app/ostrakon/api/internal/cli/update"
 )
@@ -58,7 +59,7 @@ var updateCmd = &cobra.Command{
 	Long: `Update replaces the running bctl with the release the download site serves
 (<base>/latest/VERSION), after checking the archive against SHA256SUMS.
 
-The base URL is BCTL_BASE_URL or https://ostrakon.dev/bctl. No API key or
+The base URL is OSTRA_BASE_URL or https://ostrakon.dev/bctl. No API key or
 token is ever sent there.
 
 With --check, nothing is installed. Exit codes: 0 up to date, 10 update
@@ -92,11 +93,11 @@ func runUpdate(ctx context.Context) error {
 	}
 
 	base := update.DefaultBaseURL
-	if v := os.Getenv("BCTL_BASE_URL"); v != "" {
+	if v := config.Getenv("BASE_URL"); v != "" {
 		base = v
 	}
 	if err := update.ValidBaseURL(base); err != nil {
-		return fmt.Errorf("BCTL_BASE_URL: %w", err)
+		return fmt.Errorf("OSTRA_BASE_URL: %w", err)
 	}
 	u := update.New(base, updateGOOS, updateGOARCH, cfg.Timeout, cfg.ConnectTimeout)
 	if err := u.CheckPlatform(); err != nil {

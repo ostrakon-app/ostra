@@ -93,9 +93,9 @@ stop_api() { kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null ||
 export HOME="$work/home"
 mkdir -p "$HOME"
 export XDG_STATE_HOME="$work/state"
-export BCTL_ENDPOINT="http://127.0.0.1:${api_port}/api/v1"
-export BCTL_NO_VERSION_CHECK=1
-unset BCTL_API_KEY BCTL_API_KEY_FILE BCTL_OUTPUT BCTL_TIMEOUT BCTL_CONNECT_TIMEOUT
+export OSTRA_ENDPOINT="http://127.0.0.1:${api_port}/api/v1"
+export OSTRA_NO_VERSION_CHECK=1
+unset OSTRA_API_KEY OSTRA_API_KEY_FILE OSTRA_OUTPUT OSTRA_TIMEOUT OSTRA_CONNECT_TIMEOUT
 ostra() { "$work/ostra" "$@"; }
 # oj is a thin wrapper: it runs ostra with JSON output and drops the {"data": ...} envelope.
 oj() { ostra "$@" -o json | jq -c 'if type == "object" and has("data") then .data else . end'; }
@@ -209,7 +209,7 @@ ok "groups delete"
 
 # --- version warning ------------------------------------------------------------------------------------------------------
 step "API version warning"
-unset BCTL_NO_VERSION_CHECK
+unset OSTRA_NO_VERSION_CHECK
 warn=$(ostra triggers list -o json 2>&1 >/dev/null)
 assert_eq "no warning from a dev API" "$warn" ""
 

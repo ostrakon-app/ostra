@@ -30,12 +30,12 @@ func fileConfig(c *config.Config) {
 // overrideEnv sets every env override, some of them invalid for the effective
 // config (bad key file, csv output) to prove set/unset ignore them.
 var overrideEnv = map[string]string{
-	"BCTL_ENDPOINT":        "https://env.example/api/v1",
-	"BCTL_OUTPUT":          "csv",
-	"BCTL_TIMEOUT":         "1s",
-	"BCTL_CONNECT_TIMEOUT": "2s",
-	"BCTL_API_KEY":         "sk_env_secret",
-	"BCTL_API_KEY_FILE":    "/nonexistent/key",
+	"OSTRA_ENDPOINT":        "https://env.example/api/v1",
+	"OSTRA_OUTPUT":          "csv",
+	"OSTRA_TIMEOUT":         "1s",
+	"OSTRA_CONNECT_TIMEOUT": "2s",
+	"OSTRA_API_KEY":         "sk_env_secret",
+	"OSTRA_API_KEY_FILE":    "/nonexistent/key",
 }
 
 var overrideFlags = []string{
@@ -132,7 +132,7 @@ func TestConfigSet_MissingFileWritesNoOverrides(t *testing.T) {
 func TestConfigList_ShowsEffectiveValues(t *testing.T) {
 	resetSendState(t)
 	saveConfig(t, fileConfig)
-	t.Setenv("BCTL_TIMEOUT", "1s")
+	t.Setenv("OSTRA_TIMEOUT", "1s")
 
 	rootCmd.SetArgs([]string{"config", "list", "--output", "csv"})
 	out := captureStdout(t, func() { require.NoError(t, rootCmd.Execute()) })

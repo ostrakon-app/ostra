@@ -1977,14 +1977,14 @@ type GetTriggersIDEventsParams struct {
 
 // PostTriggersIDEventsParams defines parameters for PostTriggersIDEvents.
 type PostTriggersIDEventsParams struct {
-	// XBecountedClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
-	XBecountedClientID *string `json:"X-Becounted-Client-Id,omitempty"`
+	// XOstrakonClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
+	XOstrakonClientID *string `json:"X-Ostrakon-Client-Id,omitempty"`
 }
 
 // PostTriggersIDEventsBatchParams defines parameters for PostTriggersIDEventsBatch.
 type PostTriggersIDEventsBatchParams struct {
-	// XBecountedClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
-	XBecountedClientID *string `json:"X-Becounted-Client-Id,omitempty"`
+	// XOstrakonClientID Web tab ID (8-64 chars [A-Za-z0-9_-]), JWT only, relayed in the SSE source.client_id
+	XOstrakonClientID *string `json:"X-Ostrakon-Client-Id,omitempty"`
 }
 
 // GetTriggersIDEventsExportParams defines parameters for GetTriggersIDEventsExport.
@@ -9363,15 +9363,15 @@ func NewPostTriggersIDEventsRequestWithBody(server string, id string, params *Po
 
 	if params != nil {
 
-		if params.XBecountedClientID != nil {
+		if params.XOstrakonClientID != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Ostrakon-Client-Id", *params.XOstrakonClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("X-Becounted-Client-Id", headerParam0)
+			req.Header.Set("X-Ostrakon-Client-Id", headerParam0)
 		}
 
 	}
@@ -9425,15 +9425,15 @@ func NewPostTriggersIDEventsBatchRequestWithBody(server string, id string, param
 
 	if params != nil {
 
-		if params.XBecountedClientID != nil {
+		if params.XOstrakonClientID != nil {
 			var headerParam0 string
 
-			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Becounted-Client-Id", *params.XBecountedClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "X-Ostrakon-Client-Id", *params.XOstrakonClientID, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
 			if err != nil {
 				return nil, err
 			}
 
-			req.Header.Set("X-Becounted-Client-Id", headerParam0)
+			req.Header.Set("X-Ostrakon-Client-Id", headerParam0)
 		}
 
 	}

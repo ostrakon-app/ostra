@@ -380,7 +380,7 @@ func childArgs(cmd *cobra.Command, triggerID string) []string {
 // childEnv hands the --api-key flag to the child through the environment.
 func childEnv() []string {
 	if flagAPIKey != "" {
-		return []string{"BCTL_API_KEY=" + flagAPIKey}
+		return []string{"OSTRA_API_KEY=" + flagAPIKey}
 	}
 	return nil
 }

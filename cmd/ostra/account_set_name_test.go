@@ -49,9 +49,9 @@ func TestAccountSetName(t *testing.T) {
 			_, _ = w.Write([]byte(reply))
 		}))
 		t.Cleanup(srv.Close)
-		t.Setenv("BCTL_ENDPOINT", srv.URL)
+		t.Setenv("OSTRA_ENDPOINT", srv.URL)
 		if apiKey {
-			t.Setenv("BCTL_API_KEY", "sk_test")
+			t.Setenv("OSTRA_API_KEY", "sk_test")
 		} else {
 			require.NoError(t, client.NewTokenStore(client.DefaultTokenPath()).Save(&client.Tokens{AccessToken: "jwt-token", RefreshToken: "refresh"}))
 		}
@@ -105,7 +105,7 @@ func TestAccountSetName(t *testing.T) {
 			_, _ = w.Write([]byte(`{"error":"invalid_display_name","message":"display_name must be 1 to 20 characters"}`))
 		}))
 		t.Cleanup(srv.Close)
-		t.Setenv("BCTL_ENDPOINT", srv.URL)
+		t.Setenv("OSTRA_ENDPOINT", srv.URL)
 		require.NoError(t, client.NewTokenStore(client.DefaultTokenPath()).Save(&client.Tokens{AccessToken: "jwt-token", RefreshToken: "refresh"}))
 
 		rootCmd.SetArgs([]string{"account", "set-name", "bad@name"})

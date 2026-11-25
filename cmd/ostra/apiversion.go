@@ -52,9 +52,9 @@ func apiVersionWarning(apiVersion string) string {
 // It asks /system/info (only after a command that sent a request, never in hook mode) (once per apiVersionCheckTTL and endpoint) and warns on
 // stderr when the API is older than minAPIVersion. It never fails the command:
 // any error (no auth, network, timeout, unreadable cache) is ignored.
-// BCTL_NO_VERSION_CHECK=1 turns it off.
+// OSTRA_NO_VERSION_CHECK=1 turns it off.
 func checkAPIVersion(cmd *cobra.Command) {
-	if apiClient == nil || !apiClient.Used() || os.Getenv("BCTL_NO_VERSION_CHECK") != "" || cmd == eventsSendCmd && eventHook {
+	if apiClient == nil || !apiClient.Used() || config.Getenv("NO_VERSION_CHECK") != "" || cmd == eventsSendCmd && eventHook {
 		return
 	}
 
