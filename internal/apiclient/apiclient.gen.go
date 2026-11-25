@@ -2519,7 +2519,7 @@ type ClientInterface interface {
 
 	// PostKeysWithBody Create an API key
 	//
-	// Creates a new API key with the specified scopes. The full key is shown only once.
+	// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2528,7 +2528,7 @@ type ClientInterface interface {
 
 	// PostKeys Create an API key
 	//
-	// Creates a new API key with the specified scopes. The full key is shown only once.
+	// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2910,7 +2910,7 @@ type ClientInterface interface {
 
 	// PostTriggersWithBody Create a trigger
 	//
-	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2919,7 +2919,7 @@ type ClientInterface interface {
 
 	// PostTriggers Create a trigger
 	//
-	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3858,7 +3858,7 @@ func (c *Client) GetKeys(ctx context.Context, reqEditors ...RequestEditorFn) (*h
 
 // PostKeysWithBody Create an API key
 //
-// Creates a new API key with the specified scopes. The full key is shown only once.
+// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3877,7 +3877,7 @@ func (c *Client) PostKeysWithBody(ctx context.Context, contentType string, body 
 
 // PostKeys Create an API key
 //
-// Creates a new API key with the specified scopes. The full key is shown only once.
+// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4739,7 +4739,7 @@ func (c *Client) GetTriggers(ctx context.Context, params *GetTriggersParams, req
 
 // PostTriggersWithBody Create a trigger
 //
-// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4758,7 +4758,7 @@ func (c *Client) PostTriggersWithBody(ctx context.Context, contentType string, b
 
 // PostTriggers Create a trigger
 //
-// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -10515,7 +10515,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostKeysWithBodyWithResponse Create an API key
 	//
-	// Creates a new API key with the specified scopes. The full key is shown only once.
+	// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10524,7 +10524,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostKeysWithResponse Create an API key
 	//
-	// Creates a new API key with the specified scopes. The full key is shown only once.
+	// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10956,7 +10956,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostTriggersWithBodyWithResponse Create a trigger
 	//
-	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10965,7 +10965,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostTriggersWithResponse Create a trigger
 	//
-	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+	// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -17887,7 +17887,7 @@ func (c *ClientWithResponses) GetKeysWithResponse(ctx context.Context, reqEditor
 
 // PostKeysWithBodyWithResponse Create an API key
 //
-// Creates a new API key with the specified scopes. The full key is shown only once.
+// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17902,7 +17902,7 @@ func (c *ClientWithResponses) PostKeysWithBodyWithResponse(ctx context.Context, 
 
 // PostKeysWithResponse Create an API key
 //
-// Creates a new API key with the specified scopes. The full key is shown only once.
+// Creates a new API key with the specified scopes. Trigger scopes include trigger:create:* (create triggers only, wildcard target only; implied by trigger:manage:*). The full key is shown only once.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18622,7 +18622,7 @@ func (c *ClientWithResponses) GetTriggersWithResponse(ctx context.Context, param
 
 // PostTriggersWithBodyWithResponse Create a trigger
 //
-// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18637,7 +18637,7 @@ func (c *ClientWithResponses) PostTriggersWithBodyWithResponse(ctx context.Conte
 
 // PostTriggersWithResponse Create a trigger
 //
-// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:manage:* for API keys.
+// Creates a new trigger. The optional owner ("personal" or "tenant:<id>") attaches the trigger to a tenant, which requires the tenant:write:<id> scope. Visibility (private by default, or public) is an explicit field, the public tag has no special meaning; allow_public_events requires a public trigger. Requires trigger:create:* (or trigger:manage:*) for API keys.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
