@@ -889,6 +889,10 @@ type DtoMetadataFacetsResponse struct {
 
 // DtoMetadataSchemaResponse defines model for dto.MetadataSchemaResponse.
 type DtoMetadataSchemaResponse struct {
+	// FieldStats FieldStats maps each key of fields to its coverage and cardinality over the
+	// 1000 most recent events sampled for the types.
+	FieldStats map[string]DtoScopedFieldStats `json:"field_stats"`
+
 	// Fields Example: {"count":"number","page":"string","userId":"string"}
 	Fields map[string]string `json:"fields"`
 
@@ -2745,7 +2749,7 @@ type ClientInterface interface {
 
 	// GetPublicTriggersIDMetadata Get public event metadata schema
 	//
-	// Returns discovered metadata fields and their inferred types from events of a public trigger.
+	// Returns discovered metadata fields and their inferred types from events of a public trigger. field_stats gives, for each key of fields, present and distinct (capped at 1000 with distinct_capped=true) over the same sampled events; _* server fields are removed from fields and field_stats alike.
 	//
 	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
 	GetPublicTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3104,7 +3108,7 @@ type ClientInterface interface {
 
 	// GetTriggersIDMetadata Get event metadata schema
 	//
-	// Returns discovered metadata fields and their inferred types from events of a trigger.
+	// Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats.
 	//
 	// Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
 	GetTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -4334,7 +4338,7 @@ func (c *Client) GetPublicTriggersIDGeo(ctx context.Context, id string, params *
 
 // GetPublicTriggersIDMetadata Get public event metadata schema
 //
-// Returns discovered metadata fields and their inferred types from events of a public trigger.
+// Returns discovered metadata fields and their inferred types from events of a public trigger. field_stats gives, for each key of fields, present and distinct (capped at 1000 with distinct_capped=true) over the same sampled events; _* server fields are removed from fields and field_stats alike.
 //
 // Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
 func (c *Client) GetPublicTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -5143,7 +5147,7 @@ func (c *Client) DeleteTriggersIDInvitationsInvitationID(ctx context.Context, id
 
 // GetTriggersIDMetadata Get event metadata schema
 //
-// Returns discovered metadata fields and their inferred types from events of a trigger.
+// Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats.
 //
 // Corresponds with GET /triggers/{id}/metadata (the `GetTriggersIDMetadata` operationId).
 func (c *Client) GetTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -10763,7 +10767,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetPublicTriggersIDMetadataWithResponse Get public event metadata schema
 	//
-	// Returns discovered metadata fields and their inferred types from events of a public trigger.
+	// Returns discovered metadata fields and their inferred types from events of a public trigger. field_stats gives, for each key of fields, present and distinct (capped at 1000 with distinct_capped=true) over the same sampled events; _* server fields are removed from fields and field_stats alike.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11168,7 +11172,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetTriggersIDMetadataWithResponse Get event metadata schema
 	//
-	// Returns discovered metadata fields and their inferred types from events of a trigger.
+	// Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -18285,7 +18289,7 @@ func (c *ClientWithResponses) GetPublicTriggersIDGeoWithResponse(ctx context.Con
 
 // GetPublicTriggersIDMetadataWithResponse Get public event metadata schema
 //
-// Returns discovered metadata fields and their inferred types from events of a public trigger.
+// Returns discovered metadata fields and their inferred types from events of a public trigger. field_stats gives, for each key of fields, present and distinct (capped at 1000 with distinct_capped=true) over the same sampled events; _* server fields are removed from fields and field_stats alike.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -18960,7 +18964,7 @@ func (c *ClientWithResponses) DeleteTriggersIDInvitationsInvitationIDWithRespons
 
 // GetTriggersIDMetadataWithResponse Get event metadata schema
 //
-// Returns discovered metadata fields and their inferred types from events of a trigger.
+// Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats.
 //
 // Returns a wrapper object for the known response body format(s).
 //
