@@ -65,7 +65,7 @@ Or pass it through the environment: `export OSTRA_API_KEY=sk_...`. Avoid `--api-
 With `curl`, the key goes in the `X-API-Key` header. In the following examples:
 
 ```bash
-BC_URL=https://ostrakon.dev/api/v1
+BC_URL=https://ostrakon.example.com/api/v1
 BC_KEY=sk_...                       # your API key
 TRIGGER=<trigger-uuid>
 ```
