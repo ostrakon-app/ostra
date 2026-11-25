@@ -25,7 +25,9 @@ var (
 )
 
 func main() {
-	warnLegacyName(os.Args[0], os.Stderr)
+	if !quietHook(os.Args[1:]) {
+		warnLegacyName(os.Args[0], os.Stderr)
+	}
 	os.Exit(run(os.Args[1:]))
 }
 
@@ -39,12 +41,24 @@ func warnLegacyName(argv0 string, w io.Writer) {
 	}
 }
 
+// quietHook reports whether the command line is `events send --hook` without
+// --strict: the mode that must print nothing on stderr, deprecation notices
+// included (a hook runs inside another tool, and its failures go to the failure
+// log). With --strict the notices stay visible, as strict stays verbose on error.
+func quietHook(args []string) bool {
+	hook, strict := hookMode(args)
+	return hook && !strict
+}
+
 // run executes ostra and returns the exit code. With `events send --hook` and no
 // --strict it returns 0 whatever happens (config load, flag parsing, argument
 // validation, panic): the failure goes to the failure log instead.
 func run(args []string) (code int) {
 	hook, strict := hookMode(args)
 	swallow := hook && !strict
+	if swallow {
+		defer config.SetWarnOutput(config.SetWarnOutput(io.Discard))
+	}
 	if swallow {
 		defer func() {
 			if r := recover(); r != nil {

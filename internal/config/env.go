@@ -23,6 +23,18 @@ var (
 	warned = map[string]bool{}
 )
 
+// SetWarnOutput redirects the deprecation notices (os.Stderr by default) and
+// returns the previous writer. It also forgets which variables were already
+// reported, so the next run reports them again.
+func SetWarnOutput(w io.Writer) io.Writer {
+	warnMu.Lock()
+	defer warnMu.Unlock()
+	prev := warnOut
+	warnOut = w
+	warned = map[string]bool{}
+	return prev
+}
+
 // LookupEnv returns the value of OSTRA_<name>, or of BCTL_<name> when the
 // OSTRA_ one is unset or empty. The first non-empty value wins. Using the legacy
 // name prints a deprecation notice on stderr, once per variable and process.

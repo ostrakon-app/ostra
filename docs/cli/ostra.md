@@ -22,6 +22,8 @@ Installs the version deployed on the site into `~/.local/bin` (no sudo) after ch
 | `BCTL_INSTALL_DIR` | `$HOME/.local/bin` | Target directory |
 | `BCTL_BASE_URL` | `https://ostrakon.dev/bctl` | Root of the downloads: `<root>/<version>/` holds the archive and `SHA256SUMS`, `<root>/latest/VERSION` names the deployed version (mirrors, tests) |
 
+`install.sh` only accepts `BCTL_VERSION`, `BCTL_INSTALL_DIR` and `BCTL_BASE_URL` for now, with no `OSTRA_*` fallback: it is tied to the rename of the download site. `ostra update` itself reads `OSTRA_BASE_URL` (see below).
+
 Only the version currently deployed is served: each release replaces the previous one on the site. For an older version, use the GitHub release (people with access to the repository) or `go install`.
 
 The whole script runs inside one function called on its last line: a download cut short never installs anything.
@@ -496,7 +498,7 @@ aliases:
   pc-hit: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
-Order of precedence: CLI flag, then `OSTRA_*` env var, then file, then default. The old `BCTL_*` names are still read when the `OSTRA_*` one is unset or empty, and print a deprecation notice on stderr (once per variable).
+Order of precedence: CLI flag, then `OSTRA_*` env var, then file, then default. The old `BCTL_*` names are still read when the `OSTRA_*` one is unset or empty, and print a deprecation notice on stderr (once per variable). `events send --hook` stays silent, the notice included; with `--strict` it is shown.
 
 ### Keys
 
