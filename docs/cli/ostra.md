@@ -2,7 +2,7 @@
 
 Terminal client for Ostrakon. Binary `ostra`, code in `api/cmd/ostra/`, HTTP client in `api/internal/cli/`.
 
-This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and ostra side by side), see the [CLI guide](../guides/cli.md). Design spec: [features/bctl.md](../features/bctl.md).
+This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and ostra side by side), see the [CLI guide](https://docs.ostrakon.dev/guides/cli/). Design spec: [features/bctl.md](../features/bctl.md).
 
 ## Install
 
