@@ -546,8 +546,8 @@ type DtoCreateTenantInvitationRequest struct {
 
 // DtoCreateTenantRequest defines model for dto.CreateTenantRequest.
 type DtoCreateTenantRequest struct {
-	// Color Color is a user-chosen hex value, stored as-is and fed straight into
-	// style={{backgroundColor}} by the web. It is data, not a bc-* theme token.
+	// Color Color is a user-chosen hex value, stored as-is. The web remaps it to an
+	// os-* chart token for display; it is data, not an os-* theme token.
 	//
 	// Example: #6366f1
 	Color *string `json:"color,omitempty"`
@@ -1354,7 +1354,7 @@ type DtoTenantMemberResponse struct {
 // DtoTenantResponse defines model for dto.TenantResponse.
 type DtoTenantResponse struct {
 	// Color Color is a user-chosen hex value (same data as groups.color and
-	// triggers.color), not a bc-* theme token. Empty when the tenant has none.
+	// triggers.color), not an os-* theme token. Empty when the tenant has none.
 	//
 	// Example: #6366f1
 	Color string `json:"color"`
@@ -1390,7 +1390,7 @@ type DtoTenantResponse struct {
 // DtoTenantWithRoleResponse defines model for dto.TenantWithRoleResponse.
 type DtoTenantWithRoleResponse struct {
 	// Color Color is a user-chosen hex value (same data as groups.color and
-	// triggers.color), not a bc-* theme token. Empty when the tenant has none.
+	// triggers.color), not an os-* theme token. Empty when the tenant has none.
 	//
 	// Example: #6366f1
 	Color string `json:"color"`
