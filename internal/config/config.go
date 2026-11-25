@@ -14,8 +14,6 @@ import (
 )
 
 const (
-	// DefaultEndpoint is the hosted Ostrakon API.
-	DefaultEndpoint = "https://ostrakon.dev/api/v1"
 	// DefaultTimeout bounds a whole request.
 	DefaultTimeout = 10 * time.Second
 	// DefaultConnectTimeout bounds the TCP dial and TLS handshake.
@@ -60,10 +58,10 @@ func DefaultPath() string {
 	return filepath.Join(Dir(), "config.yaml")
 }
 
-// New returns a Config with defaults.
+// New returns a Config with defaults. Endpoint is empty: there is no default
+// API, the caller sets one (flag, env or config file).
 func New() *Config {
 	return &Config{
-		Endpoint:        DefaultEndpoint,
 		Timeout:         DefaultTimeout,
 		ConnectTimeout:  DefaultConnectTimeout,
 		FailLogMaxLines: DefaultFailLogMaxLines,

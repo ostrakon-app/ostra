@@ -86,7 +86,7 @@ func TestConfigList_CSV(t *testing.T) {
 	})
 
 	assert.Contains(t, out, "Key,Value\n")
-	assert.Contains(t, out, "endpoint,https://ostrakon.dev/api/v1\n")
+	assert.Contains(t, out, "endpoint,\n")
 	assert.Contains(t, out, "output,\n")
 }
 

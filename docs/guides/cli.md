@@ -18,7 +18,7 @@ ostra version
 
 Other ways:
 
-- **Manual download**: archives `bctl_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` under `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` gives the deployed version; the links are also in Settings > About). Verify with `sha256sum --ignore-missing -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` comes from the same site as the archives: it detects a corrupted file, not a compromised site.
+- **Manual download**: archives `bctl_<version>_<os>_<arch>.tar.gz` and `SHA256SUMS` under `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` gives the deployed version). Verify with `sha256sum --ignore-missing -c SHA256SUMS` (macOS: `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` comes from the same site as the archives: it detects a corrupted file, not a compromised site.
 - **Older version**: only the deployed version is served. Older ones are in the GitHub releases for people with access to the repository, otherwise `go install`.
 - **Go**: `go install github.com/ostrakon-app/ostrakon/api/cmd/ostra@main` (or `@<commit>`). `@vX.Y.Z` does not work for this submodule: `install.sh` is the official way.
 
@@ -41,6 +41,18 @@ ostra completion fish > ~/.config/fish/completions/ostra.fish # fish, permanent
 ```
 
 For the other permanent cases (bash, zsh), `ostra completion <shell> --help` gives the instructions.
+
+## Choose the API endpoint
+
+`ostra` has no default endpoint. Set it once, or pass it per call:
+
+```bash
+ostra config set endpoint https://ostrakon.example.com/api/v1
+ostra triggers list --endpoint https://ostrakon.example.com/api/v1   # one call
+export OSTRA_ENDPOINT=https://ostrakon.example.com/api/v1            # the session
+```
+
+Without one, a command that talks to the API fails with exit code 1 and tells you how to set it. `ostra version`, `ostra config` and `ostra completion` work without it.
 
 ## Authenticate with an API key
 

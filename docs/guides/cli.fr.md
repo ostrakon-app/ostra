@@ -18,7 +18,7 @@ ostra version
 
 Autres voies :
 
-- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée ; les liens sont aussi dans Paramètres > À propos). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
+- **Téléchargement manuel** : archives `bctl_<version>_<os>_<arch>.tar.gz` et `SHA256SUMS` sous `https://ostrakon.dev/bctl/<version>/` (`/bctl/latest/VERSION` donne la version déployée). Vérifiez avec `sha256sum --ignore-missing -c SHA256SUMS` (macOS : `shasum -a 256 -c SHA256SUMS`). `SHA256SUMS` vient du même site que les archives : il détecte un fichier corrompu, pas un site compromis.
 - **Version plus ancienne** : seule la version déployée est servie. Les anciennes sont dans les releases GitHub pour les personnes qui ont accès au dépôt, sinon `go install`.
 - **Go** : `go install github.com/ostrakon-app/ostrakon/api/cmd/ostra@main` (ou `@<commit>`). `@vX.Y.Z` ne fonctionne pas pour ce sous-module : `install.sh` est la voie officielle.
 
@@ -41,6 +41,18 @@ ostra completion fish > ~/.config/fish/completions/ostra.fish # fish, permanent
 ```
 
 Pour les autres cas permanents (bash, zsh), `ostra completion <shell> --help` donne les instructions.
+
+## Choisir l'endpoint de l'API
+
+`ostra` n'a pas d'endpoint par défaut. Définissez-le une fois, ou passez-le à chaque appel :
+
+```bash
+ostra config set endpoint https://ostrakon.example.com/api/v1
+ostra triggers list --endpoint https://ostrakon.example.com/api/v1   # one call
+export OSTRA_ENDPOINT=https://ostrakon.example.com/api/v1            # the session
+```
+
+Sans endpoint, une commande qui appelle l'API échoue avec le code de sortie 1 et indique comment le définir. `ostra version`, `ostra config` et `ostra completion` fonctionnent sans.
 
 ## S'authentifier avec une clé API
 

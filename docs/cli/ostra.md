@@ -30,7 +30,7 @@ The whole script runs inside one function called on its last line: a download cu
 
 ### Manual download and checksum
 
-Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), next to `SHA256SUMS`, under `https://ostrakon.dev/bctl/<version>/`. `/bctl/latest/` points at the deployed version and `/bctl/latest/VERSION` holds its tag. Settings > About lists the links.
+Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), next to `SHA256SUMS`, under `https://ostrakon.dev/bctl/<version>/`. `/bctl/latest/` points at the deployed version and `/bctl/latest/VERSION` holds its tag. Settings > About links the CLI releases.
 
 ```bash
 site=https://ostrakon.dev/bctl
@@ -108,6 +108,10 @@ ostra update --check    # only report; exit 10 when an update exists
 
 [`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `ostra`. Only the version currently deployed is served, both ways.
 
+## Endpoint
+
+`ostra` has no default API endpoint: set it once with `ostra config set endpoint https://host/api/v1`, or pass `--endpoint` / `OSTRA_ENDPOINT` per call. A command that sends a request fails with exit 1 and `no_endpoint` when none is set. `version`, `help`, `completion`, `config`, `update` and `logout` (without `--all`) work without one, and `events send --hook` stays silent (exit 0, the failure goes to the failure log).
+
 ## Auth
 
 Ostrakon uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
@@ -167,7 +171,7 @@ Revokes every refresh token (the old OSP no longer logs in). Access tokens alrea
 | `--output` | `-o` | auto | `json`, `table` or `csv` |
 | `--api-key` | — | — | API key (wins over everything else) |
 | `--api-key-file` | — | — | File holding the key |
-| `--endpoint` | — | `https://ostrakon.dev/api/v1` | API base URL |
+| `--endpoint` | none | none (required) | API base URL, e.g. `https://host/api/v1` |
 | `--timeout` | — | `10s` | Total request timeout (`0` = none). Timeout gives exit 7 |
 | `--connect-timeout` | — | `5s` | TCP dial + TLS handshake timeout (`0` = none) |
 | `--quiet` | `-q` | `false` | Minimal output (see below) |
@@ -490,7 +494,7 @@ Fields: `name`, `color`, `description`, `group` (as `group_id`), `tags` (empty b
 Path: `~/.config/ostra/config.yaml` (`0600`, tightened on every write).
 
 ```yaml
-endpoint: https://ostrakon.dev/api/v1
+endpoint: https://ostrakon.example.com/api/v1
 output: table
 timeout: 10s
 connect_timeout: 5s
@@ -506,7 +510,7 @@ Settable with `ostra config set <key> <value>`; `unset` restores the default.
 
 | Key | Default | Role |
 |-----|---------|------|
-| `endpoint` | `https://ostrakon.dev/api/v1` | API base URL |
+| `endpoint` | none (required) | API base URL |
 | `output` | auto (TTY) | `json`, `table` or `csv` |
 | `timeout` | `10s` | Total request timeout |
 | `connect_timeout` | `5s` | Connect timeout |
@@ -523,7 +527,7 @@ Settable with `ostra config set <key> <value>`; `unset` restores the default.
 
 | Variable | Flag | Config key | Default |
 |----------|------|------------|---------|
-| `OSTRA_ENDPOINT` | `--endpoint` | `endpoint` | `https://ostrakon.dev/api/v1` |
+| `OSTRA_ENDPOINT` | `--endpoint` | `endpoint` | none (required) |
 | `OSTRA_TIMEOUT` | `--timeout` | `timeout` | `10s` |
 | `OSTRA_CONNECT_TIMEOUT` | `--connect-timeout` | `connect_timeout` | `5s` |
 | `OSTRA_API_KEY_FILE` | `--api-key-file` | `api_key_file` | — |

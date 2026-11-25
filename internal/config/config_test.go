@@ -14,7 +14,7 @@ import (
 
 func TestConfig_Defaults(t *testing.T) {
 	cfg := config.New()
-	assert.Equal(t, "https://ostrakon.dev/api/v1", cfg.Endpoint)
+	assert.Equal(t, "", cfg.Endpoint, "there is no default endpoint")
 	assert.Equal(t, "", cfg.Output)
 	assert.Equal(t, "", cfg.APIKey)
 }
@@ -39,7 +39,7 @@ func TestConfig_SaveAndLoad(t *testing.T) {
 func TestConfig_LoadMissing(t *testing.T) {
 	cfg, err := config.LoadFrom("/nonexistent/config.yaml")
 	require.NoError(t, err, "missing file should return defaults, not error")
-	assert.Equal(t, "https://ostrakon.dev/api/v1", cfg.Endpoint)
+	assert.Equal(t, "", cfg.Endpoint)
 }
 
 func TestConfig_EnvOverride(t *testing.T) {
@@ -68,7 +68,7 @@ func TestConfig_SetGet(t *testing.T) {
 func TestConfig_List(t *testing.T) {
 	cfg := config.New()
 	entries := cfg.List()
-	assert.Contains(t, entries, config.Entry{Key: "endpoint", Value: "https://ostrakon.dev/api/v1"})
+	assert.Contains(t, entries, config.Entry{Key: "endpoint", Value: ""})
 }
 
 func TestConfig_SaveIs0600(t *testing.T) {

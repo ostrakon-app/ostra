@@ -100,6 +100,12 @@ var rootCmd = &cobra.Command{
 			return nil
 		}
 
+		// There is no default endpoint: a command that talks to the API needs one.
+		if cfg.Endpoint == "" && needsEndpoint(cmd) {
+			return newExitError(1, "no_endpoint", "no API endpoint configured: pass --endpoint <url>, "+
+				"set OSTRA_ENDPOINT, or run `ostra config set endpoint <url>` (e.g. https://host/api/v1)")
+		}
+
 		// Setup token store
 		tokenStore = client.NewTokenStore(client.DefaultTokenPath())
 
@@ -138,6 +144,27 @@ func init() {
 	rootCmd.PersistentFlags().StringVar(&flagAPIKeyFile, "api-key-file", "", "File holding the API key (keeps it off argv)")
 	rootCmd.PersistentFlags().DurationVar(&flagTimeout, "timeout", config.DefaultTimeout, "Request timeout (0 disables)")
 	rootCmd.PersistentFlags().DurationVar(&flagConnectTimeout, "connect-timeout", config.DefaultConnectTimeout, "Connect timeout (0 disables)")
+}
+
+// needsEndpoint reports whether cmd sends a request to the API. version, help,
+// completion, config and the local `logout` work without an endpoint.
+func needsEndpoint(cmd *cobra.Command) bool {
+	if cmd == logoutCmd {
+		return logoutAll
+	}
+	for c := cmd; c != nil; c = c.Parent() {
+		switch c {
+		case versionCmd, configCmd:
+			return false
+		}
+		switch c.Name() {
+		case "help", "completion":
+			if c.HasParent() && !c.Parent().HasParent() {
+				return false
+			}
+		}
+	}
+	return true
 }
 
 // exitError carries a mapped exit code plus the user-facing error code and
