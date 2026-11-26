@@ -30,7 +30,8 @@ The client in `internal/apiclient` comes from `openapi.json`, a copy of `docs/op
 [ostrakon](https://github.com/ostrakon-app/ostrakon) repo at its latest release tag. The
 `openapi-contract` workflow fails when the copy differs from that tag. The comparison is suspended
 while ostrakon is private (the runner cannot read it) and is re-enabled by setting the repo variable
-`OSTRAKON_PUBLIC=true`.
+`OSTRAKON_PUBLIC=true`. The same variable re-enables the smoke test against the API image
+(`ghcr.io/ostrakon-app/api` is private too).
 
 ```bash
 make gen-client

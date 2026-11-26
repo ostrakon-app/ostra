@@ -72,10 +72,13 @@ jobs:
       - name: Test install.sh against the archives
         run: scripts/test-install.sh v0.0.0-ci dist
 
-  # Needs ghcr.io/ostrakon-app/api to exist: nothing is published there yet, so the job is allowed to
-  # fail. Remove continue-on-error once the first ostrakon release has pushed the image.
+  # The ghcr.io/ostrakon-app/api image exists since v0.9.0, but the package is private like the repo,
+  # so the runner cannot pull it and the job is suspended. Set the repo variable OSTRAKON_PUBLIC=true
+  # when ostrakon goes public to re-enable it (same variable as the OpenAPI contract check).
+  # continue-on-error stays.
   smoke:
     name: Smoke test against the API image
+    if: vars.OSTRAKON_PUBLIC == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
