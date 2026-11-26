@@ -271,11 +271,11 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 | Command | Route | Flags |
 |---------|-------|-------|
 | `ostra triggers list` | `GET /triggers` | — |
-| `ostra triggers get <id>` | `GET /triggers/:id` | — |
+| `ostra triggers get <trigger-or-alias>` | `GET /triggers/:id` | — |
 | `ostra triggers create [name]` | `POST /triggers` | the name, as the argument or `--name` (required), `--color`, `--description`, `--tags a,b` |
-| `ostra triggers update <id>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
-| `ostra triggers delete <id>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
-| `ostra triggers metadata <id>` | `GET /triggers/:id/metadata` | — |
+| `ostra triggers update <trigger-or-alias>` | `PATCH /triggers/:id` | `--name`, `--color`, `--description`, `--tags`, `--group <id>` |
+| `ostra triggers delete <trigger-or-alias>` | `DELETE /triggers/:id` | `--force` (skip confirmation) |
+| `ostra triggers metadata <trigger-or-alias>` | `GET /triggers/:id/metadata` | — |
 
 - `list` (table): ID truncated to 8 characters, Name, Events, Group.
 - A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
@@ -288,8 +288,8 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 |---------|-------|-------|
 | `ostra events send <trigger-or-alias>` | `POST /triggers/:id/events` | `--meta k=v`, `--meta-str k=v`, `--meta-json <json\|->`, `--aliases-file`, `--hook` and its flags |
 | `ostra events send <trigger-or-alias> --batch <file\|->` | `POST /triggers/:id/events/batch` | `--batch <file>` (`-` = stdin) |
-| `ostra events list <trigger-id>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
-| `ostra events stats <trigger-id>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>`, `--measure count\|sum:<key>` |
+| `ostra events list <trigger-or-alias>` | `GET /triggers/:id/events` | `--from`, `--to`, `--filter <json>`, `--sort asc\|desc`, `--limit <n>`, `--cursor <ts>` |
+| `ostra events stats <trigger-or-alias>` | `GET /triggers/:id/stats` | `--from`, `--to`, `--interval <dur>`, `--filter <json>`, `--measure count\|sum:<key>` |
 | `ostra events stream [trigger-or-alias]` | `GET /events/stream[/:id]` | `--json`, `--events` |
 
 The key used to send events needs the `trigger:hit:<id>` scope (or `trigger:hit:*`); reading events (and streaming one trigger) needs `trigger:stats:<id>`; streaming all triggers needs `trigger:stats:*`.
@@ -309,9 +309,9 @@ echo '{"source":"cron","n":3}' | ostra events send "$TRIGGER" --meta-json - --me
 
 #### Aliases
 
-The first argument is a UUID (used as is) or a slug resolved from:
+The trigger argument of `events send`, `events stream`, `events list`, `events stats` and `triggers get|update|delete|metadata` is a UUID (used as is) or a slug resolved from:
 
-1. `--aliases-file <path>` (or `aliases_file` in the config): an object `{slug: uuid}`, JSON or YAML. It wins over the config file aliases.
+1. `--aliases-file <path>` (or `aliases_file` in the config): an object `{slug: uuid}`, JSON or YAML. It wins over the config file aliases. The flag exists on `events send` only; the other commands read `aliases_file` and the config aliases.
 2. the `aliases` map of the config file, managed with `ostra config set alias.<slug> <uuid>` and `ostra config unset alias.<slug>`.
 
 An unknown slug fails before any network call. A slug cannot look like a UUID, and its target must be a UUID.

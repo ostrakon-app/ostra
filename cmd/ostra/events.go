@@ -26,7 +26,7 @@ var (
 )
 
 var eventsListCmd = &cobra.Command{
-	Use:   "list <trigger-id>",
+	Use:   "list <trigger-or-alias>",
 	Short: "List events for a trigger",
 	Args:  cobra.ExactArgs(1),
 	Annotations: map[string]string{
@@ -45,8 +45,13 @@ var eventsListCmd = &cobra.Command{
 			params.Limit = &limit
 		}
 
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
+
 		var resp apiclient.DtoEventsListResponse
-		httpResp, err := respond(&resp)(api.GetTriggersIDEvents(bg, args[0], params))
+		httpResp, err := respond(&resp)(api.GetTriggersIDEvents(bg, id, params))
 		if err != nil {
 			return err
 		}
@@ -97,7 +102,7 @@ var (
 )
 
 var eventsStatsCmd = &cobra.Command{
-	Use:   "stats <trigger-id>",
+	Use:   "stats <trigger-or-alias>",
 	Short: "Get aggregated stats for a trigger",
 	Args:  cobra.ExactArgs(1),
 	Annotations: map[string]string{
@@ -112,8 +117,13 @@ var eventsStatsCmd = &cobra.Command{
 			Measure:  optStr(statsMeasure),
 		}
 
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
+
 		var resp apiclient.DtoStatsResponse
-		httpResp, err := respond(&resp)(api.GetTriggersIDStats(bg, args[0], params))
+		httpResp, err := respond(&resp)(api.GetTriggersIDStats(bg, id, params))
 		if err != nil {
 			return err
 		}

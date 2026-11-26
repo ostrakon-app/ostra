@@ -72,12 +72,16 @@ var triggersListCmd = &cobra.Command{
 }
 
 var triggersGetCmd = &cobra.Command{
-	Use:   "get <id>",
+	Use:   "get <trigger-or-alias>",
 	Short: "Get trigger details",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
 		var resp apiclient.DtoTriggerResponse
-		httpResp, err := respond(&resp)(api.GetTriggersID(bg, args[0]))
+		httpResp, err := respond(&resp)(api.GetTriggersID(bg, id))
 		if err != nil {
 			return err
 		}
@@ -189,8 +193,13 @@ var triggersUpdateCmd = &cobra.Command{
 			return fmt.Errorf("no fields to update — use flags like --name, --color, --group")
 		}
 
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
+
 		var resp apiclient.DtoTriggerResponse
-		httpResp, err := respond(&resp)(api.PatchTriggersIDWithBody(bg, args[0], "application/json", jsonReader(body)))
+		httpResp, err := respond(&resp)(api.PatchTriggersIDWithBody(bg, id, "application/json", jsonReader(body)))
 		if err != nil {
 			return err
 		}
@@ -216,8 +225,12 @@ var triggersDeleteCmd = &cobra.Command{
 	Short: "Delete a trigger",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
 		if !triggerDeleteForce && output.IsTTY() {
-			fmt.Printf("Delete trigger %s? [y/N] ", args[0])
+			fmt.Printf("Delete trigger %s? [y/N] ", id)
 			var confirm string
 			fmt.Scanln(&confirm)
 			if confirm != "y" && confirm != "Y" {
@@ -226,7 +239,7 @@ var triggersDeleteCmd = &cobra.Command{
 			}
 		}
 
-		httpResp, err := respond(nil)(api.DeleteTriggersID(bg, args[0]))
+		httpResp, err := respond(nil)(api.DeleteTriggersID(bg, id))
 		if err != nil {
 			return err
 		}
@@ -235,7 +248,7 @@ var triggersDeleteCmd = &cobra.Command{
 		}
 
 		if !flagQuiet {
-			fmt.Printf("Deleted trigger %s\n", args[0])
+			fmt.Printf("Deleted trigger %s\n", id)
 		}
 		return nil
 	},
@@ -249,8 +262,12 @@ var triggersMetadataCmd = &cobra.Command{
 		outputCSVKey: outputCSVSupported,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
+		id, err := resolveTrigger(args[0])
+		if err != nil {
+			return err
+		}
 		var resp apiclient.DtoMetadataSchemaResponse
-		httpResp, err := respond(&resp)(api.GetTriggersIDMetadata(bg, args[0]))
+		httpResp, err := respond(&resp)(api.GetTriggersIDMetadata(bg, id))
 		if err != nil {
 			return err
 		}

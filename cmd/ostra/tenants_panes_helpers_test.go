@@ -47,7 +47,13 @@ func runAgainstStub(t *testing.T, mode authMode, stdinData string, reply func(r 
 	resetCommandTree(tenantsCmd)
 	resetCommandTree(panesCmd)
 	stdin = strings.NewReader(stdinData)
+	return execAgainstStub(t, mode, reply, args...)
+}
 
+// execAgainstStub is runAgainstStub without the state reset, for tests that
+// prepare HOME (a config file with aliases) first.
+func execAgainstStub(t *testing.T, mode authMode, reply func(r *http.Request) (int, string), args ...string) ([]recordedRequest, string, error) {
+	t.Helper()
 	var mu sync.Mutex
 	var seen []recordedRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
