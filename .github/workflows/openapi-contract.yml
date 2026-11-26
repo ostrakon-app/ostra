@@ -5,6 +5,12 @@ name: OpenAPI contract
 # fails when the copy differs from the file of the latest ostrakon release tag.
 # Fix: copy docs/openapi.json of that tag here, run `make gen-client`, and commit both.
 # It also runs weekly: a new ostrakon release can break the copy without any change here.
+#
+# SUSPENDED while ostrakon is private: the runner has no token for that repo, so it can read
+# neither its tags nor its docs/openapi.json, and the comparison would fail on every run.
+# The comparison step is skipped unless the repo variable OSTRAKON_PUBLIC is 'true'.
+# To re-enable it when ostrakon goes public: set the repo variable OSTRAKON_PUBLIC=true
+# (Settings > Secrets and variables > Actions > Variables).
 
 on:
   push:
@@ -27,6 +33,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Compare with the latest ostrakon tag
+        if: vars.OSTRAKON_PUBLIC == 'true'
         run: |
           set -euo pipefail
           repo=ostrakon-app/ostrakon

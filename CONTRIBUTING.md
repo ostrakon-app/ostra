@@ -28,7 +28,9 @@ The CLI never imports the server's code: HTTP `/api/v1/` is the only contract.
 
 The client in `internal/apiclient` comes from `openapi.json`, a copy of `docs/openapi.json` of the
 [ostrakon](https://github.com/ostrakon-app/ostrakon) repo at its latest release tag. The
-`openapi-contract` workflow fails when the copy differs from that tag.
+`openapi-contract` workflow fails when the copy differs from that tag. The comparison is suspended
+while ostrakon is private (the runner cannot read it) and is re-enabled by setting the repo variable
+`OSTRAKON_PUBLIC=true`.
 
 ```bash
 make gen-client
