@@ -69,14 +69,16 @@ func checkAPIVersion(cmd *cobra.Command) {
 	defer cancel()
 	var info apiclient.DtoSystemInfoResponse
 	resp, err := respond(&info)(api.GetSystemInfo(ctx))
-	if err != nil || resp.StatusCode != http.StatusOK {
+	if err != nil {
 		return
 	}
 
+	// Any HTTP answer counts as a check: an API without /system/info (404) or a
+	// failing one (5xx) is not asked again on every command.
 	checks[cfg.Endpoint] = now.Unix()
 	writeVersionChecks(path, checks)
 
-	if apiTooOld(info.Version) {
+	if resp.StatusCode == http.StatusOK && apiTooOld(info.Version) {
 		fmt.Fprintln(os.Stderr, apiVersionWarning(info.Version))
 	}
 }

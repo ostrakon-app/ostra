@@ -2,15 +2,19 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/ostrakon-app/ostra/internal/config"
 )
 
 // TestMain turns the API version check off: it adds a /system/info request that
@@ -138,16 +142,24 @@ func TestAPIVersionCheck(t *testing.T) {
 		assert.Empty(t, stderr)
 	})
 
-	t.Run("a failing system/info is ignored and retried next time", func(t *testing.T) {
-		e := newVersionEnv(t, http.StatusInternalServerError, `{"error":"boom"}`, true)
+	// Any HTTP answer stamps the cache: an API without /system/info (404) or a
+	// failing one (5xx) is not asked again on every command.
+	for _, status := range []int{http.StatusNotFound, http.StatusInternalServerError} {
+		t.Run(fmt.Sprintf("a %d system/info is ignored and not retried within a day", status), func(t *testing.T) {
+			e := newVersionEnv(t, status, `{"error":"boom"}`, true)
 
-		paths, stderr := e.run()
-		assert.Equal(t, []string{"/triggers", "/system/info"}, paths)
-		assert.Empty(t, stderr)
+			paths, stderr := e.run()
+			assert.Equal(t, []string{"/triggers", "/system/info"}, paths)
+			assert.Empty(t, stderr)
 
-		paths, _ = e.run()
-		assert.Equal(t, []string{"/triggers", "/system/info"}, paths)
-	})
+			_, err := os.ReadFile(filepath.Join(config.Dir(), apiVersionCheckFile))
+			require.NoError(t, err, "the check time is written")
+
+			paths, stderr = e.run()
+			assert.Equal(t, []string{"/triggers"}, paths)
+			assert.Empty(t, stderr)
+		})
+	}
 
 	t.Run("a successful check is not repeated within a day", func(t *testing.T) {
 		e := newVersionEnv(t, http.StatusOK, `{"version":"v0.8.6"}`, true)

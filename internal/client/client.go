@@ -106,15 +106,15 @@ func (c *Client) do(method, path string, query map[string]string, body interface
 	// ignored so the server surfaces the auth error as before; a refresh whose
 	// tokens cannot be persisted is returned, since silently dropping them would
 	// lock the user out on the next invocation.
-	if err := c.refreshIfNeeded(); err != nil {
+	if err := c.refreshIfNeeded(context.Background()); err != nil {
 		return nil, err
 	}
-	return c.doOnce(method, path, query, body, out, true)
+	return c.doOnce(context.Background(), method, path, query, body, out, true)
 }
 
 // doOnce performs a single request. applyAuth controls whether the resolved
 // auth method is attached; the refresh request itself runs unauthenticated.
-func (c *Client) doOnce(method, path string, query map[string]string, body interface{}, out interface{}, applyAuth bool) (*Response, error) {
+func (c *Client) doOnce(ctx context.Context, method, path string, query map[string]string, body interface{}, out interface{}, applyAuth bool) (*Response, error) {
 	c.used.Store(true)
 	u, err := c.buildURL(path, query)
 	if err != nil {
@@ -130,7 +130,7 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 		bodyReader = bytes.NewReader(data)
 	}
 
-	req, err := http.NewRequest(method, u, bodyReader)
+	req, err := http.NewRequestWithContext(ctx, method, u, bodyReader)
 	if err != nil {
 		return nil, fmt.Errorf("create request: %w", err)
 	}
@@ -182,7 +182,7 @@ func (c *Client) doOnce(method, path string, query map[string]string, body inter
 // method and maps timeouts like the hand-written helpers above.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	c.used.Store(true)
-	if err := c.refreshIfNeeded(); err != nil {
+	if err := c.refreshIfNeeded(req.Context()); err != nil {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/json")
@@ -263,7 +263,7 @@ func (c *Client) setAuth(req *http.Request) {
 // lastEventID is sent as the Last-Event-ID header. An expired JWT is
 // refreshed first, as for the other requests.
 func (c *Client) Stream(ctx context.Context, path string, query map[string]string, lastEventID string) (*http.Response, error) {
-	if err := c.refreshIfNeeded(); err != nil {
+	if err := c.refreshIfNeeded(ctx); err != nil {
 		return nil, err
 	}
 	u, err := c.buildURL(path, query)
@@ -308,8 +308,8 @@ func isTimeout(err error) bool {
 }
 
 // refreshIfNeeded exchanges an expired access token for new ones and persists
-// them. It only runs on the JWT auth path; API keys are never refreshed.
-func (c *Client) refreshIfNeeded() error {
+// them, within ctx. It only runs on the JWT auth path; API keys are never refreshed.
+func (c *Client) refreshIfNeeded(ctx context.Context) error {
 	if c.auth == nil || c.tokenStore == nil || !c.auth.NeedsRefresh() {
 		return nil
 	}
@@ -319,7 +319,7 @@ func (c *Client) refreshIfNeeded() error {
 	}
 
 	var resp apiclient.DtoLoginResponse
-	res, err := c.doOnce("POST", "/auth/refresh", nil, apiclient.DtoRefreshRequest{RefreshToken: refreshToken}, &resp, false)
+	res, err := c.doOnce(ctx, "POST", "/auth/refresh", nil, apiclient.DtoRefreshRequest{RefreshToken: refreshToken}, &resp, false)
 	if errors.Is(err, ErrTimeout) {
 		// Do not burn a second full timeout on the original request.
 		return err

@@ -430,7 +430,7 @@ Explore panes (saved charts of a trigger or a group). The routes are **JWT-only*
 | `ostra panes delete <id>` | `DELETE /panes/:id` | — |
 
 - `list` (table) ends with a `<n> pane(s)` line; `--trigger` and `--group` are mutually exclusive.
-- Config flags map onto the pane `config` (`viz`, `dimension`, `cross`, `range`, `interval`, `filters`); `--filters` takes a JSON object. `viz`: `heatmap`, `punchcard`, `map`, `bars`, `donut`, `cols`, `line`, `table`, `stack`. `interval`: `1m`, `5m`, `30m`, `1h`, `6h`, `1d`. `range`: `1h`, `6h`, `24h`, `7d`, `30d`, or empty to follow the page.
+- Config flags map onto the pane `config` (`viz`, `dimension`, `cross`, `range`, `interval`, `filters`); `--filters` takes a JSON object; `{}` and `null` both clear the filters (the API reads `"filters":null` as no filters). `viz`: `heatmap`, `punchcard`, `map`, `bars`, `donut`, `cols`, `line`, `table`, `stack`. `interval`: `1m`, `5m`, `30m`, `1h`, `6h`, `1d`. `range`: `1h`, `6h`, `24h`, `7d`, `30d`, or empty to follow the page.
 - The API replaces the whole config on update: when a config flag is passed, `update` first reads the pane (`GET /panes`) and sends its config back with your changes, so unchanged fields stay. `--cross ""` clears the cross dimension.
 - Reordering panes (`PUT .../panes/order`) is not in ostra.
 

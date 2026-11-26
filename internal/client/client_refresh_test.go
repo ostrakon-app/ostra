@@ -247,3 +247,35 @@ func TestClient_Stream_RefreshSaveFailureIsLocalError(t *testing.T) {
 	assert.Equal(t, authPath, le.Path)
 	assert.Contains(t, err.Error(), authPath)
 }
+
+// The context of a generated-client request bounds the token refresh too: a
+// slow /auth/refresh must not outlive it.
+func TestClient_AutoRefresh_BoundedByRequestContext(t *testing.T) {
+	release := make(chan struct{})
+	var originalCalled int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/v1/auth/refresh" {
+			<-release
+			return
+		}
+		atomic.AddInt32(&originalCalled, 1)
+	}))
+	defer srv.Close()
+	defer close(release)
+
+	store := client.NewTokenStore(filepath.Join(t.TempDir(), "auth.json"))
+	tokens := &client.Tokens{AccessToken: "old", RefreshToken: "r", ExpiresIn: 900, SavedAt: time.Now().Add(-time.Hour)}
+	c := client.New(srv.URL+"/api/v1", client.NewAuthResolver("", "", tokens)).
+		WithTokenStore(store).WithTimeouts(5*time.Second, 5*time.Second)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, srv.URL+"/api/v1/triggers", nil)
+	require.NoError(t, err)
+
+	start := time.Now()
+	_, err = c.Do(req)
+	require.Error(t, err)
+	assert.Less(t, time.Since(start), 2*time.Second)
+	assert.Zero(t, atomic.LoadInt32(&originalCalled))
+}

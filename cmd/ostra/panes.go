@@ -99,7 +99,7 @@ func paneConfigFlags(cmd *cobra.Command) {
 	f.String("cross", "", "Second dimension (empty clears it)")
 	f.String("range", "", "Range: 1h, 6h, 24h, 7d, 30d (empty follows the page)")
 	f.String("interval", "", "Bucket size: 1m, 5m, 30m, 1h, 6h, 1d")
-	f.String("filters", "", "Filters as a JSON object")
+	f.String("filters", "", "Filters as a JSON object ({} or null clears them)")
 }
 
 // applyPaneConfigFlags overlays the config flags that were passed onto cfg.
