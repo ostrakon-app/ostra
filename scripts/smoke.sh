@@ -1,29 +1,32 @@
 #!/usr/bin/env bash
-# Smoke test of the ostra CLI against a real local API (BEC-318).
+# Smoke test of the ostra CLI against the Ostrakon API image (BEC-318, BEC-343).
 #
-# Starts throwaway timescaledb and redis containers on random loopback ports, builds
-# the API and ostra from this checkout, applies the migrations, starts the API, then
-# runs ostra for real: auth, triggers (positional create), events send / list / stats
-# --measure, groups, tenants, panes, API keys, account, and the API version warning.
-# Everything is removed on exit. It needs docker, go, curl, jq and openssl.
+# Starts throwaway timescaledb and redis containers and the API image on a private Docker
+# network, builds ostra from this checkout, then runs ostra for real: auth, triggers (positional
+# create), events send / list / stats --measure, groups, tenants, panes, API keys, account, and the
+# API version warning. Everything is removed on exit. It needs docker, go, curl, jq and openssl.
 #
-#   scripts/test-ostra-smoke.sh
+#   scripts/smoke.sh
 #
-# Not part of `make test`: it needs Docker and a few minutes. Run it after touching
-# the CLI, the generated client (api/internal/cli/apiclient) or the OpenAPI spec.
+# Environment:
+#   OSTRA_SMOKE_API_IMAGE  the API image (default ghcr.io/ostrakon-app/api:latest); a locally built
+#                          image works too: `docker build -t ostrakon-api:local ./api` in the ostrakon repo
+#
+# Not part of `go test ./...`: it needs Docker and a few minutes. Run it after touching the CLI, the
+# generated client or openapi.json. The `smoke` job of ci.yml runs it.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
+image=${OSTRA_SMOKE_API_IMAGE:-ghcr.io/ostrakon-app/api:latest}
 for tool in docker go curl jq openssl; do
   command -v "$tool" >/dev/null || { echo "missing tool: $tool" >&2; exit 2; }
 done
 
 work=$(mktemp -d)
 suffix="ostra-smoke-$$"
-api_pid=""
 cleanup() {
-  if [ -n "$api_pid" ]; then kill "$api_pid" 2>/dev/null || true; fi
-  docker rm -f "${suffix}-db" "${suffix}-redis" >/dev/null 2>&1 || true
+  docker rm -f "${suffix}-api" "${suffix}-db" "${suffix}-redis" >/dev/null 2>&1 || true
+  docker network rm "${suffix}-net" >/dev/null 2>&1 || true
   rm -rf "$work"
 }
 trap cleanup EXIT
@@ -35,13 +38,13 @@ fail() { printf 'FAIL %s\n' "$*" >&2; exit 1; }
 
 # --- infrastructure -------------------------------------------------------------
 db_pass=$(openssl rand -hex 12)
-step "start timescaledb and redis"
-docker run -d --name "${suffix}-db" -p 127.0.0.1::5432 \
+step "start timescaledb, redis and the API ($image)"
+docker network create "${suffix}-net" >/dev/null
+docker run -d --name "${suffix}-db" --network "${suffix}-net" --network-alias db \
   -e POSTGRES_USER=smoke -e POSTGRES_PASSWORD="$db_pass" -e POSTGRES_DB=smoke \
   timescale/timescaledb:2.24.0-pg16 >/dev/null
-docker run -d --name "${suffix}-redis" -p 127.0.0.1::6379 redis:7-alpine >/dev/null
-db_port=$(docker port "${suffix}-db" 5432/tcp | head -1 | sed 's/.*://')
-redis_port=$(docker port "${suffix}-redis" 6379/tcp | head -1 | sed 's/.*://')
+docker run -d --name "${suffix}-redis" --network "${suffix}-net" --network-alias redis \
+  redis:7-alpine >/dev/null
 
 for _ in $(seq 1 60); do
   # The image restarts postgres once after its init scripts: ask over TCP, not the socket.
@@ -51,43 +54,30 @@ done
 docker exec "${suffix}-db" pg_isready -h 127.0.0.1 -U smoke -d smoke >/dev/null || fail "postgres did not become ready"
 sleep 2 # let the init-time restart finish
 
-# --- build and start the API ------------------------------------------------------
-api_port=$(shuf -i 20000-40000 -n 1)
-export OSTRAKON_DATABASE_HOST=127.0.0.1 OSTRAKON_DATABASE_PORT="$db_port"
-export OSTRAKON_DATABASE_USER=smoke OSTRAKON_DATABASE_PASSWORD="$db_pass" OSTRAKON_DATABASE_DATABASE=smoke
-export OSTRAKON_DATABASE_SSL_MODE=disable
-export OSTRAKON_REDIS_HOST=127.0.0.1 OSTRAKON_REDIS_PORT="$redis_port"
-# jwt_secret and osp_pepper have underscores, so the API reads them from config.yaml only.
-cat >"$work/config.yaml" <<EOF
-auth:
-  jwt_secret: "$(openssl rand -hex 32)"
-  osp_pepper: "$(openssl rand -hex 32)"
-EOF
-export OSTRAKON_SERVER_HOST=127.0.0.1 OSTRAKON_SERVER_PORT="$api_port"
+# The image entrypoint applies the migrations before serving. Every setting is an OSTRAKON_* variable.
+docker run -d --name "${suffix}-api" --network "${suffix}-net" -p 127.0.0.1::3000 \
+  -e OSTRAKON_DATABASE_HOST=db -e OSTRAKON_DATABASE_PORT=5432 \
+  -e OSTRAKON_DATABASE_USER=smoke -e OSTRAKON_DATABASE_DATABASE=smoke \
+  -e OSTRAKON_DATABASE_PASSWORD="$db_pass" -e OSTRAKON_DATABASE_SSL_MODE=disable \
+  -e OSTRAKON_REDIS_HOST=redis -e OSTRAKON_REDIS_PORT=6379 \
+  -e OSTRAKON_AUTH_JWT_SECRET="$(openssl rand -hex 32)" -e OSTRAKON_AUTH_OSP_PEPPER="$(openssl rand -hex 32)" \
+  -e OSTRAKON_COOKIE_SECURE=false \
+  "$image" >/dev/null || fail "could not start $image (is it published and pullable?)"
+api_port=$(docker port "${suffix}-api" 3000/tcp | head -n 1 | sed 's/.*://')
+[ -n "$api_port" ] || fail "no host port for the API"
 
-# The API is built twice: an unversioned binary (reports "dev", no warning expected) and
-# one that reports v0.1.0, older than ostra's minimum, to see the warning.
-step "build the API and ostra"
-(cd "$root/api" && go build -o "$work/api" ./cmd/api \
-  && go build -ldflags "-X github.com/ostrakon-app/ostrakon/api/internal/buildinfo.Version=v0.1.0" -o "$work/api-old" ./cmd/api \
-  && go build -o "$work/ostra" ./cmd/ostra)
+step "build ostra"
+(cd "$root" && go build -o "$work/ostra" ./cmd/ostra)
 
-step "migrate"
-(cd "$work" && ./api migrate up >"$work/migrate.log" 2>&1) || { cat "$work/migrate.log" >&2; fail "migrate up"; }
-ok "migrations applied"
-
-start_api() { # start_api <binary>
-  (cd "$work" && exec "./$1" serve >"$work/api.log" 2>&1) &
-  api_pid=$!
-  for _ in $(seq 1 60); do
-    curl -fsS "http://127.0.0.1:${api_port}/health" >/dev/null 2>&1 && return 0
-    kill -0 "$api_pid" 2>/dev/null || { cat "$work/api.log" >&2; fail "the API exited"; }
-    sleep 1
-  done
-  cat "$work/api.log" >&2
-  fail "the API did not answer /health"
-}
-stop_api() { kill "$api_pid" 2>/dev/null || true; wait "$api_pid" 2>/dev/null || true; api_pid=""; }
+step "wait for the API"
+for _ in $(seq 1 90); do
+  curl -fsS "http://127.0.0.1:${api_port}/health" >/dev/null 2>&1 && break
+  docker inspect -f '{{.State.Running}}' "${suffix}-api" 2>/dev/null | grep -qx true \
+    || { docker logs "${suffix}-api" >&2 || true; fail "the API container exited"; }
+  sleep 1
+done
+curl -fsS "http://127.0.0.1:${api_port}/health" >/dev/null 2>&1 || { docker logs "${suffix}-api" >&2 || true; fail "the API did not answer /health"; }
+ok "the API answers /health"
 
 # --- ostra helpers ---------------------------------------------------------------
 export HOME="$work/home"
@@ -96,6 +86,8 @@ export XDG_STATE_HOME="$work/state"
 export OSTRA_ENDPOINT="http://127.0.0.1:${api_port}/api/v1"
 export OSTRA_NO_VERSION_CHECK=1
 unset OSTRA_API_KEY OSTRA_API_KEY_FILE OSTRA_OUTPUT OSTRA_TIMEOUT OSTRA_CONNECT_TIMEOUT
+# The former BCTL_* names are read as a fallback: a variable of the caller must not leak in.
+for v in $(compgen -e | grep '^BCTL_' || true); do unset "$v"; done
 ostra() { "$work/ostra" "$@"; }
 # oj is a thin wrapper: it runs ostra with JSON output and drops the {"data": ...} envelope.
 oj() { ostra "$@" -o json | jq -c 'if type == "object" and has("data") then .data else . end'; }
@@ -109,7 +101,6 @@ assert_json() { # assert_json <what> <json> <jq filter that must be true>
   ok "$1"
 }
 
-start_api api
 
 # --- auth -----------------------------------------------------------------------------
 step "auth"
@@ -208,21 +199,11 @@ ostra groups delete "$grp_id" --force >/dev/null
 ok "groups delete"
 
 # --- version warning ------------------------------------------------------------------------------------------------------
+# A released API is at least the version ostra expects, a main-<sha> build is not semver: both stay silent.
 step "API version warning"
 unset OSTRA_NO_VERSION_CHECK
-warn=$(ostra triggers list -o json 2>&1 >/dev/null)
-assert_eq "no warning from a dev API" "$warn" ""
-
-stop_api
-start_api api-old
-ostra login --osp "$osp" >/dev/null
 rm -f "$HOME/.config/ostra/api-version-check.json"
 warn=$(ostra triggers list -o json 2>&1 >/dev/null)
-case "$warn" in
-  *"the API reports version v0.1.0"*) ok "an older API warns on stderr" ;;
-  *) fail "no version warning from an old API, stderr was: '$warn'" ;;
-esac
-ostra triggers list -o json >/dev/null || fail "the command must still succeed against an old API"
-ok "the command still succeeds against an old API"
+assert_eq "no version warning from this API" "$warn" ""
 
 printf '\nostra smoke test: %d checks passed\n' "$pass"

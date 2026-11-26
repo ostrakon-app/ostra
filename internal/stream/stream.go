@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
 // maxLine caps one SSE line (a frame carries one JSON event).

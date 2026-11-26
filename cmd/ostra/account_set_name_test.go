@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
 // BEC-303: `account set-name` sends the display name, `--clear` sends an empty

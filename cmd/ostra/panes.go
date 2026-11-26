@@ -8,9 +8,9 @@ import (
 	"github.com/google/uuid"
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/output"
 )
 
 // panesAuthMessage is the local error of every panes command run with an API

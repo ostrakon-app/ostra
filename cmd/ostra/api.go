@@ -7,8 +7,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
 // api is the generated client (internal/cli/apiclient). It sends through

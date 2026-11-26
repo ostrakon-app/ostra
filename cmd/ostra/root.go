@@ -9,10 +9,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/output"
 )
 
 var (
@@ -72,7 +72,7 @@ var rootCmd = &cobra.Command{
 			return fmt.Errorf("timeouts must not be negative")
 		}
 
-		// update talks to the download site only: it needs no API key, no
+		// update talks to the releases only: it needs no API key, no
 		// token store and no API client, so a missing or broken key must not
 		// block it.
 		var apiKey, source string

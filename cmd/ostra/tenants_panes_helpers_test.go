@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
 // recordedRequest is one request seen by the stubbed API.

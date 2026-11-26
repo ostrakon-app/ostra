@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
+	"github.com/ostrakon-app/ostra/internal/faillog"
 )
 
 func TestAppend_CapsLinesKeepsNewest(t *testing.T) {

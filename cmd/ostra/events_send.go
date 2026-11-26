@@ -14,10 +14,10 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/faillog"
+	"github.com/ostrakon-app/ostra/internal/output"
 )
 
 var (

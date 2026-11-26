@@ -1,0 +1,35 @@
+name: Bug report
+description: ostra does not behave as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: The command you ran, what you expected, what you got (with the exit code if you have it).
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Command
+      description: Remove any API key or OSP.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Output of `ostra version`
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS and architecture
+      description: For example linux amd64, darwin arm64.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Config involved (without secrets), the endpoint you target, hook mode or not.

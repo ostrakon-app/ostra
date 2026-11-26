@@ -12,8 +12,8 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/mod/semver"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/config"
 )
 
 const (

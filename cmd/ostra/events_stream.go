@@ -17,9 +17,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/stream"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/stream"
 )
 
 var eventsStreamJSON, eventsStreamEvents bool

@@ -1,66 +1,65 @@
 # ostra — Ostrakon CLI
 
-Terminal client for Ostrakon. Binary `ostra`, code in `api/cmd/ostra/`, HTTP client in `api/internal/cli/`.
+Terminal client for Ostrakon. Binary `ostra`, code in `cmd/ostra/`, HTTP client in `internal/`.
 
-This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and ostra side by side), see the [CLI guide](https://docs.ostrakon.dev/guides/cli/). Design spec: [features/bctl.md](../features/bctl.md).
+This is the reference: the code is the source of truth. For a task-oriented walkthrough (curl and ostra side by side), see the [CLI guide](https://docs.ostrakon.dev/guides/cli/).
 
 ## Install
 
-> Transition: the CLI was renamed from `bctl` to `ostra`. Until the download site is moved, `install.sh` and `update` still fetch the `bctl_*` archives and install the binary as `bctl`; it is the same program and prints a deprecation notice. Copy it to `ostra` or build it with `make build-cli`. The config moved from `~/.config/bctl/` to `~/.config/ostra/` (the old files are still read, see [configuration](../configuration.md)).
+> Transition: the CLI was renamed from `bctl` to `ostra`. The release archives ship `ostra` only; a copy still named `bctl` prints a deprecation notice. The config moved from `~/.config/bctl/` to `~/.config/ostra/` (the old files are still read).
 
 ### Install script
 
 ```bash
-curl -fsSL https://ostrakon.dev/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ostrakon-app/ostra/main/install.sh | sh
 ```
 
-Installs the version deployed on the site into `~/.local/bin` (no sudo) after checking the archive against `SHA256SUMS`. Nothing is fetched from GitHub: the web image serves the binaries under `/bctl/` (the repository is private). Needs `curl` or `wget`, and `sha256sum` or `shasum`. Linux and macOS, amd64 and arm64.
+Installs the latest release of [ostrakon-app/ostra](https://github.com/ostrakon-app/ostra/releases) into `~/.local/bin` (no sudo) after checking the archive against `SHA256SUMS`. Needs `curl` or `wget`, and `sha256sum` or `shasum`. Linux and macOS, amd64 and arm64.
 
 | Variable | Default | Role |
 |----------|---------|------|
-| `BCTL_VERSION` | the deployed version | Tag to install, e.g. `v0.7.0` (must be the one deployed, see below) |
-| `BCTL_INSTALL_DIR` | `$HOME/.local/bin` | Target directory |
-| `BCTL_BASE_URL` | `https://ostrakon.dev/bctl` | Root of the downloads: `<root>/<version>/` holds the archive and `SHA256SUMS`, `<root>/latest/VERSION` names the deployed version (mirrors, tests) |
+| `OSTRA_VERSION` | the latest release | Tag to install, e.g. `v0.7.0` |
+| `OSTRA_INSTALL_DIR` | `$HOME/.local/bin` | Target directory |
+| `OSTRA_BASE_URL` | `https://github.com/ostrakon-app/ostra/releases` | Root of the releases: `<root>/download/<version>/` holds the archive and `SHA256SUMS`, `<root>/latest/download/VERSION` names the latest tag (mirrors, tests) |
 
-`install.sh` only accepts `BCTL_VERSION`, `BCTL_INSTALL_DIR` and `BCTL_BASE_URL` for now, with no `OSTRA_*` fallback: it is tied to the rename of the download site. `ostra update` itself reads `OSTRA_BASE_URL` (see below).
-
-Only the version currently deployed is served: each release replaces the previous one on the site. For an older version, use the GitHub release (people with access to the repository) or `go install`.
+`BCTL_VERSION`, `BCTL_INSTALL_DIR` and `BCTL_BASE_URL` are still read when the `OSTRA_*` one is unset. `ostra update` reads `OSTRA_BASE_URL` too (see below).
 
 The whole script runs inside one function called on its last line: a download cut short never installs anything.
 
 ### Manual download and checksum
 
-Archives are `bctl_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), next to `SHA256SUMS`, under `https://ostrakon.dev/bctl/<version>/`. `/bctl/latest/` points at the deployed version and `/bctl/latest/VERSION` holds its tag. Settings > About links the CLI releases.
+Archives are `ostra_<version>_<os>_<arch>.tar.gz` (`linux` or `darwin`, `amd64` or `arm64`), next to `SHA256SUMS` and `VERSION`, in each [GitHub release](https://github.com/ostrakon-app/ostra/releases).
 
 ```bash
-site=https://ostrakon.dev/bctl
-v=$(curl -fsSL "$site/latest/VERSION") os=linux arch=amd64
-curl -fsSLO "$site/$v/bctl_${v}_${os}_${arch}.tar.gz"
-curl -fsSLO "$site/$v/SHA256SUMS"
-sha256sum --ignore-missing -c SHA256SUMS    # macOS: shasum -a 256 -c SHA256SUMS
-tar -xzf "bctl_${v}_${os}_${arch}.tar.gz" ostra
+repo=https://github.com/ostrakon-app/ostra/releases
+v=$(curl -fsSL "$repo/latest/download/VERSION") os=linux arch=amd64
+curl -fsSLO "$repo/download/$v/ostra_${v}_${os}_${arch}.tar.gz"
+curl -fsSLO "$repo/download/$v/SHA256SUMS"
+f="ostra_${v}_${os}_${arch}.tar.gz"
+grep " $f\$" SHA256SUMS | sha256sum -c -         # macOS: ... | shasum -a 256 -c -
+tar -xzf "ostra_${v}_${os}_${arch}.tar.gz" ostra
 install -m 755 ostra ~/.local/bin/ostra
 ```
 
-`SHA256SUMS` comes from the same site as the archives: it catches a corrupted download, not a compromised site. The GitHub release keeps the same archives and `SHA256SUMS` for people with access to the repository.
+The `grep` keeps only the line of the archive you downloaded: `SHA256SUMS` lists all four, and `shasum` (macOS) has no `--ignore-missing`. `SHA256SUMS` comes from the same release as the archives: it catches a corrupted download, not a compromised release.
 
 ### `go install`
 
 ```bash
-go install github.com/ostrakon-app/ostrakon/api/cmd/ostra@main      # or @<commit>
+go install github.com/ostrakon-app/ostra/cmd/ostra@latest      # or @vX.Y.Z
 ```
 
-Produces `ostra`. `@vX.Y.Z` does not resolve: the Go module lives in `api/`, so Go looks for tags named `api/vX.Y.Z` and the repo tags are plain `vX.Y.Z`. `install.sh` is the official path. Details: [features/bctl-release.md](../features/bctl-release.md).
+Produces `ostra` without version injection (`ostra version` falls back to the Go build info).
 
 ### Build from source
 
 ```bash
-cd api && make build-cli    # -> api/bin/ostra
+make build-cli    # -> bin/ostra
 # manual equivalent
-cd api && go build -o bin/ostra ./cmd/ostra
+go build -o bin/ostra ./cmd/ostra
 ```
 
-`build-cli` only exists in `api/Makefile`. It injects `main.Version` (`git describe --tags --always --dirty`), `main.Commit` and `main.BuildDate` through `-ldflags`. Without ldflags, `ostra version` falls back to the Go build info.
+`build-cli` injects `main.Version` (`git describe --tags --always --dirty`), `main.Commit` and `main.BuildDate` through `-ldflags`. Without ldflags, `ostra version` falls back to the Go build info.
 
 ### Shell completion
 
@@ -87,26 +86,26 @@ ostra completion fish > ~/.config/fish/completions/ostra.fish     # every sessio
 ## Updating
 
 ```bash
-ostra update            # install the version the site serves, prints vOLD -> vNEW
+ostra update            # install the latest release, prints vOLD -> vNEW
 ostra update --check    # only report; exit 10 when an update exists
 ```
 
-`update` reads `<base>/latest/VERSION`, compares it with the running version (numerically: `v0.10.0` is newer than `v0.9.0`) and, when the site serves a newer one, downloads the archive for the current OS and architecture plus `SHA256SUMS`. The archive is checked against `SHA256SUMS` before anything is extracted, then only the `ostra` entry is written to a temporary file next to the binary and renamed over it (atomic). The downloaded binary is never run. Already up to date, or the site serving an older version than yours: it says so, exits 0 and changes nothing (no downgrade). Nothing runs in the background and no other command checks for updates.
+`update` reads `<base>/latest/download/VERSION`, compares it with the running version (numerically: `v0.10.0` is newer than `v0.9.0`) and, when the latest release is newer, downloads the archive for the current OS and architecture plus `SHA256SUMS`. The archive is checked against `SHA256SUMS` before anything is extracted, then only the `ostra` entry is written to a temporary file next to the binary and renamed over it (atomic). The downloaded binary is never run. Already up to date, or the latest release being older than yours: it says so, exits 0 and changes nothing (no downgrade). Nothing runs in the background and no other command checks for updates.
 
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--check` | `false` | Report only. Exit 0 up to date, 10 update available, 1 or 7 error |
-| `--version` | — | Install this version. It must be the one the site currently serves, anything else is refused (older versions: GitHub release for repository members, or `go install`) |
+| `--version` | n/a | Install this version. It must be the latest release, anything else is refused (another version: `install.sh` with `OSTRA_VERSION`, or `go install`) |
 | `--force` | `false` | Update a dev build; reinstall the served version even when it is not newer |
 
-- **Base URL.** `OSTRA_BASE_URL` (default `https://ostrakon.dev/bctl`, same as `install.sh`): the root of the downloads, a trailing slash is fine. It does not depend on `--endpoint` or `OSTRA_ENDPOINT`, and there is no config key. `--timeout` and `--connect-timeout` apply (the archive gets at least two minutes). No API key or token is read or sent: `update` works with no config at all.
+- **Base URL.** `OSTRA_BASE_URL` (default `https://github.com/ostrakon-app/ostra/releases`, same as `install.sh`): the root of the downloads, a trailing slash is fine. It does not depend on `--endpoint` or `OSTRA_ENDPOINT`, and there is no config key. `--timeout` and `--connect-timeout` apply (the archive gets at least two minutes). No API key or token is read or sent: `update` works with no config at all.
 - **Dev builds.** A release build is exactly `vMAJOR.MINOR.PATCH`. A build with version `dev`, empty, `git describe` output (`v0.7.0-3-gabcdef-dirty`) or a Go pseudo-version refuses to update unless `--force`.
 - **What is replaced.** The real file behind `os.Executable()` (symlinks resolved), keeping its mode.
-- **Unwritable location.** When the directory of the binary refuses a new file (system path, package manager), nothing is downloaded or modified and the error says to re-run the install script (`curl -fsSL https://ostrakon.dev/install.sh | sh`) or to use `sudo` / your package manager.
+- **Unwritable location.** When the directory of the binary refuses a new file (system path, package manager), nothing is downloaded or modified and the error says to re-run the install script (`curl -fsSL https://raw.githubusercontent.com/ostrakon-app/ostra/main/install.sh | sh`) or to use `sudo` / your package manager.
 - **Safety.** A checksum mismatch, a missing `SHA256SUMS` entry, a truncated download or a corrupt archive leaves the current binary as it was. Every download is size-capped.
 - `-o json` prints `current`, `latest`, `update_available` and `updated`; `--quiet` prints nothing (use the exit code).
 
-[`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `ostra`. Only the version currently deployed is served, both ways.
+[`install.sh`](#install-script) is the alternative: it installs into any directory and works without an existing `ostra`.
 
 ## Endpoint
 
@@ -502,7 +501,7 @@ aliases:
   pc-hit: 7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
-Order of precedence: CLI flag, then `OSTRA_*` env var, then file, then default. The old `BCTL_*` names are still read when the `OSTRA_*` one is unset or empty, and print a deprecation notice on stderr (once per variable). `events send --hook` stays silent, the notice included; with `--strict` it is shown.
+Order of precedence: CLI flag, then `OSTRA_*` env var, then file, then default. The former `BCTL_*` variable names are no longer read.
 
 ### Keys
 
@@ -544,35 +543,34 @@ Settable with `ostra config set <key> <value>`; `unset` restores the default.
 
 ### Independence from the API code
 
-`ostra` is meant to leave the `api` module one day. `api/cmd/ostra` and `api/internal/cli/...` import nothing from the rest of `api/internal` (no DTO, no domain, no service, no config). `TestNoAPIInternalImports` (`api/cmd/ostra/imports_test.go`) runs `go list -deps` and fails when such an import comes back. HTTP `/api/v1/` is the only contract.
+`ostra` is its own repository and Go module (`github.com/ostrakon-app/ostra`). It imports nothing of the server: HTTP `/api/v1/` is the only contract.
 
 ### Generated API client
 
-Request and response types and the HTTP calls live in `api/internal/cli/apiclient`, generated from `docs/openapi.json` (itself generated by swag from the handler annotations, never edited by hand).
+Request and response types and the HTTP calls live in `internal/apiclient`, generated from `openapi.json`, a copy of `docs/openapi.json` of the [ostrakon](https://github.com/ostrakon-app/ostrakon) repo (itself generated by swag from the handler annotations, never edited by hand). The `openapi-contract` workflow fails when the copy differs from the file of the latest ostrakon release tag.
 
 ```bash
-make -C api openapi     # handlers -> api/docs + docs/openapi.json
-make -C api gen-client  # docs/openapi.json -> api/internal/cli/apiclient/apiclient.gen.go
+make gen-client  # openapi.json -> internal/apiclient/apiclient.gen.go
 ```
 
-- Generator: [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2 (models and client, pinned in `api/Makefile`, config in `api/oapi-codegen.yaml`). It produces plain `net/http` code with one typed method per operation and an `HttpRequestDoer` hook, which `client.Client` implements so auth, token refresh, timeouts and exit codes stay in one place. Rejected: go-swagger (Swagger 2.0 native, but a heavy runtime and generated tree) and a hand-written client (what drifted before).
-- swag only emits OpenAPI 2.0 and oapi-codegen needs 3.x: `api/tools/swagger2openapi` (kin-openapi, its own Go module so `api/go.mod` stays clean) converts on the fly; the converted spec is not committed.
-- The output is committed, so building `ostra` (and a future split repo) needs no generator. `openapi-check.yml` regenerates both and fails on any diff.
+- Generator: [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen) v2 (models and client, pinned in the `Makefile`, config in `oapi-codegen.yaml`). It produces plain `net/http` code with one typed method per operation and an `HttpRequestDoer` hook, which `client.Client` implements so auth, token refresh, timeouts and exit codes stay in one place. Rejected: go-swagger (Swagger 2.0 native, but a heavy runtime and generated tree) and a hand-written client (what drifted before).
+- swag only emits OpenAPI 2.0 and oapi-codegen needs 3.x: `tools/swagger2openapi` (kin-openapi, its own Go module so `go.mod` stays clean) converts on the fly; the converted spec is not committed.
+- The output is committed, so building `ostra` needs no generator. `make gen-client` needs network access (`go run` fetches oapi-codegen).
 - The generator needs Go 1.25+ (it may fetch a newer toolchain). Its runtime dependency is pinned to `oapi-codegen/runtime` v1.8.0 because v1.9 needs Go 1.26.
-- Spec conventions that make the generated types usable, set on the DTOs and not in the CLI: swag runs with `--requiredByDefault` (a field without `omitempty` is required, so not a pointer), `uuid.UUID` and `time.Time` fields carry `format:"uuid"` / `format:"date-time"`, and free-form event metadata carries `extensions:"x-go-type=json.RawMessage"` so it is printed byte for byte. If a command needs something the spec lacks, fix the annotation and regenerate, do not work around it in the CLI.
+- Spec conventions that make the generated types usable are set on the DTOs of the server, not in the CLI: swag runs with `--requiredByDefault` (a field without `omitempty` is required, so not a pointer), `uuid.UUID` and `time.Time` fields carry `format:"uuid"` / `format:"date-time"`, and free-form event metadata carries `extensions:"x-go-type=json.RawMessage"` so it is printed byte for byte. If a command needs something the spec lacks, fix the annotation in the server repo, copy the new `openapi.json` and regenerate, do not work around it in the CLI.
 
 ### Minimum API version
 
-`minAPIVersion` (`api/cmd/ostra/apiversion.go`) is the oldest API this `ostra` supports. After a command that sent a request, `ostra` reads `version` from `GET /system/info` (at most once per 24h and endpoint, cached in `~/.config/ostra/api-version-check.json`, 2s timeout) and prints a warning on stderr when it is older. It never blocks or fails a command: auth errors, network errors, dev builds (`version` not semver), `events send --hook` and `OSTRA_NO_VERSION_CHECK=1` are silent. Raise `minAPIVersion` when a command starts relying on something a release introduced.
+`minAPIVersion` (`cmd/ostra/apiversion.go`) is the oldest API this `ostra` supports. After a command that sent a request, `ostra` reads `version` from `GET /system/info` (at most once per 24h and endpoint, cached in `~/.config/ostra/api-version-check.json`, 2s timeout) and prints a warning on stderr when it is older. It never blocks or fails a command: auth errors, network errors, dev builds (`version` not semver), `events send --hook` and `OSTRA_NO_VERSION_CHECK=1` are silent. Raise `minAPIVersion` when a command starts relying on something a release introduced.
 
 ### Smoke test against a real API
 
-`scripts/test-ostra-smoke.sh` starts throwaway timescaledb and redis containers, builds the API and `ostra` from the checkout, migrates, starts the API and runs the commands for real (auth, positional `create`, `events send` / `list` / `stats --measure`, groups, tenants, panes, API keys, version warning). It needs Docker and is not part of `make test`; run it after touching the CLI, the client or the spec.
+`scripts/smoke.sh` starts throwaway timescaledb and redis containers and the API image (`ghcr.io/ostrakon-app/api:latest`, or the one in `OSTRA_SMOKE_API_IMAGE`), builds `ostra` from the checkout and runs the commands for real (auth, positional `create`, `events send` / `list` / `stats --measure`, groups, tenants, panes, API keys, version warning). It needs Docker, go, curl, jq and openssl, and runs in the `smoke` job of `ci.yml`. Not part of `make test`; run it after touching the CLI, the client or the spec.
+
+### Release
+
+A `vX.Y.Z` tag runs `release.yml`: `scripts/build-archives.sh` builds the archives, `scripts/test-install.sh` checks `install.sh` against them with a local mirror, and `gh release create` publishes the archives, `SHA256SUMS` and `VERSION`.
 
 ### License
 
-`api/cmd/ostra/LICENSE` is the MIT license of the future `ostra` repository. It has no effect while `ostra` lives in this AGPL monorepo, see `api/cmd/ostra/README.md`.
-
-### Generate the command reference
-
-Release tooling only (hidden from `--help`). `ostra docs --dir out` writes one Markdown page per command to `out/`, named `ostra_<cmd>_<sub>.md`, with a `title`/`description` frontmatter and relative `SEE ALSO` links. `--dir` is required, nothing is written to the current directory by default. The output has no date and no machine-dependent value, and it needs no endpoint, config or network.
+`LICENSE` is the MIT license of this repository. The server it talks to is AGPL-3.0, in [ostrakon-app/ostrakon](https://github.com/ostrakon-app/ostrakon).

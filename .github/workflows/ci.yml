@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build and test
+        run: go build ./... && go test ./...
+
+  shellcheck:
+    name: Shellcheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Shellcheck
+        run: shellcheck install.sh scripts/*.sh
+
+  archives:
+    name: Release archives dry run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      # Same script as a release, dummy version, nothing published.
+      - name: Build archives
+        run: scripts/build-archives.sh v0.0.0-ci "${GITHUB_SHA}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" dist
+
+      - name: Check archives and checksums
+        working-directory: dist
+        run: |
+          set -euo pipefail
+          for t in linux_amd64 linux_arm64 darwin_amd64 darwin_arm64; do
+            test -s "ostra_v0.0.0-ci_${t}.tar.gz"
+          done
+          test "$(wc -l < SHA256SUMS)" -eq 4
+          sha256sum -c SHA256SUMS
+          tar -xzf ostra_v0.0.0-ci_linux_amd64.tar.gz
+          ./ostra version --quiet | grep -qx v0.0.0-ci
+          cd ..
+          test "$(cat dist/VERSION)" = v0.0.0-ci
+          test -f install.sh # published as a release asset by release.yml
+
+      - name: Test install.sh against the archives
+        run: scripts/test-install.sh v0.0.0-ci dist
+
+  # Needs ghcr.io/ostrakon-app/api to exist: nothing is published there yet, so the job is allowed to
+  # fail. Remove continue-on-error once the first ostrakon release has pushed the image.
+  smoke:
+    name: Smoke test against the API image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Run the smoke test
+        run: scripts/smoke.sh

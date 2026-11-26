@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
 func TestClient_AutoRefresh_ExpiredToken(t *testing.T) {

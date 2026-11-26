@@ -15,8 +15,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/stream"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/stream"
 )
 
 func TestReader_Next(t *testing.T) {

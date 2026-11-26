@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostra/internal/output"
 )
 
 func TestJSONFormatter_Object(t *testing.T) {

@@ -13,7 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/apiclient"
+	"github.com/ostrakon-app/ostra/internal/apiclient"
 )
 
 // ExitTimeout is the exit code of a request that timed out.

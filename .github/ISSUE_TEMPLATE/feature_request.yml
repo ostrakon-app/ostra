@@ -1,0 +1,21 @@
+name: Feature request
+description: Propose a command, a flag or a change
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you are trying to do. If the API already allows it, say which endpoint.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The command or flag you would expect, with an example.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: What you do today (curl, a script).

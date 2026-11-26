@@ -23,7 +23,7 @@ import (
 
 const (
 	updELF     = "\x7fELF"
-	updArchive = "bctl_v9.9.9_linux_amd64.tar.gz"
+	updArchive = "ostra_v9.9.9_linux_amd64.tar.gz"
 )
 
 // updSite serves a v9.9.9 release and records the requests.
@@ -41,7 +41,7 @@ func newUpdSite(t *testing.T, version, content string, mutate func(files map[str
 	var buf bytes.Buffer
 	gz := gzip.NewWriter(&buf)
 	tw := tar.NewWriter(gz)
-	for _, e := range [][2]string{{"bctl", content}, {"LICENSE", "MIT"}} {
+	for _, e := range [][2]string{{"ostra", content}, {"LICENSE", "MIT"}} {
 		require.NoError(t, tw.WriteHeader(&tar.Header{Name: e[0], Mode: 0o755, Size: int64(len(e[1]))}))
 		_, err := tw.Write([]byte(e[1]))
 		require.NoError(t, err)
@@ -50,11 +50,11 @@ func newUpdSite(t *testing.T, version, content string, mutate func(files map[str
 	require.NoError(t, gz.Close())
 	sum := sha256.Sum256(buf.Bytes())
 
-	name := "bctl_" + version + "_linux_amd64.tar.gz"
+	name := "ostra_" + version + "_linux_amd64.tar.gz"
 	files := map[string][]byte{
-		"/latest/VERSION":             []byte(version + "\n"),
-		"/" + version + "/" + name:    buf.Bytes(),
-		"/" + version + "/SHA256SUMS": []byte(hex.EncodeToString(sum[:]) + "  " + name + "\n"),
+		"/latest/download/VERSION":             []byte(version + "\n"),
+		"/download/" + version + "/" + name:    buf.Bytes(),
+		"/download/" + version + "/SHA256SUMS": []byte(hex.EncodeToString(sum[:]) + "  " + name + "\n"),
 	}
 	if mutate != nil {
 		mutate(files)
@@ -95,7 +95,7 @@ func updEnv(t *testing.T, base, current string, mode os.FileMode) string {
 	}
 	t.Setenv("OSTRA_BASE_URL", base)
 
-	exe := filepath.Join(t.TempDir(), "bctl")
+	exe := filepath.Join(t.TempDir(), "ostra")
 	require.NoError(t, os.WriteFile(exe, []byte(updELF+"old"), mode))
 	require.NoError(t, os.Chmod(exe, mode))
 
@@ -111,7 +111,7 @@ func updEnv(t *testing.T, base, current string, mode os.FileMode) string {
 	return exe
 }
 
-// runUpdateCmd runs `bctl update <args>` through run(), capturing stdout and
+// runUpdateCmd runs `ostra update <args>` through run(), capturing stdout and
 // stderr.
 func runUpdateCmd(t *testing.T, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
@@ -148,7 +148,7 @@ func TestUpdate_UpToDate(t *testing.T) {
 	assert.Equal(t, 0, code)
 	assert.Contains(t, out, "up to date (v9.9.9)")
 	assert.Equal(t, before, fileHash(t, exe))
-	assert.Equal(t, []string{"/latest/VERSION"}, s.requested(), "only VERSION is fetched")
+	assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested(), "only VERSION is fetched")
 }
 
 func TestUpdate_NewerReplacesBinary(t *testing.T) {
@@ -200,12 +200,12 @@ func TestUpdate_RemoteOlderDoesNotDowngrade(t *testing.T) {
 	assert.Equal(t, 0, code)
 	assert.Contains(t, out, "not downgrading")
 	assert.Equal(t, before, fileHash(t, exe))
-	assert.Equal(t, []string{"/latest/VERSION"}, s.requested())
+	assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested())
 }
 
 func TestUpdate_ChecksumMismatchKeepsBinary(t *testing.T) {
 	s := newUpdSite(t, "v9.9.9", updELF+"new", func(files map[string][]byte) {
-		files["/v9.9.9/SHA256SUMS"] = []byte(strings.Repeat("0", 64) + "  " + updArchive + "\n")
+		files["/download/v9.9.9/SHA256SUMS"] = []byte(strings.Repeat("0", 64) + "  " + updArchive + "\n")
 	})
 	exe := updEnv(t, s.srv.URL, "v0.0.1", 0o755)
 	before := fileHash(t, exe)
@@ -221,7 +221,7 @@ func TestUpdate_ChecksumMismatchKeepsBinary(t *testing.T) {
 
 func TestUpdate_MissingSumsEntryKeepsBinary(t *testing.T) {
 	s := newUpdSite(t, "v9.9.9", updELF+"new", func(files map[string][]byte) {
-		files["/v9.9.9/SHA256SUMS"] = []byte(strings.Repeat("0", 64) + "  other.tar.gz\n")
+		files["/download/v9.9.9/SHA256SUMS"] = []byte(strings.Repeat("0", 64) + "  other.tar.gz\n")
 	})
 	exe := updEnv(t, s.srv.URL, "v0.0.1", 0o755)
 	before := fileHash(t, exe)
@@ -249,7 +249,7 @@ func TestUpdate_UnwritableTargetShowsHint(t *testing.T) {
 	assert.Contains(t, errOut, "install.sh")
 	assert.Contains(t, errOut, "sudo")
 	assert.Equal(t, before, fileHash(t, exe))
-	assert.Equal(t, []string{"/latest/VERSION"}, s.requested(), "no archive fetched")
+	assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested(), "no archive fetched")
 }
 
 func TestUpdate_CheckExitCodes(t *testing.T) {
@@ -271,10 +271,10 @@ func TestUpdate_CheckExitCodes(t *testing.T) {
 		assert.Equal(t, "v0.0.1 -> v9.9.9 available\n", out)
 		assert.Empty(t, errOut, "update available is not an error")
 		assert.Equal(t, before, fileHash(t, exe), "--check installs nothing")
-		assert.Equal(t, []string{"/latest/VERSION"}, s.requested())
+		assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested())
 	})
 	t.Run("404 is an error", func(t *testing.T) {
-		s := newUpdSite(t, "v9.9.9", updELF+"new", func(files map[string][]byte) { delete(files, "/latest/VERSION") })
+		s := newUpdSite(t, "v9.9.9", updELF+"new", func(files map[string][]byte) { delete(files, "/latest/download/VERSION") })
 		updEnv(t, s.srv.URL, "v0.0.1", 0o755)
 		code, _, errOut := runUpdateCmd(t, "--check")
 		assert.Equal(t, 1, code)
@@ -329,9 +329,9 @@ func TestUpdate_VersionFlag(t *testing.T) {
 		before := fileHash(t, exe)
 		code, _, errOut := runUpdateCmd(t, "--version", "v0.8.0")
 		assert.Equal(t, 1, code)
-		assert.Contains(t, errOut, "only the version the site currently serves (v9.9.9)")
+		assert.Contains(t, errOut, "only the latest release (v9.9.9) can be installed with update")
 		assert.Equal(t, before, fileHash(t, exe))
-		assert.Equal(t, []string{"/latest/VERSION"}, s.requested())
+		assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested())
 	})
 	t.Run("invalid format is refused before any request", func(t *testing.T) {
 		s := newUpdSite(t, "v9.9.9", updELF+"new", nil)
@@ -387,14 +387,14 @@ func TestUpdate_HostileVersionFile(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			s := newUpdSite(t, "v9.9.9", updELF+"new", func(files map[string][]byte) {
-				files["/latest/VERSION"] = []byte(body)
+				files["/latest/download/VERSION"] = []byte(body)
 			})
 			exe := updEnv(t, s.srv.URL, "v0.0.1", 0o755)
 			before := fileHash(t, exe)
 			code, _, _ := runUpdateCmd(t)
 			assert.Equal(t, 1, code)
 			assert.Equal(t, before, fileHash(t, exe))
-			assert.Equal(t, []string{"/latest/VERSION"}, s.requested())
+			assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested())
 		})
 	}
 }
@@ -405,7 +405,7 @@ func TestUpdate_BaseURLOverride(t *testing.T) {
 		updEnv(t, s.srv.URL+suffix, "v0.0.1", 0o755)
 		code, _, errOut := runUpdateCmd(t, "--check")
 		assert.Equal(t, 10, code, "suffix %q: %s", suffix, errOut)
-		assert.Equal(t, []string{"/latest/VERSION"}, s.requested(), "suffix %q", suffix)
+		assert.Equal(t, []string{"/latest/download/VERSION"}, s.requested(), "suffix %q", suffix)
 	}
 
 	updEnv(t, "not a url", "v0.0.1", 0o755)

@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/stream"
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/stream"
 )
 
 const streamFrames = ": hello\n\n" +

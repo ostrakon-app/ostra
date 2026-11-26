@@ -19,8 +19,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/update"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/update"
 )
 
 const elfMagic = "\x7fELF"
@@ -104,23 +104,23 @@ func updater(base string) *update.Updater {
 
 // release stages version v with the given archive and sums.
 func release(v string, archive []byte, sums string) map[string][]byte {
-	name := "bctl_" + v + "_linux_amd64.tar.gz"
+	name := "ostra_" + v + "_linux_amd64.tar.gz"
 	return map[string][]byte{
-		"/latest/VERSION":       []byte(v + "\n"),
-		"/" + v + "/" + name:    archive,
-		"/" + v + "/SHA256SUMS": []byte(sums),
+		"/latest/download/VERSION":       []byte(v + "\n"),
+		"/download/" + v + "/" + name:    archive,
+		"/download/" + v + "/SHA256SUMS": []byte(sums),
 	}
 }
 
 func goodRelease(t *testing.T, v, content string) map[string][]byte {
-	archive := tarGz(t, entry{name: "bctl", body: content}, entry{name: "LICENSE", body: "MIT"})
-	return release(v, archive, sumLine(archive, "bctl_"+v+"_linux_amd64.tar.gz"))
+	archive := tarGz(t, entry{name: "ostra", body: content}, entry{name: "LICENSE", body: "MIT"})
+	return release(v, archive, sumLine(archive, "ostra_"+v+"_linux_amd64.tar.gz"))
 }
 
 // target writes a fake installed binary and returns its path.
 func target(t *testing.T, mode os.FileMode) string {
 	t.Helper()
-	p := filepath.Join(t.TempDir(), "bctl")
+	p := filepath.Join(t.TempDir(), "ostra")
 	require.NoError(t, os.WriteFile(p, []byte(elfMagic+"old"), mode))
 	require.NoError(t, os.Chmod(p, mode))
 	return p
@@ -168,7 +168,7 @@ func TestCompareIsNumeric(t *testing.T) {
 }
 
 func TestLatest(t *testing.T) {
-	s := newSite(t, map[string][]byte{"/latest/VERSION": []byte("  v1.2.3 \r\n")})
+	s := newSite(t, map[string][]byte{"/latest/download/VERSION": []byte("  v1.2.3 \r\n")})
 	v, err := updater(s.srv.URL).Latest(context.Background())
 	require.NoError(t, err)
 	assert.Equal(t, "v1.2.3", v)
@@ -188,7 +188,7 @@ func TestLatestRejectsHostileContent(t *testing.T) {
 		"no v":      "1.2.3",
 	} {
 		t.Run(name, func(t *testing.T) {
-			s := newSite(t, map[string][]byte{"/latest/VERSION": []byte(body)})
+			s := newSite(t, map[string][]byte{"/latest/download/VERSION": []byte(body)})
 			_, err := updater(s.srv.URL).Latest(context.Background())
 			require.Error(t, err)
 		})
@@ -227,7 +227,7 @@ func TestInstallReplacesBinary(t *testing.T) {
 	st, err := os.Stat(exe)
 	require.NoError(t, err)
 	assert.Equal(t, os.FileMode(0o750), st.Mode().Perm())
-	assert.Equal(t, []string{"bctl"}, dirEntries(t, exe), "no temp file left behind")
+	assert.Equal(t, []string{"ostra"}, dirEntries(t, exe), "no temp file left behind")
 }
 
 func TestInstallSendsNoCredentials(t *testing.T) {
@@ -248,8 +248,8 @@ func TestInstallSendsNoCredentials(t *testing.T) {
 }
 
 func TestInstallLeavesBinaryUntouched(t *testing.T) {
-	const name = "bctl_v9.9.9_linux_amd64.tar.gz"
-	good := tarGz(t, entry{name: "bctl", body: elfMagic + "new"})
+	const name = "ostra_v9.9.9_linux_amd64.tar.gz"
+	good := tarGz(t, entry{name: "ostra", body: elfMagic + "new"})
 
 	cases := map[string]struct {
 		files   map[string][]byte
@@ -273,48 +273,48 @@ func TestInstallLeavesBinaryUntouched(t *testing.T) {
 		},
 		"traversal entry": {
 			files: func() map[string][]byte {
-				a := tarGz(t, entry{name: "../evil", body: "x"}, entry{name: "bctl", body: elfMagic + "new"})
+				a := tarGz(t, entry{name: "../evil", body: "x"}, entry{name: "ostra", body: elfMagic + "new"})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
 			wantErr: "unsafe entry name",
 		},
 		"absolute entry": {
 			files: func() map[string][]byte {
-				a := tarGz(t, entry{name: "/etc/evil", body: "x"}, entry{name: "bctl", body: elfMagic + "new"})
+				a := tarGz(t, entry{name: "/etc/evil", body: "x"}, entry{name: "ostra", body: elfMagic + "new"})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
 			wantErr: "unsafe entry name",
 		},
-		"bctl is a symlink": {
+		"ostra is a symlink": {
 			files: func() map[string][]byte {
-				a := tarGz(t, entry{name: "bctl", typ: tar.TypeSymlink})
+				a := tarGz(t, entry{name: "ostra", typ: tar.TypeSymlink})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
 			wantErr: "not a regular file",
 		},
-		"no bctl entry": {
+		"no ostra entry": {
 			files: func() map[string][]byte {
 				a := tarGz(t, entry{name: "LICENSE", body: "MIT"})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
-			wantErr: "no bctl entry",
+			wantErr: "no ostra entry",
 		},
 		"not an executable": {
 			files: func() map[string][]byte {
-				a := tarGz(t, entry{name: "bctl", body: "<html>oops</html>"})
+				a := tarGz(t, entry{name: "ostra", body: "<html>oops</html>"})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
 			wantErr: "not a linux executable",
 		},
-		"empty bctl": {
+		"empty ostra": {
 			files: func() map[string][]byte {
-				a := tarGz(t, entry{name: "bctl"})
+				a := tarGz(t, entry{name: "ostra"})
 				return release("v9.9.9", a, sumLine(a, name))
 			}(),
 			wantErr: "empty or truncated",
 		},
 		"archive missing": {
-			files:   map[string][]byte{"/v9.9.9/SHA256SUMS": []byte(sumLine(good, name))},
+			files:   map[string][]byte{"/download/v9.9.9/SHA256SUMS": []byte(sumLine(good, name))},
 			wantErr: "HTTP 404",
 		},
 	}
@@ -331,14 +331,14 @@ func TestInstallLeavesBinaryUntouched(t *testing.T) {
 			after, err := os.ReadFile(exe)
 			require.NoError(t, err)
 			assert.Equal(t, before, after, "binary changed")
-			assert.Equal(t, []string{"bctl"}, dirEntries(t, exe), "temp file left behind")
+			assert.Equal(t, []string{"ostra"}, dirEntries(t, exe), "temp file left behind")
 		})
 	}
 }
 
 func TestInstallTruncatedDownload(t *testing.T) {
-	const name = "bctl_v9.9.9_linux_amd64.tar.gz"
-	archive := tarGz(t, entry{name: "bctl", body: elfMagic + strings.Repeat("x", 4096)})
+	const name = "ostra_v9.9.9_linux_amd64.tar.gz"
+	archive := tarGz(t, entry{name: "ostra", body: elfMagic + strings.Repeat("x", 4096)})
 	sums := sumLine(archive, name)
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "SHA256SUMS") {
@@ -357,16 +357,16 @@ func TestInstallTruncatedDownload(t *testing.T) {
 	require.Error(t, err)
 	after, _ := os.ReadFile(exe)
 	assert.Equal(t, before, after)
-	assert.Equal(t, []string{"bctl"}, dirEntries(t, exe))
+	assert.Equal(t, []string{"ostra"}, dirEntries(t, exe))
 }
 
 func TestInstallOversizedBody(t *testing.T) {
 	// SHA256SUMS is capped at 64 KiB.
-	s := newSite(t, map[string][]byte{"/v9.9.9/SHA256SUMS": bytes.Repeat([]byte("a"), 70<<10)})
+	s := newSite(t, map[string][]byte{"/download/v9.9.9/SHA256SUMS": bytes.Repeat([]byte("a"), 70<<10)})
 	exe := target(t, 0o755)
 	err := updater(s.srv.URL).Install(context.Background(), "v9.9.9", exe)
 	require.ErrorContains(t, err, "larger than")
-	assert.Equal(t, []string{"bctl"}, dirEntries(t, exe))
+	assert.Equal(t, []string{"ostra"}, dirEntries(t, exe))
 }
 
 func TestInstallUnwritableDirectory(t *testing.T) {
@@ -388,7 +388,7 @@ func TestInstallUnwritableDirectory(t *testing.T) {
 
 	after, _ := os.ReadFile(exe)
 	assert.Equal(t, before, after)
-	assert.Equal(t, []string{"bctl"}, dirEntries(t, exe))
+	assert.Equal(t, []string{"ostra"}, dirEntries(t, exe))
 }
 
 func TestInstallRejectsInvalidVersionAndPlatform(t *testing.T) {
@@ -404,9 +404,9 @@ func TestInstallRejectsInvalidVersionAndPlatform(t *testing.T) {
 }
 
 func TestValidBaseURL(t *testing.T) {
-	assert.NoError(t, update.ValidBaseURL("https://mirror.example/bctl"))
+	assert.NoError(t, update.ValidBaseURL("https://mirror.example/ostra"))
 	assert.NoError(t, update.ValidBaseURL("http://127.0.0.1:8000"))
-	for _, bad := range []string{"", "mirror.example/bctl", "file:///etc", "ftp://x/y", "https://"} {
+	for _, bad := range []string{"", "mirror.example/ostra", "file:///etc", "ftp://x/y", "https://"} {
 		assert.Error(t, update.ValidBaseURL(bad), "%q", bad)
 	}
 }

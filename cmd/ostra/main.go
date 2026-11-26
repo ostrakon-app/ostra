@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/faillog"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/faillog"
+	"github.com/ostrakon-app/ostra/internal/output"
 )
 
 // Version, Commit and BuildDate are set at build time via -ldflags. When Version

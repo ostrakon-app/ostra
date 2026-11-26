@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/output"
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/update"
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/output"
+	"github.com/ostrakon-app/ostra/internal/update"
 )
 
 // exitUpdateAvailable is the exit code of `update --check` when a newer
@@ -55,11 +55,11 @@ func realExecutable() (string, error) {
 
 var updateCmd = &cobra.Command{
 	Use:   "update",
-	Short: "Update bctl to the version the download site serves",
-	Long: `Update replaces the running bctl with the release the download site serves
-(<base>/latest/VERSION), after checking the archive against SHA256SUMS.
+	Short: "Update ostra to the latest release",
+	Long: `Update replaces the running ostra with the latest release of ostrakon-app/ostra
+(<base>/latest/download/VERSION), after checking the archive against SHA256SUMS.
 
-The base URL is OSTRA_BASE_URL or https://ostrakon.dev/bctl. No API key or
+The base URL is OSTRA_BASE_URL or https://github.com/ostrakon-app/ostra/releases. No API key or
 token is ever sent there.
 
 With --check, nothing is installed. Exit codes: 0 up to date, 10 update
@@ -76,8 +76,8 @@ available, 1 (or 7 on timeout) error.`,
 
 func init() {
 	updateCmd.Flags().BoolVar(&flagUpdateCheck, "check", false, "Only report whether an update exists (exit 10 when one does)")
-	updateCmd.Flags().StringVar(&flagUpdateVersion, "version", "", "Install this version (must be the one the site serves)")
-	updateCmd.Flags().BoolVar(&flagUpdateForce, "force", false, "Update a dev build, and reinstall the served version even when not newer")
+	updateCmd.Flags().StringVar(&flagUpdateVersion, "version", "", "Install this version (must be the latest release; use install.sh with OSTRA_VERSION for another)")
+	updateCmd.Flags().BoolVar(&flagUpdateForce, "force", false, "Update a dev build, and reinstall the latest release even when not newer")
 	rootCmd.AddCommand(updateCmd)
 }
 
@@ -109,8 +109,8 @@ func runUpdate(ctx context.Context) error {
 		return err
 	}
 	if flagUpdateVersion != "" && flagUpdateVersion != latest {
-		return fmt.Errorf("only the version the site currently serves (%s) can be installed, not %s: "+
-			"older versions are in the GitHub release (repository members) or via `go install ...@main`",
+		return fmt.Errorf("only the latest release (%s) can be installed with update, not %s: "+
+			"for another version run install.sh with OSTRA_VERSION or `go install ...@<version>`",
 			latest, flagUpdateVersion)
 	}
 
@@ -120,7 +120,7 @@ func runUpdate(ctx context.Context) error {
 	if isRelease {
 		rem, ok := update.ParseRelease(latest)
 		if !ok && !flagUpdateForce {
-			return fmt.Errorf("the site serves %s, which is not a vX.Y.Z release: use --force to install it", latest)
+			return fmt.Errorf("the latest release is %s, which is not a vX.Y.Z release: use --force to install it", latest)
 		}
 		newer = ok && update.Compare(rem, cur) > 0
 	}
@@ -162,7 +162,7 @@ func notNewerLine(r updateResult) string {
 	if r.Current == r.Latest {
 		return fmt.Sprintf("up to date (%s)", r.Current)
 	}
-	return fmt.Sprintf("up to date (%s is newer than the %s the site serves, not downgrading)", r.Current, r.Latest)
+	return fmt.Sprintf("up to date (%s is newer than the latest release %s, not downgrading)", r.Current, r.Latest)
 }
 
 // printUpdate prints the result: JSON with -o json, the line otherwise, nothing

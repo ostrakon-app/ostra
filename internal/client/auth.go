@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/config"
+	"github.com/ostrakon-app/ostra/internal/config"
 )
 
 // ErrJWTAuthRequired is returned when an operation requires JWT auth but the

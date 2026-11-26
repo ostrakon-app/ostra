@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Run web/public/install.sh against a local http server serving the layout of
-# the web image's /bctl/ (scripts/stage-bctl-site.sh) built from the archives of
-# scripts/build-bctl.sh.
+# Run install.sh against a local http server that mirrors the layout of the GitHub releases,
+# built from the archives of scripts/build-archives.sh. No network.
 #
 #   scripts/test-install.sh <version> <distdir>
 set -euo pipefail
+
+# install.sh reads these: a variable of the caller must not leak into the cases below.
+unset OSTRA_VERSION OSTRA_INSTALL_DIR OSTRA_BASE_URL BCTL_VERSION BCTL_INSTALL_DIR BCTL_BASE_URL
 
 if [ "$#" -ne 2 ]; then
   echo "usage: $0 <version> <distdir>" >&2
@@ -14,7 +16,7 @@ fi
 version=$1
 dist=$(cd "$2" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
-script="${root}/web/public/install.sh"
+script="${root}/install.sh"
 
 work=$(mktemp -d)
 pids=()
@@ -53,50 +55,56 @@ fails() {
     echo "FAIL: ${label}" >&2
     exit 1
   fi
-  [ ! -e "${bindir}/bctl" ] || { echo "FAIL: ${label}: binary installed" >&2; exit 1; }
+  [ ! -e "${bindir}/ostra" ] || { echo "FAIL: ${label}: binary installed" >&2; exit 1; }
 }
 
-"${root}/scripts/stage-bctl-site.sh" "$version" "$dist" "${work}/site"
+# The layout of github.com/<owner>/<repo>/releases: <root>/download/<tag>/<asset> and
+# <root>/latest/download/<asset> (a redirect on GitHub, a copy here).
+mkdir -p "${work}/site/download/${version}" "${work}/site/latest/download"
+cp "${dist}/SHA256SUMS" "${dist}"/ostra_"${version}"_*.tar.gz "${work}/site/download/${version}/"
+cp "${dist}/VERSION" "${work}/site/latest/download/VERSION"
 serve "${work}/site"
 site=$url
 
-echo "== latest resolved from /latest/VERSION"
-BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-latest" sh "$script"
-got=$("${work}/bin-latest/bctl" version --quiet)
+echo "== latest resolved from /latest/download/VERSION"
+OSTRA_BASE_URL="${site}" OSTRA_INSTALL_DIR="${work}/bin-latest" sh "$script"
+got=$("${work}/bin-latest/ostra" version --quiet)
 [ "$got" = "$version" ] || { echo "FAIL: installed version '$got', want '$version'" >&2; exit 1; }
 
-echo "== explicit BCTL_VERSION, trailing slash on the base URL"
-BCTL_VERSION="$version" BCTL_BASE_URL="${site}/" BCTL_INSTALL_DIR="${work}/bin-pinned" sh "$script"
-got=$("${work}/bin-pinned/bctl" version --quiet)
+echo "== explicit OSTRA_VERSION, trailing slash on the base URL"
+OSTRA_VERSION="$version" OSTRA_BASE_URL="${site}/" OSTRA_INSTALL_DIR="${work}/bin-pinned" sh "$script"
+got=$("${work}/bin-pinned/ostra" version --quiet)
 [ "$got" = "$version" ] || { echo "FAIL: pinned version '$got', want '$version'" >&2; exit 1; }
+
+echo "== the former BCTL_* names still work"
+BCTL_VERSION="$version" BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-legacy" sh "$script"
+[ -x "${work}/bin-legacy/ostra" ] || { echo "FAIL: BCTL_* names ignored" >&2; exit 1; }
 
 echo "== unpublished version must fail with nothing installed"
 fails "unpublished version was installed" "${work}/bin-missing" \
-  env BCTL_VERSION=v9.9.9 BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-missing" sh "$script"
+  env OSTRA_VERSION=v9.9.9 OSTRA_BASE_URL="${site}" OSTRA_INSTALL_DIR="${work}/bin-missing" sh "$script"
 
 echo "== unreachable site must fail with nothing installed"
 fails "install worked without a site" "${work}/bin-down" \
-  env BCTL_BASE_URL="http://127.0.0.1:9" BCTL_INSTALL_DIR="${work}/bin-down" sh "$script"
+  env OSTRA_BASE_URL="http://127.0.0.1:9" OSTRA_INSTALL_DIR="${work}/bin-down" sh "$script"
 
-echo "== a non-version answer on /latest/VERSION must be rejected"
+echo "== a non-version answer on /latest/download/VERSION must be rejected"
 cp -r "${work}/site" "${work}/junk"
-rm "${work}/junk/latest"
-mkdir "${work}/junk/latest"
-echo '<!doctype html><title>spa</title>' > "${work}/junk/latest/VERSION"
+echo '<!doctype html><title>spa</title>' > "${work}/junk/latest/download/VERSION"
 serve "${work}/junk"
 fails "html was accepted as a version" "${work}/bin-junk" \
-  env BCTL_BASE_URL="${url}" BCTL_INSTALL_DIR="${work}/bin-junk" sh "$script"
+  env OSTRA_BASE_URL="${url}" OSTRA_INSTALL_DIR="${work}/bin-junk" sh "$script"
 
 echo "== corrupted checksum must be rejected"
 cp -r "${work}/site" "${work}/bad"
-sed -i 's/^./z/' "${work}/bad/${version}/SHA256SUMS"
+sed -i 's/^./z/' "${work}/bad/download/${version}/SHA256SUMS"
 serve "${work}/bad"
 fails "tampered checksum was accepted" "${work}/bad-bin" \
-  env BCTL_BASE_URL="${url}" BCTL_INSTALL_DIR="${work}/bad-bin" sh "$script"
+  env OSTRA_BASE_URL="${url}" OSTRA_INSTALL_DIR="${work}/bad-bin" sh "$script"
 
 echo "== truncated script must install nothing"
 head -c "$(($(wc -c < "$script") - 20))" "$script" > "${work}/truncated.sh"
-BCTL_BASE_URL="${site}" BCTL_INSTALL_DIR="${work}/bin-trunc" sh "${work}/truncated.sh" >/dev/null 2>&1 || true
-[ ! -e "${work}/bin-trunc/bctl" ] || { echo "FAIL: truncated script installed bctl" >&2; exit 1; }
+OSTRA_BASE_URL="${site}" OSTRA_INSTALL_DIR="${work}/bin-trunc" sh "${work}/truncated.sh" >/dev/null 2>&1 || true
+[ ! -e "${work}/bin-trunc/ostra" ] || { echo "FAIL: truncated script installed ostra" >&2; exit 1; }
 
 echo "install.sh OK"

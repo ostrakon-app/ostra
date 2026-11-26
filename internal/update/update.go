@@ -1,12 +1,12 @@
-// Package update implements `bctl update`: it reads the version the download
-// site serves, and replaces the running binary with the matching release.
+// Package update implements `ostra update`: it reads the latest release of
+// ostrakon-app/ostra, and replaces the running binary with the matching archive.
 //
-// It talks to the downloads site only, over a plain http.Client that never
-// carries credentials. The layout is the one install.sh reads:
+// It talks to the releases only, over a plain http.Client that never carries
+// credentials. The layout is the one of GitHub releases, which install.sh reads:
 //
-//	<base>/latest/VERSION
-//	<base>/<version>/bctl_<version>_<os>_<arch>.tar.gz
-//	<base>/<version>/SHA256SUMS
+//	<base>/latest/download/VERSION
+//	<base>/download/<version>/ostra_<version>_<os>_<arch>.tar.gz
+//	<base>/download/<version>/SHA256SUMS
 package update
 
 import (
@@ -30,11 +30,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ostrakon-app/ostrakon/api/internal/cli/client"
+	"github.com/ostrakon-app/ostra/internal/client"
 )
 
-// DefaultBaseURL is the root of the downloads, the same default as install.sh.
-const DefaultBaseURL = "https://ostrakon.dev/bctl"
+// DefaultBaseURL is the root of the GitHub releases, the same default as install.sh.
+const DefaultBaseURL = "https://github.com/ostrakon-app/ostra/releases"
 
 // Size caps: a body larger than its cap is an error, never read unbounded.
 const (
@@ -118,7 +118,7 @@ func ValidBaseURL(raw string) error {
 	return nil
 }
 
-// Updater fetches releases from the downloads site.
+// Updater fetches releases.
 type Updater struct {
 	BaseURL string
 	GOOS    string
@@ -129,7 +129,7 @@ type Updater struct {
 	HTTP    *http.Client
 }
 
-// NewHTTPClient returns a client for the downloads site: no credentials, no
+// NewHTTPClient returns a client for the releases: no credentials, no
 // cookies, only the dial and TLS handshake bounded by connect (0 disables).
 func NewHTTPClient(connect time.Duration) *http.Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
@@ -151,28 +151,28 @@ func New(base, goos, goarch string, timeout, connect time.Duration) *Updater {
 	}
 }
 
-// Latest returns the version the site serves, validated.
+// Latest returns the version of the latest release, validated.
 func (u *Updater) Latest(ctx context.Context) (string, error) {
-	body, err := u.get(ctx, u.BaseURL+"/latest/VERSION", maxVersionBytes, u.Timeout)
+	body, err := u.get(ctx, u.BaseURL+"/latest/download/VERSION", maxVersionBytes, u.Timeout)
 	if err != nil {
 		return "", err
 	}
 	v := strings.Join(strings.Fields(string(body)), "")
 	if !ValidVersion(v) {
-		return "", fmt.Errorf("%s/latest/VERSION does not hold a version", u.BaseURL)
+		return "", fmt.Errorf("%s/latest/download/VERSION does not hold a version", u.BaseURL)
 	}
 	return v, nil
 }
 
 // ArchiveName is the archive of version for this platform.
 func (u *Updater) ArchiveName(version string) string {
-	return fmt.Sprintf("bctl_%s_%s_%s.tar.gz", version, u.GOOS, u.GOARCH)
+	return fmt.Sprintf("ostra_%s_%s_%s.tar.gz", version, u.GOOS, u.GOARCH)
 }
 
 // CheckPlatform fails when no release exists for the OS and architecture.
 func (u *Updater) CheckPlatform() error {
 	if (u.GOOS != "linux" && u.GOOS != "darwin") || (u.GOARCH != "amd64" && u.GOARCH != "arm64") {
-		return fmt.Errorf("%w: %s/%s (bctl ships for linux and darwin, amd64 and arm64)", ErrUnsupported, u.GOOS, u.GOARCH)
+		return fmt.Errorf("%w: %s/%s (ostra ships for linux and darwin, amd64 and arm64)", ErrUnsupported, u.GOOS, u.GOARCH)
 	}
 	return nil
 }
@@ -191,10 +191,10 @@ func (u *Updater) Install(ctx context.Context, version, exe string) error {
 	// Create the temp file first, next to the binary (same filesystem, so the
 	// rename is atomic): an unwritable directory fails before any download.
 	dir := filepath.Dir(exe)
-	tmp, err := os.CreateTemp(dir, ".bctl-update-*")
+	tmp, err := os.CreateTemp(dir, ".ostra-update-*")
 	if err != nil {
 		return fmt.Errorf("%w: cannot write to %s: re-run the install script "+
-			"(curl -fsSL https://ostrakon.dev/install.sh | sh), or use sudo / your package manager: %v",
+			"(curl -fsSL https://raw.githubusercontent.com/ostrakon-app/ostra/main/install.sh | sh), or use sudo / your package manager: %v",
 			ErrNotWritable, dir, err)
 	}
 	defer func() {
@@ -203,7 +203,7 @@ func (u *Updater) Install(ctx context.Context, version, exe string) error {
 	}()
 
 	archive := u.ArchiveName(version)
-	base := u.BaseURL + "/" + version
+	base := u.BaseURL + "/download/" + version
 	sums, err := u.get(ctx, base+"/SHA256SUMS", maxSumsBytes, u.Timeout)
 	if err != nil {
 		return err
@@ -307,8 +307,8 @@ func checksumFor(sums []byte, name string) (string, error) {
 	return "", fmt.Errorf("%s is not listed in SHA256SUMS", name)
 }
 
-// extractBinary writes the `bctl` entry of a tar.gz to w. Every entry name is
-// checked (no absolute path, no ..), but only the regular file named bctl is
+// extractBinary writes the `ostra` entry of a tar.gz to w. Every entry name is
+// checked (no absolute path, no ..), but only the regular file named ostra is
 // read; LICENSE and anything else is skipped.
 func extractBinary(archive []byte, w io.Writer) error {
 	gz, err := gzip.NewReader(bytes.NewReader(archive))
@@ -331,26 +331,26 @@ func extractBinary(archive []byte, w io.Writer) error {
 		if path.IsAbs(name) || hasDotDot(name) {
 			return fmt.Errorf("unsafe entry name %q", name)
 		}
-		if path.Clean(name) != "bctl" {
+		if path.Clean(name) != "ostra" {
 			continue
 		}
 		if hdr.Typeflag != tar.TypeReg {
 			return fmt.Errorf("entry %q is not a regular file", name)
 		}
 		if found {
-			return errors.New("archive holds several bctl entries")
+			return errors.New("archive holds several ostra entries")
 		}
 		n, err := io.Copy(w, io.LimitReader(tr, maxBinaryBytes+1))
 		if err != nil {
 			return fmt.Errorf("read archive: %w", err)
 		}
 		if n > maxBinaryBytes {
-			return fmt.Errorf("bctl is larger than %d bytes", maxBinaryBytes)
+			return fmt.Errorf("ostra is larger than %d bytes", maxBinaryBytes)
 		}
 		found = true
 	}
 	if !found {
-		return errors.New("archive has no bctl entry")
+		return errors.New("archive has no ostra entry")
 	}
 	return nil
 }
@@ -369,7 +369,7 @@ func hasDotDot(name string) bool {
 func checkMagic(f *os.File, goos string) error {
 	var head [4]byte
 	if _, err := f.ReadAt(head[:], 0); err != nil {
-		return errors.New("bctl is empty or truncated")
+		return errors.New("ostra is empty or truncated")
 	}
 	h := string(head[:])
 	switch goos {
@@ -383,5 +383,5 @@ func checkMagic(f *os.File, goos string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("bctl is not a %s executable", goos)
+	return fmt.Errorf("ostra is not a %s executable", goos)
 }

@@ -1,0 +1,45 @@
+name: OpenAPI contract
+
+# The generated client (internal/apiclient) comes from openapi.json, a copy of the docs/openapi.json
+# of ostrakon-app/ostrakon. HTTP /api/v1/ is the only contract between the two repos: this workflow
+# fails when the copy differs from the file of the latest ostrakon release tag.
+# Fix: copy docs/openapi.json of that tag here, run `make gen-client`, and commit both.
+# It also runs weekly: a new ostrakon release can break the copy without any change here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: openapi.json matches the latest ostrakon tag
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Compare with the latest ostrakon tag
+        run: |
+          set -euo pipefail
+          repo=ostrakon-app/ostrakon
+          tag=$(git ls-remote --tags --refs "https://github.com/${repo}.git" 'v*' \
+            | sed 's#.*refs/tags/##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ -z "$tag" ]; then
+            echo "::error::no vX.Y.Z tag found on ${repo}"
+            exit 1
+          fi
+          echo "latest ostrakon tag: ${tag}"
+          curl -fsSL -o "${RUNNER_TEMP}/openapi.json" \
+            "https://raw.githubusercontent.com/${repo}/${tag}/docs/openapi.json"
+          if ! cmp openapi.json "${RUNNER_TEMP}/openapi.json"; then
+            echo "::error::openapi.json differs from docs/openapi.json of ${repo}@${tag}. Copy it here, run 'make gen-client' and commit both."
+            exit 1
+          fi
