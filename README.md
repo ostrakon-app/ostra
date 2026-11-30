@@ -1,12 +1,29 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/ostrakon-lockup-dark.svg">
+  <img src="./.github/assets/ostrakon-lockup-light.svg" alt="Ostrakon" width="160">
+</picture>
+
 # ostra
 
 Terminal client for the [Ostrakon](https://github.com/ostrakon-app/ostrakon) API: register, send
-events, list triggers, stream counts, manage API keys, organisations and panes. Everything it does
-can also be done with `curl`; `ostra` saves the typing and handles auth.
+events, list triggers, stream counts, manage API keys, organisations and panes.
 
-Status: early.
+[![CI](https://img.shields.io/github/actions/workflow/status/ostrakon-app/ostra/ci.yml?branch=main&style=flat&label=CI)](https://github.com/ostrakon-app/ostra/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ostrakon-app/ostra?style=flat)](https://github.com/ostrakon-app/ostra/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat)](./LICENSE)
+[![Go version](https://img.shields.io/github/go-mod/go-version/ostrakon-app/ostra?style=flat)](./go.mod)
+[![Go Report Card](https://goreportcard.com/badge/github.com/ostrakon-app/ostra?style=flat)](https://goreportcard.com/report/github.com/ostrakon-app/ostra)
 
-[Version française](./README.fr.md)
+[Docs](https://docs.ostrakon.dev/guides/cli/) · [Install](#install) · [Releases](https://github.com/ostrakon-app/ostra/releases) · [Version française](./README.fr.md)
+
+</div>
+
+Everything it does can also be done with `curl`; `ostra` saves the typing and handles auth.
+
+> [!NOTE]
+> Status: early.
 
 ## Install
 
