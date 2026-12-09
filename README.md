@@ -56,11 +56,11 @@ ostra triggers list
 ostra events send <trigger> --meta page=/home
 ```
 
-Or log in with a one-shot password:
+Or sign up / log in with your username or email and password:
 
 ```bash
-ostra register     # prints the account ID and the OSP. The OSP is shown once, keep it
-ostra login --osp <osp>
+ostra register     # prompts for username, email and password, then logs you in
+ostra login        # prompts for username or email and password
 ```
 
 Output is a table on a terminal and JSON when piped. `-o json|table|csv` overrides it.

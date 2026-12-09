@@ -21,7 +21,7 @@ func TestCheckJWTAuth(t *testing.T) {
 		name string
 		cmd  *cobra.Command
 	}{
-		{"auth rotate", authRotateCmd},
+		{"auth password", authPasswordCmd},
 		{"api-keys list", apiKeysListCmd},
 		{"api-keys create", apiKeysCreateCmd},
 		{"api-keys revoke", apiKeysRevokeCmd},

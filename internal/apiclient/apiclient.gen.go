@@ -404,12 +404,21 @@ type DtoAccountResponse struct {
 	// Example: Alice
 	DisplayName *string `json:"display_name,omitempty"`
 
+	// Email Example: alice@example.com
+	Email *string `json:"email,omitempty"`
+
+	// HasPassword Example: true
+	HasPassword bool `json:"has_password"`
+
 	// ID Example: 550e8400-e29b-41d4-a716-446655440000
 	ID     openapi_types.UUID `json:"id"`
 	Limits DtoLimitsResponse  `json:"limits"`
 
 	// Plan Example: free
 	Plan string `json:"plan"`
+
+	// Username Example: alice
+	Username *string `json:"username,omitempty"`
 }
 
 // DtoBatchEventResponse defines model for dto.BatchEventResponse.
@@ -470,6 +479,15 @@ type DtoBucketResponse struct {
 	//
 	// Example: 1.25
 	Value *float64 `json:"value,omitempty"`
+}
+
+// DtoChangePasswordRequest defines model for dto.ChangePasswordRequest.
+type DtoChangePasswordRequest struct {
+	// CurrentPassword Example: old-horse-battery-staple
+	CurrentPassword string `json:"current_password"`
+
+	// NewPassword Example: new-horse-battery-staple
+	NewPassword string `json:"new_password"`
 }
 
 // DtoCreateAPIKeyRequest defines model for dto.CreateAPIKeyRequest.
@@ -610,8 +628,11 @@ type DtoCreateTriggerRequestVisibility string
 
 // DtoDeleteAccountRequest defines model for dto.DeleteAccountRequest.
 type DtoDeleteAccountRequest struct {
-	// Osp Example: 7a3b9c4d8e2f1a6b
-	Osp string `json:"osp"`
+	// ConfirmUsername Example: alice
+	ConfirmUsername *string `json:"confirm_username,omitempty"`
+
+	// Password Example: correct-horse-battery-staple
+	Password *string `json:"password,omitempty"`
 }
 
 // DtoDeleteTenantRequest defines model for dto.DeleteTenantRequest.
@@ -828,8 +849,11 @@ type DtoLoginHistoryResponse struct {
 
 // DtoLoginRequest defines model for dto.LoginRequest.
 type DtoLoginRequest struct {
-	// Osp Example: 7a3b9c4d8e2f1a6b
-	Osp string `json:"osp"`
+	// Identifier Example: alice
+	Identifier string `json:"identifier"`
+
+	// Password Example: correct-horse-battery-staple
+	Password string `json:"password"`
 }
 
 // DtoLoginResponse defines model for dto.LoginResponse.
@@ -1027,27 +1051,42 @@ type DtoRefreshRequest struct {
 	RefreshToken string `json:"refresh_token"`
 }
 
+// DtoRegisterRequest defines model for dto.RegisterRequest.
+type DtoRegisterRequest struct {
+	// Email Example: alice@example.com
+	Email string `json:"email"`
+
+	// Password Example: correct-horse-battery-staple
+	Password string `json:"password"`
+
+	// Username Example: alice
+	Username string `json:"username"`
+}
+
 // DtoRegisterResponse defines model for dto.RegisterResponse.
 type DtoRegisterResponse struct {
+	// AccessToken Example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+	AccessToken string `json:"access_token"`
+
 	// AccountID Example: 550e8400-e29b-41d4-a716-446655440000
 	AccountID openapi_types.UUID `json:"account_id"`
 
-	// Osp Example: 7a3b9c4d8e2f1a6b
-	Osp string `json:"osp"`
+	// Email Example: alice@example.com
+	Email string `json:"email"`
+
+	// ExpiresIn Example: 900
+	ExpiresIn int64 `json:"expires_in"`
+
+	// RefreshToken Example: a1b2c3d4e5f6g7h8i9j0...
+	RefreshToken string `json:"refresh_token"`
+
+	// Username Example: alice
+	Username string `json:"username"`
 }
 
 // DtoReorderPanesRequest defines model for dto.ReorderPanesRequest.
 type DtoReorderPanesRequest struct {
 	PaneIds []openapi_types.UUID `json:"pane_ids"`
-}
-
-// DtoRotateResponse defines model for dto.RotateResponse.
-type DtoRotateResponse struct {
-	// Message Example: OSP rotated successfully. Refresh tokens revoked, old OSP no longer valid. Access tokens already issued stay valid until they expire (15 minutes max).
-	Message string `json:"message"`
-
-	// Osp Example: 9x8y7z6w5v4u3t2s
-	Osp string `json:"osp"`
 }
 
 // DtoScopedBreakdownResponse defines model for dto.ScopedBreakdownResponse.
@@ -1279,6 +1318,12 @@ type DtoStatsResponse struct {
 
 	// TriggerID Example: 550e8400-e29b-41d4-a716-446655440000
 	TriggerID openapi_types.UUID `json:"trigger_id"`
+}
+
+// DtoStatusResponse defines model for dto.StatusResponse.
+type DtoStatusResponse struct {
+	// Status Example: ok
+	Status string `json:"status"`
 }
 
 // DtoSuccessResponse defines model for dto.SuccessResponse.
@@ -2086,8 +2131,14 @@ type PostAuthLogoutJSONRequestBody = DtoLogoutRequest
 // PatchAuthMeJSONRequestBody defines body for PatchAuthMe for application/json ContentType.
 type PatchAuthMeJSONRequestBody = DtoUpdateAccountRequest
 
+// PostAuthPasswordJSONRequestBody defines body for PostAuthPassword for application/json ContentType.
+type PostAuthPasswordJSONRequestBody = DtoChangePasswordRequest
+
 // PostAuthRefreshJSONRequestBody defines body for PostAuthRefresh for application/json ContentType.
 type PostAuthRefreshJSONRequestBody = DtoRefreshRequest
+
+// PostAuthRegisterJSONRequestBody defines body for PostAuthRegister for application/json ContentType.
+type PostAuthRegisterJSONRequestBody = DtoRegisterRequest
 
 // PostGroupsJSONRequestBody defines body for PostGroups for application/json ContentType.
 type PostGroupsJSONRequestBody = DtoCreateGroupRequest
@@ -2241,7 +2292,7 @@ type ClientInterface interface {
 
 	// DeleteAuthAccountWithBody Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2250,25 +2301,25 @@ type ClientInterface interface {
 
 	// DeleteAuthAccount Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with DELETE /auth/account (the `DeleteAuthAccount` operationId).
 	DeleteAuthAccount(ctx context.Context, body DeleteAuthAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthLoginWithBody Log in with OSP
+	// PostAuthLoginWithBody Log in with username or email and password
 	//
-	// Authenticates with a One-Shot Password and returns JWT tokens.
+	// Authenticates with a username or email and password and returns JWT tokens.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /auth/login (the `PostAuthLogin` operationId).
 	PostAuthLoginWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthLogin Log in with OSP
+	// PostAuthLogin Log in with username or email and password
 	//
-	// Authenticates with a One-Shot Password and returns JWT tokens.
+	// Authenticates with a username or email and password and returns JWT tokens.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2332,6 +2383,24 @@ type ClientInterface interface {
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMe(ctx context.Context, body PatchAuthMeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PostAuthPasswordWithBody Change the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+	PostAuthPasswordWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthPassword Change the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+	PostAuthPassword(ctx context.Context, body PostAuthPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PostAuthRefreshWithBody Refresh the access token
 	//
 	// Exchanges a refresh token for new tokens. Replaying the previous refresh token within the grace window (refresh_reuse_grace) only returns an access token, without refresh_token or cookie
@@ -2350,19 +2419,23 @@ type ClientInterface interface {
 	// Corresponds with POST /auth/refresh (the `PostAuthRefresh` operationId).
 	PostAuthRefresh(ctx context.Context, body PostAuthRefreshJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthRegister Create a new account
+	// PostAuthRegisterWithBody Create a new account
 	//
-	// Creates an account and returns an OSP (One-Shot Password) for login.
+	// Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
+	//
+	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
-	PostAuthRegister(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	PostAuthRegisterWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthRotate Rotate the OSP
+	// PostAuthRegister Create a new account
 	//
-	// Generates a new OSP and revokes all refresh tokens. The old OSP can no longer log in; access tokens already issued stay valid until they expire (15 minutes max).
+	// Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 	//
-	// Corresponds with POST /auth/rotate (the `PostAuthRotate` operationId).
-	PostAuthRotate(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
+	PostAuthRegister(ctx context.Context, body PostAuthRegisterJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetAuthSessions List active sessions
 	//
@@ -3190,7 +3263,7 @@ func (c *Client) GetAccountUsage(ctx context.Context, reqEditors ...RequestEdito
 
 // DeleteAuthAccountWithBody Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3209,7 +3282,7 @@ func (c *Client) DeleteAuthAccountWithBody(ctx context.Context, contentType stri
 
 // DeleteAuthAccount Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3226,9 +3299,9 @@ func (c *Client) DeleteAuthAccount(ctx context.Context, body DeleteAuthAccountJS
 	return c.Client.Do(req)
 }
 
-// PostAuthLoginWithBody Log in with OSP
+// PostAuthLoginWithBody Log in with username or email and password
 //
-// Authenticates with a One-Shot Password and returns JWT tokens.
+// Authenticates with a username or email and password and returns JWT tokens.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3245,9 +3318,9 @@ func (c *Client) PostAuthLoginWithBody(ctx context.Context, contentType string, 
 	return c.Client.Do(req)
 }
 
-// PostAuthLogin Log in with OSP
+// PostAuthLogin Log in with username or email and password
 //
-// Authenticates with a One-Shot Password and returns JWT tokens.
+// Authenticates with a username or email and password and returns JWT tokens.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3391,6 +3464,44 @@ func (c *Client) PatchAuthMe(ctx context.Context, body PatchAuthMeJSONRequestBod
 	return c.Client.Do(req)
 }
 
+// PostAuthPasswordWithBody Change the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+func (c *Client) PostAuthPasswordWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthPasswordRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthPassword Change the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+func (c *Client) PostAuthPassword(ctx context.Context, body PostAuthPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthPasswordRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // PostAuthRefreshWithBody Refresh the access token
 //
 // Exchanges a refresh token for new tokens. Replaying the previous refresh token within the grace window (refresh_reuse_grace) only returns an access token, without refresh_token or cookie
@@ -3429,13 +3540,15 @@ func (c *Client) PostAuthRefresh(ctx context.Context, body PostAuthRefreshJSONRe
 	return c.Client.Do(req)
 }
 
-// PostAuthRegister Create a new account
+// PostAuthRegisterWithBody Create a new account
 //
-// Creates an account and returns an OSP (One-Shot Password) for login.
+// # Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
+//
+// Takes any type of body and a specified content type.
 //
 // Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
-func (c *Client) PostAuthRegister(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostAuthRegisterRequest(c.Server)
+func (c *Client) PostAuthRegisterWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthRegisterRequestWithBody(c.Server, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3446,13 +3559,15 @@ func (c *Client) PostAuthRegister(ctx context.Context, reqEditors ...RequestEdit
 	return c.Client.Do(req)
 }
 
-// PostAuthRotate Rotate the OSP
+// PostAuthRegister Create a new account
 //
-// Generates a new OSP and revokes all refresh tokens. The old OSP can no longer log in; access tokens already issued stay valid until they expire (15 minutes max).
+// # Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 //
-// Corresponds with POST /auth/rotate (the `PostAuthRotate` operationId).
-func (c *Client) PostAuthRotate(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewPostAuthRotateRequest(c.Server)
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
+func (c *Client) PostAuthRegister(ctx context.Context, body PostAuthRegisterJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthRegisterRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -5596,6 +5711,46 @@ func NewPatchAuthMeRequestWithBody(server string, contentType string, body io.Re
 	return req, nil
 }
 
+// NewPostAuthPasswordRequest calls the generic PostAuthPassword builder with application/json body
+func NewPostAuthPasswordRequest(server string, body PostAuthPasswordJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthPasswordRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthPasswordRequestWithBody constructs an http.Request for the PostAuthPassword method, with any body, and a specified content type
+func NewPostAuthPasswordRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/password")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPostAuthRefreshRequest calls the generic PostAuthRefresh builder with application/json body
 func NewPostAuthRefreshRequest(server string, body PostAuthRefreshJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -5636,8 +5791,19 @@ func NewPostAuthRefreshRequestWithBody(server string, contentType string, body i
 	return req, nil
 }
 
-// NewPostAuthRegisterRequest constructs an http.Request for the PostAuthRegister method
-func NewPostAuthRegisterRequest(server string) (*http.Request, error) {
+// NewPostAuthRegisterRequest calls the generic PostAuthRegister builder with application/json body
+func NewPostAuthRegisterRequest(server string, body PostAuthRegisterJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthRegisterRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthRegisterRequestWithBody constructs an http.Request for the PostAuthRegister method, with any body, and a specified content type
+func NewPostAuthRegisterRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5655,37 +5821,12 @@ func NewPostAuthRegisterRequest(server string) (*http.Request, error) {
 		return nil, err
 	}
 
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
 	if err != nil {
 		return nil, err
 	}
 
-	return req, nil
-}
-
-// NewPostAuthRotateRequest constructs an http.Request for the PostAuthRotate method
-func NewPostAuthRotateRequest(server string) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/auth/rotate")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
-	if err != nil {
-		return nil, err
-	}
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -10191,7 +10332,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAuthAccountWithBodyWithResponse Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10200,25 +10341,25 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAuthAccountWithResponse Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /auth/account (the `DeleteAuthAccount` operationId).
 	DeleteAuthAccountWithResponse(ctx context.Context, body DeleteAuthAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAuthAccountResponse, error)
 
-	// PostAuthLoginWithBodyWithResponse Log in with OSP
+	// PostAuthLoginWithBodyWithResponse Log in with username or email and password
 	//
-	// Authenticates with a One-Shot Password and returns JWT tokens.
+	// Authenticates with a username or email and password and returns JWT tokens.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /auth/login (the `PostAuthLogin` operationId).
 	PostAuthLoginWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthLoginResponse, error)
 
-	// PostAuthLoginWithResponse Log in with OSP
+	// PostAuthLoginWithResponse Log in with username or email and password
 	//
-	// Authenticates with a One-Shot Password and returns JWT tokens.
+	// Authenticates with a username or email and password and returns JWT tokens.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10288,6 +10429,24 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMeWithResponse(ctx context.Context, body PatchAuthMeJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchAuthMeResponse, error)
 
+	// PostAuthPasswordWithBodyWithResponse Change the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+	PostAuthPasswordWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthPasswordResponse, error)
+
+	// PostAuthPasswordWithResponse Change the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+	PostAuthPasswordWithResponse(ctx context.Context, body PostAuthPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthPasswordResponse, error)
+
 	// PostAuthRefreshWithBodyWithResponse Refresh the access token
 	//
 	// Exchanges a refresh token for new tokens. Replaying the previous refresh token within the grace window (refresh_reuse_grace) only returns an access token, without refresh_token or cookie
@@ -10306,23 +10465,23 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with POST /auth/refresh (the `PostAuthRefresh` operationId).
 	PostAuthRefreshWithResponse(ctx context.Context, body PostAuthRefreshJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthRefreshResponse, error)
 
-	// PostAuthRegisterWithResponse Create a new account
+	// PostAuthRegisterWithBodyWithResponse Create a new account
 	//
-	// Creates an account and returns an OSP (One-Shot Password) for login.
+	// Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
-	PostAuthRegisterWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error)
+	PostAuthRegisterWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error)
 
-	// PostAuthRotateWithResponse Rotate the OSP
+	// PostAuthRegisterWithResponse Create a new account
 	//
-	// Generates a new OSP and revokes all refresh tokens. The old OSP can no longer log in; access tokens already issued stay valid until they expire (15 minutes max).
+	// Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 	//
-	// Returns a wrapper object for the known response body format(s).
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
-	// Corresponds with POST /auth/rotate (the `PostAuthRotate` operationId).
-	PostAuthRotateWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRotateResponse, error)
+	// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
+	PostAuthRegisterWithResponse(ctx context.Context, body PostAuthRegisterJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error)
 
 	// GetAuthSessionsWithResponse List active sessions
 	//
@@ -11753,6 +11912,82 @@ func (r PatchAuthMeResponse) ContentType() string {
 	return ""
 }
 
+type PostAuthPasswordResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoStatusResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON200() *DtoStatusResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthPasswordResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthPasswordResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthPasswordResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthPasswordResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PostAuthRefreshResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11820,8 +12055,12 @@ type PostAuthRegisterResponse struct {
 	HTTPResponse *http.Response
 	// JSON201 the response for an HTTP 201 `application/json` response
 	JSON201 *DtoRegisterResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
 	// JSON403 the response for an HTTP 403 `application/json` response
 	JSON403 *DtoErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *DtoErrorResponse
 }
@@ -11831,9 +12070,19 @@ func (r PostAuthRegisterResponse) GetJSON201() *DtoRegisterResponse {
 	return r.JSON201
 }
 
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthRegisterResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
 // GetJSON403 returns the response for an HTTP 403 `application/json` response
 func (r PostAuthRegisterResponse) GetJSON403() *DtoErrorResponse {
 	return r.JSON403
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PostAuthRegisterResponse) GetJSON409() *DtoErrorResponse {
+	return r.JSON409
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -11864,61 +12113,6 @@ func (r PostAuthRegisterResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r PostAuthRegisterResponse) ContentType() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Header.Get("Content-Type")
-	}
-	return ""
-}
-
-type PostAuthRotateResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	// JSON200 the response for an HTTP 200 `application/json` response
-	JSON200 *DtoRotateResponse
-	// JSON401 the response for an HTTP 401 `application/json` response
-	JSON401 *DtoErrorResponse
-	// JSON500 the response for an HTTP 500 `application/json` response
-	JSON500 *DtoErrorResponse
-}
-
-// GetJSON200 returns the response for an HTTP 200 `application/json` response
-func (r PostAuthRotateResponse) GetJSON200() *DtoRotateResponse {
-	return r.JSON200
-}
-
-// GetJSON401 returns the response for an HTTP 401 `application/json` response
-func (r PostAuthRotateResponse) GetJSON401() *DtoErrorResponse {
-	return r.JSON401
-}
-
-// GetJSON500 returns the response for an HTTP 500 `application/json` response
-func (r PostAuthRotateResponse) GetJSON500() *DtoErrorResponse {
-	return r.JSON500
-}
-
-// GetBody returns the raw response body bytes
-func (r PostAuthRotateResponse) GetBody() []byte {
-	return r.Body
-}
-
-// Status returns HTTPResponse.Status
-func (r PostAuthRotateResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r PostAuthRotateResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
-// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
-func (r PostAuthRotateResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -17329,7 +17523,7 @@ func (c *ClientWithResponses) GetAccountUsageWithResponse(ctx context.Context, r
 
 // DeleteAuthAccountWithBodyWithResponse Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17344,7 +17538,7 @@ func (c *ClientWithResponses) DeleteAuthAccountWithBodyWithResponse(ctx context.
 
 // DeleteAuthAccountWithResponse Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the account OSP as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17357,9 +17551,9 @@ func (c *ClientWithResponses) DeleteAuthAccountWithResponse(ctx context.Context,
 	return ParseDeleteAuthAccountResponse(rsp)
 }
 
-// PostAuthLoginWithBodyWithResponse Log in with OSP
+// PostAuthLoginWithBodyWithResponse Log in with username or email and password
 //
-// Authenticates with a One-Shot Password and returns JWT tokens.
+// Authenticates with a username or email and password and returns JWT tokens.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17372,9 +17566,9 @@ func (c *ClientWithResponses) PostAuthLoginWithBodyWithResponse(ctx context.Cont
 	return ParsePostAuthLoginResponse(rsp)
 }
 
-// PostAuthLoginWithResponse Log in with OSP
+// PostAuthLoginWithResponse Log in with username or email and password
 //
-// Authenticates with a One-Shot Password and returns JWT tokens.
+// Authenticates with a username or email and password and returns JWT tokens.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17492,6 +17686,36 @@ func (c *ClientWithResponses) PatchAuthMeWithResponse(ctx context.Context, body 
 	return ParsePatchAuthMeResponse(rsp)
 }
 
+// PostAuthPasswordWithBodyWithResponse Change the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+func (c *ClientWithResponses) PostAuthPasswordWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthPasswordResponse, error) {
+	rsp, err := c.PostAuthPasswordWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthPasswordResponse(rsp)
+}
+
+// PostAuthPasswordWithResponse Change the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
+func (c *ClientWithResponses) PostAuthPasswordWithResponse(ctx context.Context, body PostAuthPasswordJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthPasswordResponse, error) {
+	rsp, err := c.PostAuthPassword(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthPasswordResponse(rsp)
+}
+
 // PostAuthRefreshWithBodyWithResponse Refresh the access token
 //
 // Exchanges a refresh token for new tokens. Replaying the previous refresh token within the grace window (refresh_reuse_grace) only returns an access token, without refresh_token or cookie
@@ -17522,34 +17746,34 @@ func (c *ClientWithResponses) PostAuthRefreshWithResponse(ctx context.Context, b
 	return ParsePostAuthRefreshResponse(rsp)
 }
 
-// PostAuthRegisterWithResponse Create a new account
+// PostAuthRegisterWithBodyWithResponse Create a new account
 //
-// Creates an account and returns an OSP (One-Shot Password) for login.
+// # Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
 // Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
-func (c *ClientWithResponses) PostAuthRegisterWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error) {
-	rsp, err := c.PostAuthRegister(ctx, reqEditors...)
+func (c *ClientWithResponses) PostAuthRegisterWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error) {
+	rsp, err := c.PostAuthRegisterWithBody(ctx, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParsePostAuthRegisterResponse(rsp)
 }
 
-// PostAuthRotateWithResponse Rotate the OSP
+// PostAuthRegisterWithResponse Create a new account
 //
-// Generates a new OSP and revokes all refresh tokens. The old OSP can no longer log in; access tokens already issued stay valid until they expire (15 minutes max).
+// # Creates an account with username, email and password, returns JWT tokens and sets the refresh cookie
 //
-// Returns a wrapper object for the known response body format(s).
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
-// Corresponds with POST /auth/rotate (the `PostAuthRotate` operationId).
-func (c *ClientWithResponses) PostAuthRotateWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthRotateResponse, error) {
-	rsp, err := c.PostAuthRotate(ctx, reqEditors...)
+// Corresponds with POST /auth/register (the `PostAuthRegister` operationId).
+func (c *ClientWithResponses) PostAuthRegisterWithResponse(ctx context.Context, body PostAuthRegisterJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthRegisterResponse, error) {
+	rsp, err := c.PostAuthRegister(ctx, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
-	return ParsePostAuthRotateResponse(rsp)
+	return ParsePostAuthRegisterResponse(rsp)
 }
 
 // GetAuthSessionsWithResponse List active sessions
@@ -19472,6 +19696,67 @@ func ParsePatchAuthMeResponse(rsp *http.Response) (*PatchAuthMeResponse, error) 
 	return response, nil
 }
 
+// ParsePostAuthPasswordResponse parses an HTTP response from a PostAuthPasswordWithResponse call
+func ParsePostAuthPasswordResponse(rsp *http.Response) (*PostAuthPasswordResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthPasswordResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoStatusResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePostAuthRefreshResponse parses an HTTP response from a PostAuthRefreshWithResponse call
 func ParsePostAuthRefreshResponse(rsp *http.Response) (*PostAuthRefreshResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -19540,6 +19825,13 @@ func ParsePostAuthRegisterResponse(rsp *http.Response) (*PostAuthRegisterRespons
 		}
 		response.JSON201 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
 		var dest DtoErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -19547,45 +19839,12 @@ func ParsePostAuthRegisterResponse(rsp *http.Response) (*PostAuthRegisterRespons
 		}
 		response.JSON403 = &dest
 
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
 		var dest DtoErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
-		response.JSON500 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParsePostAuthRotateResponse parses an HTTP response from a PostAuthRotateWithResponse call
-func ParsePostAuthRotateResponse(rsp *http.Response) (*PostAuthRotateResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &PostAuthRotateResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
-		var dest DtoRotateResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON200 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest DtoErrorResponse
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest DtoErrorResponse

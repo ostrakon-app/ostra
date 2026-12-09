@@ -45,7 +45,7 @@ func TestCheckCSVSupport(t *testing.T) {
 		{"login", loginCmd},
 		{"logout", logoutCmd},
 		{"auth status", authStatusCmd},
-		{"auth rotate", authRotateCmd},
+		{"auth password", authPasswordCmd},
 		{"triggers get", triggersGetCmd},
 		{"triggers create", triggersCreateCmd},
 		{"triggers update", triggersUpdateCmd},

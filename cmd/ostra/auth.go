@@ -1,29 +1,145 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 
 	"github.com/ostrakon-app/ostra/internal/apiclient"
 	"github.com/ostrakon-app/ostra/internal/client"
 	"github.com/ostrakon-app/ostra/internal/output"
 )
 
+var (
+	isTerminalFn   = term.IsTerminal
+	readPasswordFn = term.ReadPassword
+)
+
+func stdinIsTTY() (int, bool) {
+	if f, ok := stdin.(*os.File); ok {
+		fd := int(f.Fd())
+		return fd, isTerminalFn(fd)
+	}
+	return -1, isTerminalFn(-1)
+}
+
+func readLineRaw(r *bufio.Reader) (string, error) {
+	line, err := r.ReadString('\n')
+	if err != nil && err != io.EOF {
+		return "", err
+	}
+	return strings.TrimRight(line, "\r\n"), nil
+}
+
+func promptLine(r *bufio.Reader, label string) (string, error) {
+	fmt.Fprint(os.Stderr, label)
+	line, err := readLineRaw(r)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(line), nil
+}
+
+func promptPassword(label string) (string, error) {
+	fd, isTTY := stdinIsTTY()
+	if !isTTY {
+		return "", fmt.Errorf("cannot prompt for password on non-interactive stdin (use --password-stdin)")
+	}
+	fmt.Fprint(os.Stderr, label)
+	b, err := readPasswordFn(fd)
+	fmt.Fprintln(os.Stderr)
+	if err != nil {
+		return "", err
+	}
+	return string(b), nil
+}
+
 var authCmd = &cobra.Command{
 	Use:   "auth",
 	Short: "Authentication management",
 }
 
+var (
+	registerUsername      string
+	registerEmail         string
+	registerPasswordStdin bool
+)
+
 var registerCmd = &cobra.Command{
 	Use:   "register",
 	Short: "Create a new account",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		r := bufio.NewReader(stdin)
+
+		username := strings.TrimSpace(registerUsername)
+		email := strings.TrimSpace(registerEmail)
+		if registerPasswordStdin {
+			if username == "" || email == "" {
+				return fmt.Errorf("--username and --email are required when using --password-stdin")
+			}
+		} else {
+			var err error
+			if username == "" {
+				username, err = promptLine(r, "Username: ")
+				if err != nil {
+					return err
+				}
+			}
+			if username == "" {
+				return fmt.Errorf("username is required")
+			}
+			if email == "" {
+				email, err = promptLine(r, "Email: ")
+				if err != nil {
+					return err
+				}
+			}
+			if email == "" {
+				return fmt.Errorf("email is required")
+			}
+		}
+
+		var password string
+		var err error
+		if registerPasswordStdin {
+			password, err = readLineRaw(r)
+			if err != nil {
+				return err
+			}
+		} else {
+			password, err = promptPassword("Password: ")
+			if err != nil {
+				return err
+			}
+			if password == "" {
+				return fmt.Errorf("password is required")
+			}
+			confirm, err := promptPassword("Confirm password: ")
+			if err != nil {
+				return err
+			}
+			if password != confirm {
+				return fmt.Errorf("passwords do not match")
+			}
+		}
+		if password == "" {
+			return fmt.Errorf("password is required")
+		}
+
+		body := apiclient.DtoRegisterRequest{
+			Username: username,
+			Email:    email,
+			Password: password,
+		}
 		var resp apiclient.DtoRegisterResponse
-		httpResp, err := respond(&resp)(api.PostAuthRegister(bg))
+		httpResp, err := respond(&resp)(api.PostAuthRegister(bg, body))
 		if err != nil {
 			return err
 		}
@@ -31,8 +147,17 @@ var registerCmd = &cobra.Command{
 			return handleAPIError(httpResp)
 		}
 
+		tokens := &client.Tokens{
+			AccessToken:  resp.AccessToken,
+			RefreshToken: resp.RefreshToken,
+			ExpiresIn:    resp.ExpiresIn,
+		}
+		if err := tokenStore.Save(tokens); err != nil {
+			return fmt.Errorf("save tokens: %w", err)
+		}
+
 		if flagQuiet {
-			fmt.Println(resp.Osp)
+			fmt.Println(resp.AccountID)
 			return nil
 		}
 
@@ -42,30 +167,62 @@ var registerCmd = &cobra.Command{
 			return f.WriteObject(resp)
 		default:
 			fmt.Printf("Account ID: %s\n", resp.AccountID)
-			fmt.Printf("OSP:        %s\n", resp.Osp)
-			fmt.Println()
-			fmt.Println("Save your OSP — it's your only way to log in.")
+			fmt.Printf("Username:   %s\n", resp.Username)
+			fmt.Printf("Email:      %s\n", resp.Email)
+			fmt.Println("Logged in successfully.")
 			return nil
 		}
 	},
 }
 
-var loginOSP string
+var (
+	loginIdentifier    string
+	loginPasswordStdin bool
+)
 
 var loginCmd = &cobra.Command{
 	Use:   "login",
-	Short: "Authenticate with your OSP",
+	Short: "Authenticate with username or email and password",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		osp := loginOSP
-		if osp == "" {
-			fmt.Print("OSP: ")
-			fmt.Scanln(&osp)
+		r := bufio.NewReader(stdin)
+
+		identifier := strings.TrimSpace(loginIdentifier)
+		if loginPasswordStdin {
+			if identifier == "" {
+				return fmt.Errorf("--identifier is required when using --password-stdin")
+			}
+		} else if identifier == "" {
+			var err error
+			identifier, err = promptLine(r, "Username or email: ")
+			if err != nil {
+				return err
+			}
 		}
-		if osp == "" {
-			return fmt.Errorf("OSP is required")
+		if identifier == "" {
+			return fmt.Errorf("username or email is required")
 		}
 
-		body := apiclient.DtoLoginRequest{Osp: osp}
+		var password string
+		var err error
+		if loginPasswordStdin {
+			password, err = readLineRaw(r)
+			if err != nil {
+				return err
+			}
+		} else {
+			password, err = promptPassword("Password: ")
+			if err != nil {
+				return err
+			}
+		}
+		if password == "" {
+			return fmt.Errorf("password is required")
+		}
+
+		body := apiclient.DtoLoginRequest{
+			Identifier: identifier,
+			Password:   password,
+		}
 		var resp apiclient.DtoLoginResponse
 		httpResp, err := respond(&resp)(api.PostAuthLogin(bg, body))
 		if err != nil {
@@ -168,14 +325,21 @@ var authStatusCmd = &cobra.Command{
 		switch outFormat {
 		case "json":
 			f := output.NewJSONFormatter(os.Stdout, flagQuiet)
-			return f.WriteObject(map[string]interface{}{
+			obj := map[string]interface{}{
 				"account_id": resp.ID,
 				"plan":       resp.Plan,
 				"method":     method,
 				"source":     source,
 				"limits":     resp.Limits,
 				"expires_at": expiryJSON,
-			})
+			}
+			if resp.Username != nil && *resp.Username != "" {
+				obj["username"] = *resp.Username
+			}
+			if resp.Email != nil && *resp.Email != "" {
+				obj["email"] = *resp.Email
+			}
+			return f.WriteObject(obj)
 		default:
 			expiryText := "n/a"
 			if !expiry.IsZero() {
@@ -183,6 +347,12 @@ var authStatusCmd = &cobra.Command{
 			}
 
 			fmt.Printf("Account:  %s\n", resp.ID)
+			if resp.Username != nil && *resp.Username != "" {
+				fmt.Printf("Username: %s\n", *resp.Username)
+			}
+			if resp.Email != nil && *resp.Email != "" {
+				fmt.Printf("Email:    %s\n", *resp.Email)
+			}
 			fmt.Printf("Plan:     %s\n", resp.Plan)
 			if source != "" {
 				fmt.Printf("Method:   %s (%s)\n", method, source)
@@ -197,15 +367,64 @@ var authStatusCmd = &cobra.Command{
 	},
 }
 
-var authRotateCmd = &cobra.Command{
-	Use:   "rotate",
-	Short: "Rotate your OSP (JWT-only)",
+var authPasswordStdin bool
+
+var authPasswordCmd = &cobra.Command{
+	Use:   "password",
+	Short: "Change your password (JWT-only)",
 	Annotations: map[string]string{
 		authRequirementKey: authRequirementJWT,
 	},
 	RunE: func(cmd *cobra.Command, args []string) error {
-		var resp apiclient.DtoRotateResponse
-		httpResp, err := respond(&resp)(api.PostAuthRotate(bg))
+		var currentPassword, newPassword string
+		var err error
+
+		if authPasswordStdin {
+			r := bufio.NewReader(stdin)
+			currentPassword, err = readLineRaw(r)
+			if err != nil {
+				return err
+			}
+			newPassword, err = readLineRaw(r)
+			if err != nil {
+				return err
+			}
+		} else {
+			currentPassword, err = promptPassword("Current password: ")
+			if err != nil {
+				return err
+			}
+			if currentPassword == "" {
+				return fmt.Errorf("current password is required")
+			}
+			newPassword, err = promptPassword("New password: ")
+			if err != nil {
+				return err
+			}
+			if newPassword == "" {
+				return fmt.Errorf("new password is required")
+			}
+			confirm, err := promptPassword("Confirm new password: ")
+			if err != nil {
+				return err
+			}
+			if newPassword != confirm {
+				return fmt.Errorf("passwords do not match")
+			}
+		}
+		if currentPassword == "" {
+			return fmt.Errorf("current password is required")
+		}
+		if newPassword == "" {
+			return fmt.Errorf("new password is required")
+		}
+
+		body := apiclient.DtoChangePasswordRequest{
+			CurrentPassword: currentPassword,
+			NewPassword:     newPassword,
+		}
+		var resp apiclient.DtoStatusResponse
+		httpResp, err := respond(&resp)(api.PostAuthPassword(bg, body))
 		if err != nil {
 			return err
 		}
@@ -214,7 +433,6 @@ var authRotateCmd = &cobra.Command{
 		}
 
 		if flagQuiet {
-			fmt.Println(resp.Osp)
 			return nil
 		}
 
@@ -223,18 +441,25 @@ var authRotateCmd = &cobra.Command{
 			f := output.NewJSONFormatter(os.Stdout, false)
 			return f.WriteObject(resp)
 		default:
-			fmt.Printf("New OSP: %s\n", resp.Osp)
-			fmt.Println("Refresh tokens revoked, old OSP no longer valid. Access tokens already issued stay valid until they expire (15 minutes max). Save your new OSP.")
+			fmt.Println("Password updated. Other sessions have been signed out.")
 			return nil
 		}
 	},
 }
 
 func init() {
-	loginCmd.Flags().StringVar(&loginOSP, "osp", "", "One-shot password")
+	registerCmd.Flags().StringVar(&registerUsername, "username", "", "Account username")
+	registerCmd.Flags().StringVar(&registerEmail, "email", "", "Account email address")
+	registerCmd.Flags().BoolVar(&registerPasswordStdin, "password-stdin", false, "Read password from stdin")
+
+	loginCmd.Flags().StringVar(&loginIdentifier, "identifier", "", "Username or email")
+	loginCmd.Flags().BoolVar(&loginPasswordStdin, "password-stdin", false, "Read password from stdin")
+
 	logoutCmd.Flags().BoolVar(&logoutAll, "all", false, "Invalidate all sessions server-side")
 
-	authCmd.AddCommand(authStatusCmd, authRotateCmd)
+	authPasswordCmd.Flags().BoolVar(&authPasswordStdin, "password-stdin", false, "Read current and new passwords from stdin (two lines)")
+
+	authCmd.AddCommand(authStatusCmd, authPasswordCmd)
 	rootCmd.AddCommand(registerCmd, loginCmd, logoutCmd, authCmd)
 }
 

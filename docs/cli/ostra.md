@@ -113,23 +113,23 @@ ostra update --check    # only report; exit 10 when an update exists
 
 ## Auth
 
-Ostrakon uses the **OSP (One-Shot Password)**: no email/password pair. The OSP is the only way to log in as a person. Scripts and agents use an API key.
+Accounts authenticate with a username or email and a password (JWT sessions). Scripts and agents use an API key.
 
-### Human flow (OSP to JWT)
+### Human flow (password to JWT)
 
 ```bash
-ostra register                 # POST /auth/register -> prints account ID + OSP
-ostra login --osp <osp>        # POST /auth/login -> stores the tokens
-ostra logout                   # removes the local tokens
-ostra logout --all             # POST /auth/logout-all, then removes the local tokens
+ostra register                                   # POST /auth/register -> creates account and stores tokens
+ostra login [--identifier <user-or-email>]       # POST /auth/login -> stores the tokens
+ostra logout                                     # removes the local tokens
+ostra logout --all                               # POST /auth/logout-all, then removes the local tokens
 ```
 
 - `ostra logout --all` needs a login session (JWT): with an API key it fails locally, run `ostra login` first.
-- `ostra login` without `--osp` prompts for the OSP on stdin.
+- `ostra register` prompts for username, email and a masked password (with confirmation on a TTY), and stores the returned tokens immediately. For scripts, pass `--username`, `--email` and `--password-stdin`.
+- `ostra login` prompts for username or email (unless `--identifier` is passed) and a masked password. For scripts, pass `--identifier` and `--password-stdin`. Passwords are never accepted as CLI flags.
 - Tokens are written to `~/.config/ostra/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
-- `register` prints the OSP but **does not store it**: keep it, it is the only way back in.
 - **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `ostra login` again. API-key auth is never refreshed.
-- **JWT-only commands are checked locally.** `ostra auth rotate`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
+- **JWT-only commands are checked locally.** `ostra auth password`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
 
 ### Agent flow (API key)
 
@@ -151,17 +151,17 @@ Header sent: `X-API-Key: <key>` for an API key, `Authorization: Bearer <token>` 
 
 ### `ostra auth status`
 
-Prints account ID, plan, auth method (`jwt`, `api-key` or `none`), its source, token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json` (`method` and `source` fields).
+Prints account ID, username and email (when set), plan, auth method (`jwt`, `api-key` or `none`), its source, token expiry and plan limits (RPM, max triggers, retention). JSON with `--output json` (`method` and `source` fields).
 
 The method and source come from the same resolution as the requests (see the order above). Source for an API key: `flag` (`--api-key`), `file` (`--api-key-file`), `env` (`OSTRA_API_KEY` or `OSTRA_API_KEY_FILE`) or `config` (`api_key_file` or `api_key` in the config file). For JWT it is `login` (stored tokens); `none` has an empty source.
 
-### `ostra auth rotate`
+### `ostra auth password`
 
 ```bash
-ostra auth rotate              # POST /auth/rotate -> prints the new OSP
+ostra auth password            # POST /auth/password -> changes password (prompts masked)
 ```
 
-Revokes every refresh token (the old OSP no longer logs in). Access tokens already issued stay valid until they expire (15 min max). `--quiet` prints the OSP only. JWT auth required.
+Prompts for the current password and the new password (with confirmation on a TTY), or reads two lines from stdin with `--password-stdin`. Revokes all refresh tokens and signs out other sessions. JWT auth required.
 
 ## Global flags
 
@@ -225,12 +225,12 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 | Command | Output |
 |---------|--------|
-| `register`, `auth rotate` | the OSP only |
+| `register` | the account ID only |
 | `triggers create`, `groups create`, `tenants create`, `panes create` | the created ID only |
 | `tenants invitations create` | the invitation token only |
 | `api-keys create` | the key only |
 | `version` | the version only |
-| `login`, `logout`, `events send`, `delete`, `revoke`, `leave`, `remove`, `accept`, `set-role` | nothing |
+| `login`, `logout`, `auth password`, `events send`, `delete`, `revoke`, `leave`, `remove`, `accept`, `set-role` | nothing |
 | list commands (json) | bare JSON array, no envelope |
 
 ### Exit codes
@@ -257,12 +257,12 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 
 | Command | Route | Description |
 |---------|-------|-------------|
-| `ostra register` | `POST /auth/register` | Creates an account, prints account ID + OSP |
-| `ostra login [--osp <osp>]` | `POST /auth/login` | OSP login, stores the tokens |
+| `ostra register [--username <u>] [--email <e>] [--password-stdin]` | `POST /auth/register` | Creates an account and stores tokens |
+| `ostra login [--identifier <user-or-email>] [--password-stdin]` | `POST /auth/login` | Password login, stores the tokens |
 | `ostra logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
-| `ostra auth status` | `GET /auth/me` | Account, plan, auth method and source, expiry, limits |
-| `ostra auth rotate` | `POST /auth/rotate` | OSP rotation (JWT only), prints the new OSP |
-| `ostra account me` | `GET /auth/me` | ID, name (when set), plan, RPM, max triggers, retention, creation date |
+| `ostra auth status` | `GET /auth/me` | Account, username, email, plan, auth method and source, expiry, limits |
+| `ostra auth password [--password-stdin]` | `POST /auth/password` | Changes account password (JWT only) |
+| `ostra account me` | `GET /auth/me` | ID, username, email, name (when set), plan, RPM, max triggers, retention, creation date |
 | `ostra account usage` | `GET /account/usage` | Triggers, events, RPM (current / max) |
 | `ostra account set-name <name>` / `--clear` | `PATCH /auth/me` | Sets or clears the display name shown to tenant members (JWT only) |
 
@@ -534,10 +534,6 @@ Settable with `ostra config set <key> <value>`; `unset` restores the default.
 | `OSTRA_API_KEY` | `--api-key` | — | — (never persisted) |
 
 `XDG_STATE_HOME` moves the failure log. The install script has its own variables, see [Install script](#install-script).
-
-## Known limits
-
-- `register` does not store the OSP in `auth.json`: it only prints it.
 
 ## Development
 
