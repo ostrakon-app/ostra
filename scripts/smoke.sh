@@ -60,7 +60,7 @@ docker run -d --name "${suffix}-api" --network "${suffix}-net" -p 127.0.0.1::300
   -e OSTRAKON_DATABASE_USER=smoke -e OSTRAKON_DATABASE_DATABASE=smoke \
   -e OSTRAKON_DATABASE_PASSWORD="$db_pass" -e OSTRAKON_DATABASE_SSL_MODE=disable \
   -e OSTRAKON_REDIS_HOST=redis -e OSTRAKON_REDIS_PORT=6379 \
-  -e OSTRAKON_AUTH_JWT_SECRET="$(openssl rand -hex 32)" -e OSTRAKON_AUTH_OSP_PEPPER="$(openssl rand -hex 32)" \
+  -e OSTRAKON_AUTH_JWT_SECRET="$(openssl rand -hex 32)" \
   -e OSTRAKON_COOKIE_SECURE=false \
   "$image" >/dev/null || fail "could not start $image (is it published and pullable?)"
 api_port=$(docker port "${suffix}-api" 3000/tcp | head -n 1 | sed 's/.*://')
@@ -104,12 +104,12 @@ assert_json() { # assert_json <what> <json> <jq filter that must be true>
 
 # --- auth -----------------------------------------------------------------------------
 step "auth"
-reg=$(oj register)
-osp=$(printf '%s' "$reg" | jq -r .osp)
+smoke_pass="smoke-password-$(openssl rand -hex 8)"
+reg=$(printf '%s\n' "$smoke_pass" | oj register --username smokeuser --email smoke@example.com --password-stdin)
 account_id=$(printf '%s' "$reg" | jq -r .account_id)
-if [ -z "$osp" ] || [ "$osp" = null ]; then fail "register returned no osp"; fi
+if [ -z "$account_id" ] || [ "$account_id" = null ]; then fail "register returned no account_id"; fi
 ok "auth register"
-ostra login --osp "$osp" >/dev/null
+printf '%s\n' "$smoke_pass" | ostra login --identifier smokeuser --password-stdin >/dev/null
 ok "auth login"
 assert_json "auth status" "$(oj auth status)" ".account_id == \"$account_id\" and .method == \"jwt\""
 assert_json "account me" "$(oj account me)" ".id == \"$account_id\""

@@ -34,6 +34,12 @@ var accountMeCmd = &cobra.Command{
 			return f.WriteObject(resp)
 		default:
 			fmt.Printf("ID:           %s\n", resp.ID)
+			if resp.Username != nil && *resp.Username != "" {
+				fmt.Printf("Username:     %s\n", *resp.Username)
+			}
+			if resp.Email != nil && *resp.Email != "" {
+				fmt.Printf("Email:        %s\n", *resp.Email)
+			}
 			if resp.DisplayName != nil {
 				fmt.Printf("Name:         %s\n", *resp.DisplayName)
 			}

@@ -57,11 +57,11 @@ ostra triggers list
 ostra events send <trigger> --meta page=/home
 ```
 
-Ou connecte-toi avec un mot de passe à usage unique :
+Ou crée un compte / connecte-toi avec ton identifiant (nom d'utilisateur ou email) et ton mot de passe :
 
 ```bash
-ostra register     # affiche l'ID du compte et l'OSP. L'OSP n'est affiché qu'une fois, garde-le
-ostra login --osp <osp>
+ostra register     # demande nom d'utilisateur, email et mot de passe, puis te connecte
+ostra login        # demande nom d'utilisateur ou email et mot de passe
 ```
 
 La sortie est un tableau dans un terminal et du JSON quand elle est redirigée. `-o json|table|csv`
