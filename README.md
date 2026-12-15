@@ -61,6 +61,7 @@ Or sign up / log in with your username or email and password:
 ```bash
 ostra register     # prompts for username, email and password, then logs you in
 ostra login        # prompts for username or email and password
+ostra login --sso  # single sign-on through your browser (add --device to approve from another device)
 ```
 
 Output is a table on a terminal and JSON when piped. `-o json|table|csv` overrides it.

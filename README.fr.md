@@ -62,6 +62,7 @@ Ou crée un compte / connecte-toi avec ton identifiant (nom d'utilisateur ou ema
 ```bash
 ostra register     # demande nom d'utilisateur, email et mot de passe, puis te connecte
 ostra login        # demande nom d'utilisateur ou email et mot de passe
+ostra login --sso  # connexion SSO via ton navigateur (ajoute --device pour valider depuis un autre appareil)
 ```
 
 La sortie est un tableau dans un terminal et du JSON quand elle est redirigée. `-o json|table|csv`

@@ -131,6 +131,25 @@ ostra logout --all                               # POST /auth/logout-all, then r
 - **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `ostra login` again. API-key auth is never refreshed.
 - **JWT-only commands are checked locally.** `ostra auth password`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
 
+### SSO flow (accounts without a password)
+
+```bash
+ostra login --sso                      # loopback: opens the browser, the API relays the result to 127.0.0.1
+ostra login --sso --provider keycloak  # pick the provider (needed when the server has several)
+ostra login --sso --no-browser         # print the URL, do not try to open a browser
+ostra login --sso --device             # device grant: approve from any browser, no local browser needed
+```
+
+Both flows end with the same session as the password login (stored in `auth.json`). They need an API v0.11.0 or newer; on an older one `ostra` exits 1 with `api_too_old`.
+
+- **Loopback** (`--sso`). `ostra` lists the providers (`GET /auth/oidc/providers`): one provider is used as is, with several you pass `--provider` or, on a terminal, choose from a list. It listens on `127.0.0.1` (or `[::1]`) on a free port, prints the sign-in URL (always) and opens it in the browser, with PKCE (S256) and a random `state` that is checked on return. After the provider login the browser shows a confirmation page, then returns to `ostra`, which trades the one-time code for the session (`POST /auth/cli/token`). Only one valid callback is accepted, and `ostra` gives up after 5 minutes (exit 7).
+- **Device** (`--sso --device`). `ostra` asks for a code (`POST /auth/device/code`) and prints a page and a code such as `WDJB-MJHT`. Open the page in any browser, sign in, paste the code and approve. `ostra` polls `POST /auth/device/token` at the interval the API gives and slows down by 5 s when asked. The page link carries no code: approve only a request you started yourself. `--provider` is not used here, the provider is chosen in the web app.
+- `--device`, `--provider` and `--no-browser` need `--sso`, and `--sso` cannot be combined with `--identifier` or `--password-stdin`.
+- Exit codes: 0 logged in, 3 the login was cancelled or denied (`access_denied`), 7 timeout of the loopback wait, 1 any other failure (`expired_token`, `invalid_grant`, `no_provider`, `provider_required`, `api_too_old`), 4 `device_flow_disabled` (the server has no public base URL for the device flow).
+- Progress and the URL go to stderr, `Logged in successfully.` to stdout; `-q` silences both.
+
+Every request carries `User-Agent: ostra/<version> (<OS>; <arch>)`; the web app shows such sessions as "ostra CLI".
+
 ### Agent flow (API key)
 
 ```bash
@@ -259,6 +278,8 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 |---------|-------|-------------|
 | `ostra register [--username <u>] [--email <e>] [--password-stdin]` | `POST /auth/register` | Creates an account and stores tokens |
 | `ostra login [--identifier <user-or-email>] [--password-stdin]` | `POST /auth/login` | Password login, stores the tokens |
+| `ostra login --sso [--provider <id>] [--no-browser]` | `GET /auth/oidc/providers`, `POST /auth/cli/token` | SSO login through the browser (loopback), stores the tokens |
+| `ostra login --sso --device [--no-browser]` | `POST /auth/device/code`, `POST /auth/device/token` | SSO login approved from any browser with a code |
 | `ostra logout [--all]` | `POST /auth/logout-all` (with `--all`) | Removes the local tokens |
 | `ostra auth status` | `GET /auth/me` | Account, username, email, plan, auth method and source, expiry, limits |
 | `ostra auth password [--password-stdin]` | `POST /auth/password` | Changes account password (JWT only) |
