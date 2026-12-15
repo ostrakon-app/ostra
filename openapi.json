@@ -63,7 +63,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.",
+                "description": "Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.",
                 "consumes": [
                     "application/json"
                 ],
@@ -105,7 +105,7 @@
                         }
                     },
                     "403": {
-                        "description": "Invalid confirmation credentials",
+                        "description": "Invalid confirmation credentials, or step-up required",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -124,6 +124,367 @@
                     },
                     "500": {
                         "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Step-up check unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/cli/token": {
+            "post": {
+                "description": "Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Trade a CLI login code for a session",
+                "parameters": [
+                    {
+                        "description": "Code, PKCE verifier and redirect URI",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CLITokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Session tokens",
+                        "schema": {
+                            "$ref": "#/definitions/dto.LoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid_request (missing field) or invalid_grant (unknown, expired or used code, wrong verifier or redirect_uri, account gone)",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "OIDC is not configured",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Code store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/device/approve": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Approve a device login",
+                "parameters": [
+                    {
+                        "description": "User code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceUserCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Approved"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "No live session cookie matching the token (session_required), or account gone (account_not_found)",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, expired or decided code, or device flow disabled",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many attempts",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/device/code": {
+            "post": {
+                "description": "The CLI gets a device code to poll with and a user code the person confirms in the web app at verification_uri by pasting it (no link carries the code). 404 device_flow_disabled when the instance has no public base URL or no Redis.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Start a device login",
+                "responses": {
+                    "200": {
+                        "description": "Device code",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceCodeResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Device flow disabled",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/device/deny": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "The CLI gets access_denied at its next poll. Same guards as approve. JWT only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Deny a device login",
+                "parameters": [
+                    {
+                        "description": "User code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceUserCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Denied"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "No live session cookie matching the token (session_required), or account gone (account_not_found)",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown, expired or decided code, or device flow disabled",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many attempts",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/device/lookup": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Look up a device login request",
+                "parameters": [
+                    {
+                        "description": "User code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceUserCodeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Pending request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceLookupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown code, or device flow disabled",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many attempts",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/device/token": {
+            "post": {
+                "description": "Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Poll a device login",
+                "parameters": [
+                    {
+                        "description": "Device code",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.DeviceTokenRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Approved",
+                        "schema": {
+                            "$ref": "#/definitions/dto.LoginResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request or pending, slow_down, expired_token, access_denied",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Device flow disabled",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -350,7 +711,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Returns the profile and plan limits of the authenticated user",
+                "description": "Returns the profile, plan limits and linked OIDC identities of the authenticated user",
                 "consumes": [
                     "application/json"
                 ],
@@ -388,7 +749,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.",
+                "description": "display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.",
                 "consumes": [
                     "application/json"
                 ],
@@ -398,10 +759,10 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Update the account display name",
+                "summary": "Update the account display name or username",
                 "parameters": [
                     {
-                        "description": "Display name",
+                        "description": "Display name and/or username",
                         "name": "request",
                         "in": "body",
                         "required": true,
@@ -418,7 +779,7 @@
                         }
                     },
                     "400": {
-                        "description": "Invalid request or display name",
+                        "description": "Invalid request, display name, username or reserved username (username_reserved)",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -435,8 +796,550 @@
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
                     },
+                    "409": {
+                        "description": "Username already taken",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many renames",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/cli/confirm": {
+            "post": {
+                "description": "Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is \u003cloopback\u003e?code=\u003ccode\u003e\u0026state=\u003cstate\u003e; on cancel it is \u003cloopback\u003e?error=access_denied\u0026state=\u003cstate\u003e. The SPA navigates to it. Clears the cookie.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Approve or cancel a pending CLI login",
+                "parameters": [
+                    {
+                        "description": "Pending request id and decision",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CLIConfirmRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Where to send the browser",
+                        "schema": {
+                            "$ref": "#/definitions/dto.CLIConfirmResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "cli_request_not_found: unknown, expired, decided, or another browser",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/cli/confirm/lookup": {
+            "post": {
+                "description": "For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Describe a pending CLI login",
+                "parameters": [
+                    {
+                        "description": "Pending request id",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.CLIConfirmLookupRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Account and request details",
+                        "schema": {
+                            "$ref": "#/definitions/dto.CLIConfirmLookupResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "cli_request_not_found: unknown, expired, decided, or another browser",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Store unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/providers": {
+            "get": {
+                "description": "Returns the providers configured on this instance, in configuration order, or an empty list when OIDC is off. The sign-in button links to start_url; the instance must be served on the host of redirect_base_url.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "List the OIDC login providers",
+                "responses": {
+                    "200": {
+                        "description": "Configured providers",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.OIDCProviderResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/{id}/callback": {
+            "get": {
+                "description": "The provider redirects the browser here. Always clears the state cookie and redirects (302) to a fixed hash route of the SPA (\u003cbase\u003e/#\u003croute\u003e), or, for a CLI flow, to /cli/confirm?req=\u003cid\u003e of the SPA (a confirmation step, with the os_oidc_cli_confirm cookie), or to the loopback redirect_uri of the CLI with error and state on failure: /auth/callback after a login (the refresh cookie is set), /settings/security?linked=\u003cid\u003e after a link, ?stepup=ok after a step-up (on /settings/security, or /settings/danger when the step-up started there), /auth/login?error=\u003ccode\u003e or ?error=\u003ccode\u003e on the settings page of the flow on failure.",
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Complete an OIDC flow",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Flow state",
+                        "name": "state",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Authorization code",
+                        "name": "code",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Provider error",
+                        "name": "error",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to the SPA"
+                    },
+                    "404": {
+                        "description": "OIDC is not configured",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/{id}/cli/start": {
+            "get": {
+                "description": "RFC 8252 loopback flow with PKCE S256. Validates the request, sets the CLI flow state cookie (os_oidc_cli_state, apart from the browser login cookie) and redirects (302) to the provider; the shared callback then redirects the browser to the SPA confirmation page (/cli/confirm), and only after the user approves there (POST /auth/oidc/cli/confirm) does the browser go to redirect_uri?code=\u003ccode\u003e\u0026state=\u003cstate\u003e. On failure the callback redirects to redirect_uri?error=\u003ccode\u003e\u0026state=\u003cstate\u003e (access_denied when the user declined at the provider or cancelled). The code is single use, valid 60 seconds, traded at POST /auth/cli/token. The browser's own session is not touched. An unknown or replayed flow falls back to the SPA login error page.",
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Start an OIDC login for the ostra CLI (loopback)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Loopback URL of the CLI: http://127.0.0.1:\u003cport\u003e/ or http://[::1]:\u003cport\u003e/",
+                        "name": "redirect_uri",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "PKCE challenge, base64url SHA-256 of the verifier (43 characters)",
+                        "name": "code_challenge",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "S256"
+                        ],
+                        "type": "string",
+                        "description": "Must be S256",
+                        "name": "code_challenge_method",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "CLI state, 16 to 128 URL-safe characters, echoed back",
+                        "name": "state",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to the provider"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown provider or OIDC off",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/{id}/link": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=\u003cid\u003e. SSO-only accounts send an empty object. JWT only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Start linking a provider to the account",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Password confirmation",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.OIDCConfirmRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Provider URL",
+                        "schema": {
+                            "$ref": "#/definitions/dto.AuthorizationURLResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Invalid password, or step-up required",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown provider",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Provider unreachable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Confirmation check unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.",
+                "consumes": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Unlink a provider from the account",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Password confirmation",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/dto.OIDCConfirmRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Unlinked"
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Invalid password, or step-up required",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Nothing linked for this provider",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Last login method",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Confirmation check unavailable",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/{id}/start": {
+            "get": {
+                "description": "Sets the flow state cookie and redirects (302) to the provider. Any failure redirects to /auth/login?error=oidc_failed.",
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Start an OIDC login",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to the provider"
+                    },
+                    "404": {
+                        "description": "Unknown provider",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oidc/{id}/stepup": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "For an account without a password: returns the provider URL where the user signs in again. On return, sensitive actions are allowed for 5 minutes on this session. JWT only.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "OIDC"
+                ],
+                "summary": "Start a step-up with a linked provider",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Provider id",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "enum": [
+                            "security",
+                            "danger"
+                        ],
+                        "type": "string",
+                        "default": "security",
+                        "description": "Page to come back to after the step-up",
+                        "name": "return",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Provider URL",
+                        "schema": {
+                            "$ref": "#/definitions/dto.AuthorizationURLResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Unknown return value",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "No session bound to the token, refresh first",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Unknown provider or not linked to the account",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "The account has a password",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "502": {
+                        "description": "Provider unreachable",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -451,7 +1354,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.",
+                "description": "Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.",
                 "consumes": [
                     "application/json"
                 ],
@@ -461,7 +1364,7 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Change the account password",
+                "summary": "Change or set the account password",
                 "parameters": [
                     {
                         "description": "Current and new password",
@@ -487,13 +1390,13 @@
                         }
                     },
                     "401": {
-                        "description": "Unauthorized or invalid current password",
+                        "description": "Missing or invalid access token",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
                     },
                     "403": {
-                        "description": "API keys are not allowed",
+                        "description": "Invalid current password, API keys are not allowed, or step-up required",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -504,8 +1407,20 @@
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
                     },
+                    "409": {
+                        "description": "A password is already set",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
                     "500": {
                         "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Step-up check unavailable",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -597,7 +1512,7 @@
                         }
                     },
                     "400": {
-                        "description": "Invalid request or field validation failed",
+                        "description": "Invalid request or field validation failed (invalid_username, username_reserved, ...)",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -609,7 +1524,7 @@
                         }
                     },
                     "409": {
-                        "description": "Username or email already taken",
+                        "description": "Username already taken (username_taken) or the account cannot be created with these details (registration_conflict)",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -3568,7 +4483,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.",
+                "description": "Returns the version, the edition (community or saas) and whether plans are enabled to any authenticated account. Instance admins (plan admin) also get the commit, build date, environment, schema migration state and TimescaleDB version.",
                 "produces": [
                     "application/json"
                 ],
@@ -4140,7 +5055,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Creates a new invitation link. Requires admin or owner role.",
+                "description": "Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.",
                 "consumes": [
                     "application/json"
                 ],
@@ -6515,6 +7430,13 @@
                     "format": "uuid",
                     "example": "550e8400-e29b-41d4-a716-446655440000"
                 },
+                "identities": {
+                    "description": "Identities lists the linked OIDC identities; only GET /auth/me fills it.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.IdentityResponse"
+                    }
+                },
                 "limits": {
                     "$ref": "#/definitions/dto.LimitsResponse"
                 },
@@ -6525,6 +7447,18 @@
                 "username": {
                     "type": "string",
                     "example": "alice"
+                }
+            }
+        },
+        "dto.AuthorizationURLResponse": {
+            "type": "object",
+            "required": [
+                "authorization_url"
+            ],
+            "properties": {
+                "authorization_url": {
+                    "type": "string",
+                    "example": "https://sso.example.com/realms/ostrakon/protocol/openid-connect/auth?client_id=ostrakon"
                 }
             }
         },
@@ -6616,6 +7550,104 @@
                     "description": "Value is the sum of the key over the bucket, present with measure=sum:\u003ckey\u003e only.",
                     "type": "number",
                     "example": 1.25
+                }
+            }
+        },
+        "dto.CLIConfirmLookupRequest": {
+            "type": "object",
+            "required": [
+                "req"
+            ],
+            "properties": {
+                "req": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "example": "VQqz9Zl0..."
+                }
+            }
+        },
+        "dto.CLIConfirmLookupResponse": {
+            "type": "object",
+            "required": [
+                "client",
+                "created_at",
+                "provider",
+                "username"
+            ],
+            "properties": {
+                "client": {
+                    "type": "string",
+                    "example": "ostra CLI"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "display_name": {
+                    "type": "string",
+                    "example": "Alice"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "Company SSO"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "alice"
+                }
+            }
+        },
+        "dto.CLIConfirmRequest": {
+            "type": "object",
+            "required": [
+                "approve",
+                "req"
+            ],
+            "properties": {
+                "approve": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "req": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "example": "VQqz9Zl0..."
+                }
+            }
+        },
+        "dto.CLIConfirmResponse": {
+            "type": "object",
+            "required": [
+                "redirect"
+            ],
+            "properties": {
+                "redirect": {
+                    "type": "string",
+                    "example": "http://127.0.0.1:53412/?code=VQqz9Zl0\u0026state=abc"
+                }
+            }
+        },
+        "dto.CLITokenRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "code_verifier",
+                "redirect_uri"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "maxLength": 256,
+                    "example": "VQqz9Zl0..."
+                },
+                "code_verifier": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "example": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+                },
+                "redirect_uri": {
+                    "type": "string",
+                    "maxLength": 64,
+                    "example": "http://127.0.0.1:53412/"
                 }
             }
         },
@@ -6716,15 +7748,15 @@
         "dto.CreateInvitationRequest": {
             "type": "object",
             "required": [
-                "expires_in_hours",
                 "permissions"
             ],
             "properties": {
                 "expires_in_hours": {
-                    "description": "1h to 7 days",
+                    "description": "in hours, 1 to 720 (30 days), default 24",
                     "type": "integer",
-                    "maximum": 168,
-                    "minimum": 1
+                    "maximum": 720,
+                    "minimum": 1,
+                    "example": 24
                 },
                 "permissions": {
                     "description": "read=metadata, stats=data, hit=events, manage=all",
@@ -6770,8 +7802,10 @@
             ],
             "properties": {
                 "expires_in": {
-                    "description": "hours, default 168 (7 days)",
+                    "description": "in hours (not seconds), 1 to 720 (30 days), default 168 (7 days)",
                     "type": "integer",
+                    "maximum": 720,
+                    "minimum": 1,
                     "example": 168
                 },
                 "role": {
@@ -6903,6 +7937,98 @@
                     "description": "TransferTriggers moves the tenant's triggers to the owner's personal account\n(private, out of any group) instead of deleting them with their events.\nDefaults to false.",
                     "type": "boolean",
                     "example": true
+                }
+            }
+        },
+        "dto.DeviceCodeResponse": {
+            "type": "object",
+            "required": [
+                "device_code",
+                "expires_in",
+                "interval",
+                "user_code",
+                "verification_uri"
+            ],
+            "properties": {
+                "device_code": {
+                    "type": "string",
+                    "example": "mHk3dB0pQ1..."
+                },
+                "expires_in": {
+                    "type": "integer",
+                    "example": 600
+                },
+                "interval": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "user_code": {
+                    "type": "string",
+                    "example": "WDJB-MJHT"
+                },
+                "verification_uri": {
+                    "type": "string",
+                    "example": "https://ostrakon.example.com/#/device"
+                }
+            }
+        },
+        "dto.DeviceLookupResponse": {
+            "type": "object",
+            "required": [
+                "client",
+                "created_at",
+                "expires_at",
+                "ip",
+                "user_agent",
+                "viewer_ip"
+            ],
+            "properties": {
+                "client": {
+                    "type": "string",
+                    "example": "ostra CLI"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "ip": {
+                    "type": "string",
+                    "example": "203.0.113.7"
+                },
+                "user_agent": {
+                    "type": "string",
+                    "example": "ostra/0.9.0 (linux; amd64)"
+                },
+                "viewer_ip": {
+                    "description": "ViewerIP is the address of the browser asking, to compare with IP.",
+                    "type": "string",
+                    "example": "203.0.113.7"
+                }
+            }
+        },
+        "dto.DeviceTokenRequest": {
+            "type": "object",
+            "required": [
+                "device_code"
+            ],
+            "properties": {
+                "device_code": {
+                    "type": "string",
+                    "example": "mHk3dB0pQ1..."
+                }
+            }
+        },
+        "dto.DeviceUserCodeRequest": {
+            "type": "object",
+            "required": [
+                "user_code"
+            ],
+            "properties": {
+                "user_code": {
+                    "type": "string",
+                    "example": "WDJB-MJHT"
                 }
             }
         },
@@ -7174,6 +8300,33 @@
                 }
             }
         },
+        "dto.IdentityResponse": {
+            "type": "object",
+            "required": [
+                "created_at",
+                "name",
+                "provider"
+            ],
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "example": "2024-01-15T10:30:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "alice@example.com"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Company SSO"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "keycloak"
+                }
+            }
+        },
         "dto.InvitationListResponse": {
             "type": "object",
             "required": [
@@ -7334,6 +8487,13 @@
                 "ip": {
                     "type": "string",
                     "example": "203.0.113.7"
+                },
+                "metadata": {
+                    "description": "Metadata carries event details, e.g. the OIDC provider id.",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
                 },
                 "success": {
                     "type": "boolean",
@@ -7541,6 +8701,37 @@
                 "expected": {
                     "type": "integer",
                     "example": 42
+                }
+            }
+        },
+        "dto.OIDCConfirmRequest": {
+            "type": "object",
+            "properties": {
+                "password": {
+                    "type": "string",
+                    "example": "correct-horse-battery-staple"
+                }
+            }
+        },
+        "dto.OIDCProviderResponse": {
+            "type": "object",
+            "required": [
+                "id",
+                "name",
+                "start_url"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "keycloak"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Company SSO"
+                },
+                "start_url": {
+                    "type": "string",
+                    "example": "https://ostrakon.example.com/api/v1/auth/oidc/keycloak/start"
                 }
             }
         },
@@ -8248,13 +9439,8 @@
         "dto.SystemInfoResponse": {
             "type": "object",
             "required": [
-                "build_date",
-                "commit",
                 "edition",
-                "environment",
-                "migration",
                 "plans_enabled",
-                "timescaledb_version",
                 "version"
             ],
             "properties": {
@@ -8263,6 +9449,7 @@
                     "example": "2026-11-18T10:30:00Z"
                 },
                 "commit": {
+                    "description": "Commit, BuildDate and Environment are instance admin only.",
                     "type": "string",
                     "example": "bcd0d51a3f9e2c7b8d4e5f6a7b8c9d0e1f2a3b4c"
                 },
@@ -8276,7 +9463,12 @@
                     "example": "prod"
                 },
                 "migration": {
-                    "$ref": "#/definitions/dto.MigrationStatusResponse"
+                    "description": "Migration and TimescaleDBVersion are instance admin only.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/dto.MigrationStatusResponse"
+                        }
+                    ]
                 },
                 "plans_enabled": {
                     "description": "PlansEnabled tells whether plan limits and quotas apply on this instance.",
@@ -8742,6 +9934,10 @@
                 "display_name": {
                     "type": "string",
                     "example": "Alice"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "alice.smith"
                 }
             }
         },
@@ -8956,6 +10152,10 @@
         {
             "description": "Authentication (register, login, refresh, logout)",
             "name": "Auth"
+        },
+        {
+            "description": "OpenID Connect login, account linking and step-up re-authentication",
+            "name": "OIDC"
         },
         {
             "description": "API key management for programmatic access",

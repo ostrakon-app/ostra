@@ -306,6 +306,39 @@ func (e DtoUpdateTriggerRequestVisibility) Valid() bool {
 	}
 }
 
+// Defines values for GetAuthOidcIDCliStartParamsCodeChallengeMethod.
+const (
+	S256 GetAuthOidcIDCliStartParamsCodeChallengeMethod = "S256"
+)
+
+// Valid indicates whether the value is a known member of the GetAuthOidcIDCliStartParamsCodeChallengeMethod enum.
+func (e GetAuthOidcIDCliStartParamsCodeChallengeMethod) Valid() bool {
+	switch e {
+	case S256:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PostAuthOidcIDStepupParamsReturn.
+const (
+	Danger   PostAuthOidcIDStepupParamsReturn = "danger"
+	Security PostAuthOidcIDStepupParamsReturn = "security"
+)
+
+// Valid indicates whether the value is a known member of the PostAuthOidcIDStepupParamsReturn enum.
+func (e PostAuthOidcIDStepupParamsReturn) Valid() bool {
+	switch e {
+	case Danger:
+		return true
+	case Security:
+		return true
+	default:
+		return false
+	}
+}
+
 // DomainPaneConfig defines model for domain.PaneConfig.
 type DomainPaneConfig struct {
 	// Cross Example: metadata.weekday
@@ -411,14 +444,23 @@ type DtoAccountResponse struct {
 	HasPassword bool `json:"has_password"`
 
 	// ID Example: 550e8400-e29b-41d4-a716-446655440000
-	ID     openapi_types.UUID `json:"id"`
-	Limits DtoLimitsResponse  `json:"limits"`
+	ID openapi_types.UUID `json:"id"`
+
+	// Identities Identities lists the linked OIDC identities; only GET /auth/me fills it.
+	Identities *[]DtoIdentityResponse `json:"identities,omitempty"`
+	Limits     DtoLimitsResponse      `json:"limits"`
 
 	// Plan Example: free
 	Plan string `json:"plan"`
 
 	// Username Example: alice
 	Username *string `json:"username,omitempty"`
+}
+
+// DtoAuthorizationURLResponse defines model for dto.AuthorizationURLResponse.
+type DtoAuthorizationURLResponse struct {
+	// AuthorizationURL Example: https://sso.example.com/realms/ostrakon/protocol/openid-connect/auth?client_id=ostrakon
+	AuthorizationURL string `json:"authorization_url"`
 }
 
 // DtoBatchEventResponse defines model for dto.BatchEventResponse.
@@ -481,6 +523,55 @@ type DtoBucketResponse struct {
 	Value *float64 `json:"value,omitempty"`
 }
 
+// DtoCLIConfirmLookupRequest defines model for dto.CLIConfirmLookupRequest.
+type DtoCLIConfirmLookupRequest struct {
+	// Req Example: VQqz9Zl0...
+	Req string `json:"req"`
+}
+
+// DtoCLIConfirmLookupResponse defines model for dto.CLIConfirmLookupResponse.
+type DtoCLIConfirmLookupResponse struct {
+	// Client Example: ostra CLI
+	Client    string `json:"client"`
+	CreatedAt string `json:"created_at"`
+
+	// DisplayName Example: Alice
+	DisplayName *string `json:"display_name,omitempty"`
+
+	// Provider Example: Company SSO
+	Provider string `json:"provider"`
+
+	// Username Example: alice
+	Username string `json:"username"`
+}
+
+// DtoCLIConfirmRequest defines model for dto.CLIConfirmRequest.
+type DtoCLIConfirmRequest struct {
+	// Approve Example: true
+	Approve bool `json:"approve"`
+
+	// Req Example: VQqz9Zl0...
+	Req string `json:"req"`
+}
+
+// DtoCLIConfirmResponse defines model for dto.CLIConfirmResponse.
+type DtoCLIConfirmResponse struct {
+	// Redirect Example: http://127.0.0.1:53412/?code=VQqz9Zl0&state=abc
+	Redirect string `json:"redirect"`
+}
+
+// DtoCLITokenRequest defines model for dto.CLITokenRequest.
+type DtoCLITokenRequest struct {
+	// Code Example: VQqz9Zl0...
+	Code string `json:"code"`
+
+	// CodeVerifier Example: dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk
+	CodeVerifier string `json:"code_verifier"`
+
+	// RedirectURI Example: http://127.0.0.1:53412/
+	RedirectURI string `json:"redirect_uri"`
+}
+
 // DtoChangePasswordRequest defines model for dto.ChangePasswordRequest.
 type DtoChangePasswordRequest struct {
 	// CurrentPassword Example: old-horse-battery-staple
@@ -530,8 +621,10 @@ type DtoCreateGroupRequestOwner string
 
 // DtoCreateInvitationRequest defines model for dto.CreateInvitationRequest.
 type DtoCreateInvitationRequest struct {
-	// ExpiresInHours 1h to 7 days
-	ExpiresInHours int64 `json:"expires_in_hours"`
+	// ExpiresInHours in hours, 1 to 720 (30 days), default 24
+	//
+	// Example: 24
+	ExpiresInHours *int64 `json:"expires_in_hours,omitempty"`
 
 	// Permissions read=metadata, stats=data, hit=events, manage=all
 	Permissions []string `json:"permissions"`
@@ -553,7 +646,7 @@ type DtoCreatePaneRequest struct {
 
 // DtoCreateTenantInvitationRequest defines model for dto.CreateTenantInvitationRequest.
 type DtoCreateTenantInvitationRequest struct {
-	// ExpiresIn hours, default 168 (7 days)
+	// ExpiresIn in hours (not seconds), 1 to 720 (30 days), default 168 (7 days)
 	//
 	// Example: 168
 	ExpiresIn *int64 `json:"expires_in,omitempty"`
@@ -643,6 +736,55 @@ type DtoDeleteTenantRequest struct {
 	//
 	// Example: true
 	TransferTriggers bool `json:"transfer_triggers"`
+}
+
+// DtoDeviceCodeResponse defines model for dto.DeviceCodeResponse.
+type DtoDeviceCodeResponse struct {
+	// DeviceCode Example: mHk3dB0pQ1...
+	DeviceCode string `json:"device_code"`
+
+	// ExpiresIn Example: 600
+	ExpiresIn int64 `json:"expires_in"`
+
+	// Interval Example: 5
+	Interval int64 `json:"interval"`
+
+	// UserCode Example: WDJB-MJHT
+	UserCode string `json:"user_code"`
+
+	// VerificationURI Example: https://ostrakon.example.com/#/device
+	VerificationURI string `json:"verification_uri"`
+}
+
+// DtoDeviceLookupResponse defines model for dto.DeviceLookupResponse.
+type DtoDeviceLookupResponse struct {
+	// Client Example: ostra CLI
+	Client    string `json:"client"`
+	CreatedAt string `json:"created_at"`
+	ExpiresAt string `json:"expires_at"`
+
+	// IP Example: 203.0.113.7
+	IP string `json:"ip"`
+
+	// UserAgent Example: ostra/0.9.0 (linux; amd64)
+	UserAgent string `json:"user_agent"`
+
+	// ViewerIP ViewerIP is the address of the browser asking, to compare with IP.
+	//
+	// Example: 203.0.113.7
+	ViewerIP string `json:"viewer_ip"`
+}
+
+// DtoDeviceTokenRequest defines model for dto.DeviceTokenRequest.
+type DtoDeviceTokenRequest struct {
+	// DeviceCode Example: mHk3dB0pQ1...
+	DeviceCode string `json:"device_code"`
+}
+
+// DtoDeviceUserCodeRequest defines model for dto.DeviceUserCodeRequest.
+type DtoDeviceUserCodeRequest struct {
+	// UserCode Example: WDJB-MJHT
+	UserCode string `json:"user_code"`
 }
 
 // DtoErrorResponse defines model for dto.ErrorResponse.
@@ -754,6 +896,21 @@ type DtoGroupStatsResponse struct {
 	Total   int64              `json:"total"`
 }
 
+// DtoIdentityResponse defines model for dto.IdentityResponse.
+type DtoIdentityResponse struct {
+	// CreatedAt Example: 2024-01-15T10:30:00Z
+	CreatedAt time.Time `json:"created_at"`
+
+	// Email Example: alice@example.com
+	Email *string `json:"email,omitempty"`
+
+	// Name Example: Company SSO
+	Name string `json:"name"`
+
+	// Provider Example: keycloak
+	Provider string `json:"provider"`
+}
+
 // DtoInvitationListResponse defines model for dto.InvitationListResponse.
 type DtoInvitationListResponse struct {
 	Invitations []DtoInvitationResponse `json:"invitations"`
@@ -831,6 +988,9 @@ type DtoLoginEventResponse struct {
 
 	// IP Example: 203.0.113.7
 	IP string `json:"ip"`
+
+	// Metadata Metadata carries event details, e.g. the OIDC provider id.
+	Metadata *map[string]string `json:"metadata,omitempty"`
 
 	// Success Example: true
 	Success bool `json:"success"`
@@ -937,6 +1097,24 @@ type DtoMigrationStatusResponse struct {
 
 	// Expected Example: 42
 	Expected int64 `json:"expected"`
+}
+
+// DtoOIDCConfirmRequest defines model for dto.OIDCConfirmRequest.
+type DtoOIDCConfirmRequest struct {
+	// Password Example: correct-horse-battery-staple
+	Password *string `json:"password,omitempty"`
+}
+
+// DtoOIDCProviderResponse defines model for dto.OIDCProviderResponse.
+type DtoOIDCProviderResponse struct {
+	// ID Example: keycloak
+	ID string `json:"id"`
+
+	// Name Example: Company SSO
+	Name string `json:"name"`
+
+	// StartURL Example: https://ostrakon.example.com/api/v1/auth/oidc/keycloak/start
+	StartURL string `json:"start_url"`
 }
 
 // DtoPaneResponse defines model for dto.PaneResponse.
@@ -1338,10 +1516,12 @@ type DtoSuccessResponse struct {
 // DtoSystemInfoResponse defines model for dto.SystemInfoResponse.
 type DtoSystemInfoResponse struct {
 	// BuildDate Example: 2026-11-18T10:30:00Z
-	BuildDate string `json:"build_date"`
+	BuildDate *string `json:"build_date,omitempty"`
 
-	// Commit Example: bcd0d51a3f9e2c7b8d4e5f6a7b8c9d0e1f2a3b4c
-	Commit string `json:"commit"`
+	// Commit Commit, BuildDate and Environment are instance admin only.
+	//
+	// Example: bcd0d51a3f9e2c7b8d4e5f6a7b8c9d0e1f2a3b4c
+	Commit *string `json:"commit,omitempty"`
 
 	// Edition Edition is "community" (self-hosted, no plan limits) or "saas".
 	//
@@ -1349,8 +1529,10 @@ type DtoSystemInfoResponse struct {
 	Edition string `json:"edition"`
 
 	// Environment Example: prod
-	Environment string                     `json:"environment"`
-	Migration   DtoMigrationStatusResponse `json:"migration"`
+	Environment *string `json:"environment,omitempty"`
+
+	// Migration Migration and TimescaleDBVersion are instance admin only.
+	Migration *DtoMigrationStatusResponse `json:"migration,omitempty"`
 
 	// PlansEnabled PlansEnabled tells whether plan limits and quotas apply on this instance.
 	//
@@ -1358,7 +1540,7 @@ type DtoSystemInfoResponse struct {
 	PlansEnabled bool `json:"plans_enabled"`
 
 	// TimescaledbVersion Example: 2.24.0
-	TimescaledbVersion string `json:"timescaledb_version"`
+	TimescaledbVersion *string `json:"timescaledb_version,omitempty"`
 
 	// Version Example: v0.6.1
 	Version string `json:"version"`
@@ -1607,6 +1789,9 @@ type DtoTriggerResponseVisibility string
 type DtoUpdateAccountRequest struct {
 	// DisplayName Example: Alice
 	DisplayName *string `json:"display_name,omitempty"`
+
+	// Username Example: alice.smith
+	Username *string `json:"username,omitempty"`
 }
 
 // DtoUpdateGroupRequest defines model for dto.UpdateGroupRequest.
@@ -1731,6 +1916,45 @@ type GetAuthLoginHistoryParams struct {
 	// Cursor Opaque cursor from next_cursor (<RFC3339>|<uuid>)
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 }
+
+// GetAuthOidcIDCallbackParams defines parameters for GetAuthOidcIDCallback.
+type GetAuthOidcIDCallbackParams struct {
+	// State Flow state
+	State *string `form:"state,omitempty" json:"state,omitempty"`
+
+	// Code Authorization code
+	Code *string `form:"code,omitempty" json:"code,omitempty"`
+
+	// Error Provider error
+	Error *string `form:"error,omitempty" json:"error,omitempty"`
+}
+
+// GetAuthOidcIDCliStartParams defines parameters for GetAuthOidcIDCliStart.
+type GetAuthOidcIDCliStartParams struct {
+	// RedirectURI Loopback URL of the CLI: http://127.0.0.1:<port>/ or http://[::1]:<port>/
+	RedirectURI string `form:"redirect_uri" json:"redirect_uri"`
+
+	// CodeChallenge PKCE challenge, base64url SHA-256 of the verifier (43 characters)
+	CodeChallenge string `form:"code_challenge" json:"code_challenge"`
+
+	// CodeChallengeMethod Must be S256
+	CodeChallengeMethod GetAuthOidcIDCliStartParamsCodeChallengeMethod `form:"code_challenge_method" json:"code_challenge_method"`
+
+	// State CLI state, 16 to 128 URL-safe characters, echoed back
+	State string `form:"state" json:"state"`
+}
+
+// GetAuthOidcIDCliStartParamsCodeChallengeMethod defines parameters for GetAuthOidcIDCliStart.
+type GetAuthOidcIDCliStartParamsCodeChallengeMethod string
+
+// PostAuthOidcIDStepupParams defines parameters for PostAuthOidcIDStepup.
+type PostAuthOidcIDStepupParams struct {
+	// Return Page to come back to after the step-up
+	Return *PostAuthOidcIDStepupParamsReturn `form:"return,omitempty" json:"return,omitempty"`
+}
+
+// PostAuthOidcIDStepupParamsReturn defines parameters for PostAuthOidcIDStepup.
+type PostAuthOidcIDStepupParamsReturn string
 
 // GetEventsParams defines parameters for GetEvents.
 type GetEventsParams struct {
@@ -2122,6 +2346,21 @@ type GetTriggersIDStatsParams struct {
 // DeleteAuthAccountJSONRequestBody defines body for DeleteAuthAccount for application/json ContentType.
 type DeleteAuthAccountJSONRequestBody = DtoDeleteAccountRequest
 
+// PostAuthCliTokenJSONRequestBody defines body for PostAuthCliToken for application/json ContentType.
+type PostAuthCliTokenJSONRequestBody = DtoCLITokenRequest
+
+// PostAuthDeviceApproveJSONRequestBody defines body for PostAuthDeviceApprove for application/json ContentType.
+type PostAuthDeviceApproveJSONRequestBody = DtoDeviceUserCodeRequest
+
+// PostAuthDeviceDenyJSONRequestBody defines body for PostAuthDeviceDeny for application/json ContentType.
+type PostAuthDeviceDenyJSONRequestBody = DtoDeviceUserCodeRequest
+
+// PostAuthDeviceLookupJSONRequestBody defines body for PostAuthDeviceLookup for application/json ContentType.
+type PostAuthDeviceLookupJSONRequestBody = DtoDeviceUserCodeRequest
+
+// PostAuthDeviceTokenJSONRequestBody defines body for PostAuthDeviceToken for application/json ContentType.
+type PostAuthDeviceTokenJSONRequestBody = DtoDeviceTokenRequest
+
 // PostAuthLoginJSONRequestBody defines body for PostAuthLogin for application/json ContentType.
 type PostAuthLoginJSONRequestBody = DtoLoginRequest
 
@@ -2130,6 +2369,18 @@ type PostAuthLogoutJSONRequestBody = DtoLogoutRequest
 
 // PatchAuthMeJSONRequestBody defines body for PatchAuthMe for application/json ContentType.
 type PatchAuthMeJSONRequestBody = DtoUpdateAccountRequest
+
+// PostAuthOidcCliConfirmJSONRequestBody defines body for PostAuthOidcCliConfirm for application/json ContentType.
+type PostAuthOidcCliConfirmJSONRequestBody = DtoCLIConfirmRequest
+
+// PostAuthOidcCliConfirmLookupJSONRequestBody defines body for PostAuthOidcCliConfirmLookup for application/json ContentType.
+type PostAuthOidcCliConfirmLookupJSONRequestBody = DtoCLIConfirmLookupRequest
+
+// DeleteAuthOidcIDLinkJSONRequestBody defines body for DeleteAuthOidcIDLink for application/json ContentType.
+type DeleteAuthOidcIDLinkJSONRequestBody = DtoOIDCConfirmRequest
+
+// PostAuthOidcIDLinkJSONRequestBody defines body for PostAuthOidcIDLink for application/json ContentType.
+type PostAuthOidcIDLinkJSONRequestBody = DtoOIDCConfirmRequest
 
 // PostAuthPasswordJSONRequestBody defines body for PostAuthPassword for application/json ContentType.
 type PostAuthPasswordJSONRequestBody = DtoChangePasswordRequest
@@ -2292,7 +2543,7 @@ type ClientInterface interface {
 
 	// DeleteAuthAccountWithBody Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2301,12 +2552,109 @@ type ClientInterface interface {
 
 	// DeleteAuthAccount Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with DELETE /auth/account (the `DeleteAuthAccount` operationId).
 	DeleteAuthAccount(ctx context.Context, body DeleteAuthAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthCliTokenWithBody Trade a CLI login code for a session
+	//
+	// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+	PostAuthCliTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthCliToken Trade a CLI login code for a session
+	//
+	// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+	PostAuthCliToken(ctx context.Context, body PostAuthCliTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceApproveWithBody Approve a device login
+	//
+	// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+	PostAuthDeviceApproveWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceApprove Approve a device login
+	//
+	// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+	PostAuthDeviceApprove(ctx context.Context, body PostAuthDeviceApproveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceCode Start a device login
+	//
+	// The CLI gets a device code to poll with and a user code the person confirms in the web app at verification_uri by pasting it (no link carries the code). 404 device_flow_disabled when the instance has no public base URL or no Redis.
+	//
+	// Corresponds with POST /auth/device/code (the `PostAuthDeviceCode` operationId).
+	PostAuthDeviceCode(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceDenyWithBody Deny a device login
+	//
+	// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+	PostAuthDeviceDenyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceDeny Deny a device login
+	//
+	// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+	PostAuthDeviceDeny(ctx context.Context, body PostAuthDeviceDenyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceLookupWithBody Look up a device login request
+	//
+	// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+	PostAuthDeviceLookupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceLookup Look up a device login request
+	//
+	// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+	PostAuthDeviceLookup(ctx context.Context, body PostAuthDeviceLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceTokenWithBody Poll a device login
+	//
+	// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+	PostAuthDeviceTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthDeviceToken Poll a device login
+	//
+	// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+	PostAuthDeviceToken(ctx context.Context, body PostAuthDeviceTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PostAuthLoginWithBody Log in with username or email and password
 	//
@@ -2360,41 +2708,148 @@ type ClientInterface interface {
 
 	// GetAuthMe Account information
 	//
-	// Returns the profile and plan limits of the authenticated user.
+	// Returns the profile, plan limits and linked OIDC identities of the authenticated user
 	//
 	// Corresponds with GET /auth/me (the `GetAuthMe` operationId).
 	GetAuthMe(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchAuthMeWithBody Update the account display name
+	// PatchAuthMeWithBody Update the account display name or username
 	//
-	// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+	// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMeWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PatchAuthMe Update the account display name
+	// PatchAuthMe Update the account display name or username
 	//
-	// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+	// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 	//
 	// Takes a body of the `application/json` content type.
 	//
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMe(ctx context.Context, body PatchAuthMeJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthPasswordWithBody Change the account password
+	// PostAuthOidcCliConfirmWithBody Approve or cancel a pending CLI login
 	//
-	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+	PostAuthOidcCliConfirmWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcCliConfirm Approve or cancel a pending CLI login
+	//
+	// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+	PostAuthOidcCliConfirm(ctx context.Context, body PostAuthOidcCliConfirmJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcCliConfirmLookupWithBody Describe a pending CLI login
+	//
+	// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+	PostAuthOidcCliConfirmLookupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcCliConfirmLookup Describe a pending CLI login
+	//
+	// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+	PostAuthOidcCliConfirmLookup(ctx context.Context, body PostAuthOidcCliConfirmLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAuthOidcProviders List the OIDC login providers
+	//
+	// Returns the providers configured on this instance, in configuration order, or an empty list when OIDC is off. The sign-in button links to start_url; the instance must be served on the host of redirect_base_url.
+	//
+	// Corresponds with GET /auth/oidc/providers (the `GetAuthOidcProviders` operationId).
+	GetAuthOidcProviders(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAuthOidcIDCallback Complete an OIDC flow
+	//
+	// The provider redirects the browser here. Always clears the state cookie and redirects (302) to a fixed hash route of the SPA (<base>/#<route>), or, for a CLI flow, to /cli/confirm?req=<id> of the SPA (a confirmation step, with the os_oidc_cli_confirm cookie), or to the loopback redirect_uri of the CLI with error and state on failure: /auth/callback after a login (the refresh cookie is set), /settings/security?linked=<id> after a link, ?stepup=ok after a step-up (on /settings/security, or /settings/danger when the step-up started there), /auth/login?error=<code> or ?error=<code> on the settings page of the flow on failure.
+	//
+	// Corresponds with GET /auth/oidc/{id}/callback (the `GetAuthOidcIDCallback` operationId).
+	GetAuthOidcIDCallback(ctx context.Context, id string, params *GetAuthOidcIDCallbackParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAuthOidcIDCliStart Start an OIDC login for the ostra CLI (loopback)
+	//
+	// RFC 8252 loopback flow with PKCE S256. Validates the request, sets the CLI flow state cookie (os_oidc_cli_state, apart from the browser login cookie) and redirects (302) to the provider; the shared callback then redirects the browser to the SPA confirmation page (/cli/confirm), and only after the user approves there (POST /auth/oidc/cli/confirm) does the browser go to redirect_uri?code=<code>&state=<state>. On failure the callback redirects to redirect_uri?error=<code>&state=<state> (access_denied when the user declined at the provider or cancelled). The code is single use, valid 60 seconds, traded at POST /auth/cli/token. The browser's own session is not touched. An unknown or replayed flow falls back to the SPA login error page.
+	//
+	// Corresponds with GET /auth/oidc/{id}/cli/start (the `GetAuthOidcIDCliStart` operationId).
+	GetAuthOidcIDCliStart(ctx context.Context, id string, params *GetAuthOidcIDCliStartParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAuthOidcIDLinkWithBody Unlink a provider from the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+	DeleteAuthOidcIDLinkWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAuthOidcIDLink Unlink a provider from the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+	DeleteAuthOidcIDLink(ctx context.Context, id string, body DeleteAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcIDLinkWithBody Start linking a provider to the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+	PostAuthOidcIDLinkWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcIDLink Start linking a provider to the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+	PostAuthOidcIDLink(ctx context.Context, id string, body PostAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAuthOidcIDStart Start an OIDC login
+	//
+	// Sets the flow state cookie and redirects (302) to the provider. Any failure redirects to /auth/login?error=oidc_failed.
+	//
+	// Corresponds with GET /auth/oidc/{id}/start (the `GetAuthOidcIDStart` operationId).
+	GetAuthOidcIDStart(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthOidcIDStepup Start a step-up with a linked provider
+	//
+	// For an account without a password: returns the provider URL where the user signs in again. On return, sensitive actions are allowed for 5 minutes on this session. JWT only.
+	//
+	// Corresponds with POST /auth/oidc/{id}/stepup (the `PostAuthOidcIDStepup` operationId).
+	PostAuthOidcIDStepup(ctx context.Context, id string, params *PostAuthOidcIDStepupParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// PostAuthPasswordWithBody Change or set the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 	//
 	// Takes any type of body and a specified content type.
 	//
 	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
 	PostAuthPasswordWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// PostAuthPassword Change the account password
+	// PostAuthPassword Change or set the account password
 	//
-	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -2843,7 +3298,7 @@ type ClientInterface interface {
 
 	// GetSystemInfo System info
 	//
-	// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+	// Returns the version, the edition (community or saas) and whether plans are enabled to any authenticated account. Instance admins (plan admin) also get the commit, build date, environment, schema migration state and TimescaleDB version.
 	//
 	// Corresponds with GET /system/info (the `GetSystemInfo` operationId).
 	GetSystemInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -2939,7 +3394,7 @@ type ClientInterface interface {
 
 	// PostTenantsIDInvitationsWithBody Create an invitation
 	//
-	// Creates a new invitation link. Requires admin or owner role.
+	// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -2948,7 +3403,7 @@ type ClientInterface interface {
 
 	// PostTenantsIDInvitations Create an invitation
 	//
-	// Creates a new invitation link. Requires admin or owner role.
+	// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3263,7 +3718,7 @@ func (c *Client) GetAccountUsage(ctx context.Context, reqEditors ...RequestEdito
 
 // DeleteAuthAccountWithBody Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3282,13 +3737,220 @@ func (c *Client) DeleteAuthAccountWithBody(ctx context.Context, contentType stri
 
 // DeleteAuthAccount Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 //
 // Takes a body of the `application/json` content type.
 //
 // Corresponds with DELETE /auth/account (the `DeleteAuthAccount` operationId).
 func (c *Client) DeleteAuthAccount(ctx context.Context, body DeleteAuthAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewDeleteAuthAccountRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthCliTokenWithBody Trade a CLI login code for a session
+//
+// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+func (c *Client) PostAuthCliTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthCliTokenRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthCliToken Trade a CLI login code for a session
+//
+// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+func (c *Client) PostAuthCliToken(ctx context.Context, body PostAuthCliTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthCliTokenRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceApproveWithBody Approve a device login
+//
+// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+func (c *Client) PostAuthDeviceApproveWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceApproveRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceApprove Approve a device login
+//
+// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+func (c *Client) PostAuthDeviceApprove(ctx context.Context, body PostAuthDeviceApproveJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceApproveRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceCode Start a device login
+//
+// The CLI gets a device code to poll with and a user code the person confirms in the web app at verification_uri by pasting it (no link carries the code). 404 device_flow_disabled when the instance has no public base URL or no Redis.
+//
+// Corresponds with POST /auth/device/code (the `PostAuthDeviceCode` operationId).
+func (c *Client) PostAuthDeviceCode(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceCodeRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceDenyWithBody Deny a device login
+//
+// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+func (c *Client) PostAuthDeviceDenyWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceDenyRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceDeny Deny a device login
+//
+// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+func (c *Client) PostAuthDeviceDeny(ctx context.Context, body PostAuthDeviceDenyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceDenyRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceLookupWithBody Look up a device login request
+//
+// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+func (c *Client) PostAuthDeviceLookupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceLookupRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceLookup Look up a device login request
+//
+// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+func (c *Client) PostAuthDeviceLookup(ctx context.Context, body PostAuthDeviceLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceLookupRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceTokenWithBody Poll a device login
+//
+// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+func (c *Client) PostAuthDeviceTokenWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceTokenRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthDeviceToken Poll a device login
+//
+// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+func (c *Client) PostAuthDeviceToken(ctx context.Context, body PostAuthDeviceTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthDeviceTokenRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -3411,7 +4073,7 @@ func (c *Client) PostAuthLogoutAll(ctx context.Context, reqEditors ...RequestEdi
 
 // GetAuthMe Account information
 //
-// Returns the profile and plan limits of the authenticated user.
+// # Returns the profile, plan limits and linked OIDC identities of the authenticated user
 //
 // Corresponds with GET /auth/me (the `GetAuthMe` operationId).
 func (c *Client) GetAuthMe(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -3426,9 +4088,9 @@ func (c *Client) GetAuthMe(ctx context.Context, reqEditors ...RequestEditorFn) (
 	return c.Client.Do(req)
 }
 
-// PatchAuthMeWithBody Update the account display name
+// PatchAuthMeWithBody Update the account display name or username
 //
-// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3445,9 +4107,9 @@ func (c *Client) PatchAuthMeWithBody(ctx context.Context, contentType string, bo
 	return c.Client.Do(req)
 }
 
-// PatchAuthMe Update the account display name
+// PatchAuthMe Update the account display name or username
 //
-// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -3464,9 +4126,246 @@ func (c *Client) PatchAuthMe(ctx context.Context, body PatchAuthMeJSONRequestBod
 	return c.Client.Do(req)
 }
 
-// PostAuthPasswordWithBody Change the account password
+// PostAuthOidcCliConfirmWithBody Approve or cancel a pending CLI login
 //
-// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+func (c *Client) PostAuthOidcCliConfirmWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcCliConfirmRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcCliConfirm Approve or cancel a pending CLI login
+//
+// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+func (c *Client) PostAuthOidcCliConfirm(ctx context.Context, body PostAuthOidcCliConfirmJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcCliConfirmRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcCliConfirmLookupWithBody Describe a pending CLI login
+//
+// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+func (c *Client) PostAuthOidcCliConfirmLookupWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcCliConfirmLookupRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcCliConfirmLookup Describe a pending CLI login
+//
+// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+func (c *Client) PostAuthOidcCliConfirmLookup(ctx context.Context, body PostAuthOidcCliConfirmLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcCliConfirmLookupRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAuthOidcProviders List the OIDC login providers
+//
+// Returns the providers configured on this instance, in configuration order, or an empty list when OIDC is off. The sign-in button links to start_url; the instance must be served on the host of redirect_base_url.
+//
+// Corresponds with GET /auth/oidc/providers (the `GetAuthOidcProviders` operationId).
+func (c *Client) GetAuthOidcProviders(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAuthOidcProvidersRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAuthOidcIDCallback Complete an OIDC flow
+//
+// The provider redirects the browser here. Always clears the state cookie and redirects (302) to a fixed hash route of the SPA (<base>/#<route>), or, for a CLI flow, to /cli/confirm?req=<id> of the SPA (a confirmation step, with the os_oidc_cli_confirm cookie), or to the loopback redirect_uri of the CLI with error and state on failure: /auth/callback after a login (the refresh cookie is set), /settings/security?linked=<id> after a link, ?stepup=ok after a step-up (on /settings/security, or /settings/danger when the step-up started there), /auth/login?error=<code> or ?error=<code> on the settings page of the flow on failure.
+//
+// Corresponds with GET /auth/oidc/{id}/callback (the `GetAuthOidcIDCallback` operationId).
+func (c *Client) GetAuthOidcIDCallback(ctx context.Context, id string, params *GetAuthOidcIDCallbackParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAuthOidcIDCallbackRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAuthOidcIDCliStart Start an OIDC login for the ostra CLI (loopback)
+//
+// RFC 8252 loopback flow with PKCE S256. Validates the request, sets the CLI flow state cookie (os_oidc_cli_state, apart from the browser login cookie) and redirects (302) to the provider; the shared callback then redirects the browser to the SPA confirmation page (/cli/confirm), and only after the user approves there (POST /auth/oidc/cli/confirm) does the browser go to redirect_uri?code=<code>&state=<state>. On failure the callback redirects to redirect_uri?error=<code>&state=<state> (access_denied when the user declined at the provider or cancelled). The code is single use, valid 60 seconds, traded at POST /auth/cli/token. The browser's own session is not touched. An unknown or replayed flow falls back to the SPA login error page.
+//
+// Corresponds with GET /auth/oidc/{id}/cli/start (the `GetAuthOidcIDCliStart` operationId).
+func (c *Client) GetAuthOidcIDCliStart(ctx context.Context, id string, params *GetAuthOidcIDCliStartParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAuthOidcIDCliStartRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAuthOidcIDLinkWithBody Unlink a provider from the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+func (c *Client) DeleteAuthOidcIDLinkWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAuthOidcIDLinkRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// DeleteAuthOidcIDLink Unlink a provider from the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+func (c *Client) DeleteAuthOidcIDLink(ctx context.Context, id string, body DeleteAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAuthOidcIDLinkRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcIDLinkWithBody Start linking a provider to the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+func (c *Client) PostAuthOidcIDLinkWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcIDLinkRequestWithBody(c.Server, id, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcIDLink Start linking a provider to the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+func (c *Client) PostAuthOidcIDLink(ctx context.Context, id string, body PostAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcIDLinkRequest(c.Server, id, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetAuthOidcIDStart Start an OIDC login
+//
+// Sets the flow state cookie and redirects (302) to the provider. Any failure redirects to /auth/login?error=oidc_failed.
+//
+// Corresponds with GET /auth/oidc/{id}/start (the `GetAuthOidcIDStart` operationId).
+func (c *Client) GetAuthOidcIDStart(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAuthOidcIDStartRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthOidcIDStepup Start a step-up with a linked provider
+//
+// For an account without a password: returns the provider URL where the user signs in again. On return, sensitive actions are allowed for 5 minutes on this session. JWT only.
+//
+// Corresponds with POST /auth/oidc/{id}/stepup (the `PostAuthOidcIDStepup` operationId).
+func (c *Client) PostAuthOidcIDStepup(ctx context.Context, id string, params *PostAuthOidcIDStepupParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPostAuthOidcIDStepupRequest(c.Server, id, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// PostAuthPasswordWithBody Change or set the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 //
 // Takes any type of body and a specified content type.
 //
@@ -3483,9 +4382,9 @@ func (c *Client) PostAuthPasswordWithBody(ctx context.Context, contentType strin
 	return c.Client.Do(req)
 }
 
-// PostAuthPassword Change the account password
+// PostAuthPassword Change or set the account password
 //
-// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4504,7 +5403,7 @@ func (c *Client) GetStats(ctx context.Context, params *GetStatsParams, reqEditor
 
 // GetSystemInfo System info
 //
-// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+// Returns the version, the edition (community or saas) and whether plans are enabled to any authenticated account. Instance admins (plan admin) also get the commit, build date, environment, schema migration state and TimescaleDB version.
 //
 // Corresponds with GET /system/info (the `GetSystemInfo` operationId).
 func (c *Client) GetSystemInfo(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4720,7 +5619,7 @@ func (c *Client) GetTenantsIDInvitations(ctx context.Context, id string, reqEdit
 
 // PostTenantsIDInvitationsWithBody Create an invitation
 //
-// Creates a new invitation link. Requires admin or owner role.
+// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4739,7 +5638,7 @@ func (c *Client) PostTenantsIDInvitationsWithBody(ctx context.Context, id string
 
 // PostTenantsIDInvitations Create an invitation
 //
-// Creates a new invitation link. Requires admin or owner role.
+// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5471,6 +6370,233 @@ func NewDeleteAuthAccountRequestWithBody(server string, contentType string, body
 	return req, nil
 }
 
+// NewPostAuthCliTokenRequest calls the generic PostAuthCliToken builder with application/json body
+func NewPostAuthCliTokenRequest(server string, body PostAuthCliTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthCliTokenRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthCliTokenRequestWithBody constructs an http.Request for the PostAuthCliToken method, with any body, and a specified content type
+func NewPostAuthCliTokenRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/cli/token")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthDeviceApproveRequest calls the generic PostAuthDeviceApprove builder with application/json body
+func NewPostAuthDeviceApproveRequest(server string, body PostAuthDeviceApproveJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthDeviceApproveRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthDeviceApproveRequestWithBody constructs an http.Request for the PostAuthDeviceApprove method, with any body, and a specified content type
+func NewPostAuthDeviceApproveRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/device/approve")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthDeviceCodeRequest constructs an http.Request for the PostAuthDeviceCode method
+func NewPostAuthDeviceCodeRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/device/code")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostAuthDeviceDenyRequest calls the generic PostAuthDeviceDeny builder with application/json body
+func NewPostAuthDeviceDenyRequest(server string, body PostAuthDeviceDenyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthDeviceDenyRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthDeviceDenyRequestWithBody constructs an http.Request for the PostAuthDeviceDeny method, with any body, and a specified content type
+func NewPostAuthDeviceDenyRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/device/deny")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthDeviceLookupRequest calls the generic PostAuthDeviceLookup builder with application/json body
+func NewPostAuthDeviceLookupRequest(server string, body PostAuthDeviceLookupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthDeviceLookupRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthDeviceLookupRequestWithBody constructs an http.Request for the PostAuthDeviceLookup method, with any body, and a specified content type
+func NewPostAuthDeviceLookupRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/device/lookup")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthDeviceTokenRequest calls the generic PostAuthDeviceToken builder with application/json body
+func NewPostAuthDeviceTokenRequest(server string, body PostAuthDeviceTokenJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthDeviceTokenRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthDeviceTokenRequestWithBody constructs an http.Request for the PostAuthDeviceToken method, with any body, and a specified content type
+func NewPostAuthDeviceTokenRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/device/token")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPostAuthLoginRequest calls the generic PostAuthLogin builder with application/json body
 func NewPostAuthLoginRequest(server string, body PostAuthLoginJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -5707,6 +6833,468 @@ func NewPatchAuthMeRequestWithBody(server string, contentType string, body io.Re
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthOidcCliConfirmRequest calls the generic PostAuthOidcCliConfirm builder with application/json body
+func NewPostAuthOidcCliConfirmRequest(server string, body PostAuthOidcCliConfirmJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthOidcCliConfirmRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthOidcCliConfirmRequestWithBody constructs an http.Request for the PostAuthOidcCliConfirm method, with any body, and a specified content type
+func NewPostAuthOidcCliConfirmRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/cli/confirm")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthOidcCliConfirmLookupRequest calls the generic PostAuthOidcCliConfirmLookup builder with application/json body
+func NewPostAuthOidcCliConfirmLookupRequest(server string, body PostAuthOidcCliConfirmLookupJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthOidcCliConfirmLookupRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewPostAuthOidcCliConfirmLookupRequestWithBody constructs an http.Request for the PostAuthOidcCliConfirmLookup method, with any body, and a specified content type
+func NewPostAuthOidcCliConfirmLookupRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/cli/confirm/lookup")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAuthOidcProvidersRequest constructs an http.Request for the GetAuthOidcProviders method
+func NewGetAuthOidcProvidersRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/providers")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAuthOidcIDCallbackRequest constructs an http.Request for the GetAuthOidcIDCallback method
+func NewGetAuthOidcIDCallbackRequest(server string, id string, params *GetAuthOidcIDCallbackParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/callback", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.State != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "state", *params.State, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Code != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code", *params.Code, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Error != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "error", *params.Error, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetAuthOidcIDCliStartRequest constructs an http.Request for the GetAuthOidcIDCliStart method
+func NewGetAuthOidcIDCliStartRequest(server string, id string, params *GetAuthOidcIDCliStartParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/cli/start", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "redirect_uri", params.RedirectURI, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code_challenge", params.CodeChallenge, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "code_challenge_method", params.CodeChallengeMethod, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if queryFrag, err := runtime.StyleParamWithOptions("form", true, "state", params.State, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+			return nil, err
+		} else {
+			for _, qp := range strings.Split(queryFrag, "&") {
+				rawQueryFragments = append(rawQueryFragments, qp)
+			}
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteAuthOidcIDLinkRequest calls the generic DeleteAuthOidcIDLink builder with application/json body
+func NewDeleteAuthOidcIDLinkRequest(server string, id string, body DeleteAuthOidcIDLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDeleteAuthOidcIDLinkRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewDeleteAuthOidcIDLinkRequestWithBody constructs an http.Request for the DeleteAuthOidcIDLink method, with any body, and a specified content type
+func NewDeleteAuthOidcIDLinkRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/link", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodDelete, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewPostAuthOidcIDLinkRequest calls the generic PostAuthOidcIDLink builder with application/json body
+func NewPostAuthOidcIDLinkRequest(server string, id string, body PostAuthOidcIDLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPostAuthOidcIDLinkRequestWithBody(server, id, "application/json", bodyReader)
+}
+
+// NewPostAuthOidcIDLinkRequestWithBody constructs an http.Request for the PostAuthOidcIDLink method, with any body, and a specified content type
+func NewPostAuthOidcIDLinkRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/link", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewGetAuthOidcIDStartRequest constructs an http.Request for the GetAuthOidcIDStart method
+func NewGetAuthOidcIDStartRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/start", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewPostAuthOidcIDStepupRequest constructs an http.Request for the PostAuthOidcIDStepup method
+func NewPostAuthOidcIDStepupRequest(server string, id string, params *PostAuthOidcIDStepupParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/auth/oidc/%s/stepup", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Return != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "return", *params.Return, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -10332,7 +11920,7 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAuthAccountWithBodyWithResponse Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10341,12 +11929,111 @@ type ClientWithResponsesInterface interface {
 
 	// DeleteAuthAccountWithResponse Delete the authenticated account
 	//
-	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+	// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with DELETE /auth/account (the `DeleteAuthAccount` operationId).
 	DeleteAuthAccountWithResponse(ctx context.Context, body DeleteAuthAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAuthAccountResponse, error)
+
+	// PostAuthCliTokenWithBodyWithResponse Trade a CLI login code for a session
+	//
+	// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+	PostAuthCliTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthCliTokenResponse, error)
+
+	// PostAuthCliTokenWithResponse Trade a CLI login code for a session
+	//
+	// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+	PostAuthCliTokenWithResponse(ctx context.Context, body PostAuthCliTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthCliTokenResponse, error)
+
+	// PostAuthDeviceApproveWithBodyWithResponse Approve a device login
+	//
+	// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+	PostAuthDeviceApproveWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceApproveResponse, error)
+
+	// PostAuthDeviceApproveWithResponse Approve a device login
+	//
+	// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+	PostAuthDeviceApproveWithResponse(ctx context.Context, body PostAuthDeviceApproveJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceApproveResponse, error)
+
+	// PostAuthDeviceCodeWithResponse Start a device login
+	//
+	// The CLI gets a device code to poll with and a user code the person confirms in the web app at verification_uri by pasting it (no link carries the code). 404 device_flow_disabled when the instance has no public base URL or no Redis.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/code (the `PostAuthDeviceCode` operationId).
+	PostAuthDeviceCodeWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthDeviceCodeResponse, error)
+
+	// PostAuthDeviceDenyWithBodyWithResponse Deny a device login
+	//
+	// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+	PostAuthDeviceDenyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceDenyResponse, error)
+
+	// PostAuthDeviceDenyWithResponse Deny a device login
+	//
+	// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+	PostAuthDeviceDenyWithResponse(ctx context.Context, body PostAuthDeviceDenyJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceDenyResponse, error)
+
+	// PostAuthDeviceLookupWithBodyWithResponse Look up a device login request
+	//
+	// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+	PostAuthDeviceLookupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceLookupResponse, error)
+
+	// PostAuthDeviceLookupWithResponse Look up a device login request
+	//
+	// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+	PostAuthDeviceLookupWithResponse(ctx context.Context, body PostAuthDeviceLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceLookupResponse, error)
+
+	// PostAuthDeviceTokenWithBodyWithResponse Poll a device login
+	//
+	// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+	PostAuthDeviceTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceTokenResponse, error)
+
+	// PostAuthDeviceTokenWithResponse Poll a device login
+	//
+	// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+	PostAuthDeviceTokenWithResponse(ctx context.Context, body PostAuthDeviceTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceTokenResponse, error)
 
 	// PostAuthLoginWithBodyWithResponse Log in with username or email and password
 	//
@@ -10404,43 +12091,160 @@ type ClientWithResponsesInterface interface {
 
 	// GetAuthMeWithResponse Account information
 	//
-	// Returns the profile and plan limits of the authenticated user.
+	// Returns the profile, plan limits and linked OIDC identities of the authenticated user
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with GET /auth/me (the `GetAuthMe` operationId).
 	GetAuthMeWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthMeResponse, error)
 
-	// PatchAuthMeWithBodyWithResponse Update the account display name
+	// PatchAuthMeWithBodyWithResponse Update the account display name or username
 	//
-	// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+	// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMeWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PatchAuthMeResponse, error)
 
-	// PatchAuthMeWithResponse Update the account display name
+	// PatchAuthMeWithResponse Update the account display name or username
 	//
-	// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+	// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with PATCH /auth/me (the `PatchAuthMe` operationId).
 	PatchAuthMeWithResponse(ctx context.Context, body PatchAuthMeJSONRequestBody, reqEditors ...RequestEditorFn) (*PatchAuthMeResponse, error)
 
-	// PostAuthPasswordWithBodyWithResponse Change the account password
+	// PostAuthOidcCliConfirmWithBodyWithResponse Approve or cancel a pending CLI login
 	//
-	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+	PostAuthOidcCliConfirmWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmResponse, error)
+
+	// PostAuthOidcCliConfirmWithResponse Approve or cancel a pending CLI login
+	//
+	// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+	PostAuthOidcCliConfirmWithResponse(ctx context.Context, body PostAuthOidcCliConfirmJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmResponse, error)
+
+	// PostAuthOidcCliConfirmLookupWithBodyWithResponse Describe a pending CLI login
+	//
+	// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+	PostAuthOidcCliConfirmLookupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmLookupResponse, error)
+
+	// PostAuthOidcCliConfirmLookupWithResponse Describe a pending CLI login
+	//
+	// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+	PostAuthOidcCliConfirmLookupWithResponse(ctx context.Context, body PostAuthOidcCliConfirmLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmLookupResponse, error)
+
+	// GetAuthOidcProvidersWithResponse List the OIDC login providers
+	//
+	// Returns the providers configured on this instance, in configuration order, or an empty list when OIDC is off. The sign-in button links to start_url; the instance must be served on the host of redirect_base_url.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /auth/oidc/providers (the `GetAuthOidcProviders` operationId).
+	GetAuthOidcProvidersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthOidcProvidersResponse, error)
+
+	// GetAuthOidcIDCallbackWithResponse Complete an OIDC flow
+	//
+	// The provider redirects the browser here. Always clears the state cookie and redirects (302) to a fixed hash route of the SPA (<base>/#<route>), or, for a CLI flow, to /cli/confirm?req=<id> of the SPA (a confirmation step, with the os_oidc_cli_confirm cookie), or to the loopback redirect_uri of the CLI with error and state on failure: /auth/callback after a login (the refresh cookie is set), /settings/security?linked=<id> after a link, ?stepup=ok after a step-up (on /settings/security, or /settings/danger when the step-up started there), /auth/login?error=<code> or ?error=<code> on the settings page of the flow on failure.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /auth/oidc/{id}/callback (the `GetAuthOidcIDCallback` operationId).
+	GetAuthOidcIDCallbackWithResponse(ctx context.Context, id string, params *GetAuthOidcIDCallbackParams, reqEditors ...RequestEditorFn) (*GetAuthOidcIDCallbackResponse, error)
+
+	// GetAuthOidcIDCliStartWithResponse Start an OIDC login for the ostra CLI (loopback)
+	//
+	// RFC 8252 loopback flow with PKCE S256. Validates the request, sets the CLI flow state cookie (os_oidc_cli_state, apart from the browser login cookie) and redirects (302) to the provider; the shared callback then redirects the browser to the SPA confirmation page (/cli/confirm), and only after the user approves there (POST /auth/oidc/cli/confirm) does the browser go to redirect_uri?code=<code>&state=<state>. On failure the callback redirects to redirect_uri?error=<code>&state=<state> (access_denied when the user declined at the provider or cancelled). The code is single use, valid 60 seconds, traded at POST /auth/cli/token. The browser's own session is not touched. An unknown or replayed flow falls back to the SPA login error page.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /auth/oidc/{id}/cli/start (the `GetAuthOidcIDCliStart` operationId).
+	GetAuthOidcIDCliStartWithResponse(ctx context.Context, id string, params *GetAuthOidcIDCliStartParams, reqEditors ...RequestEditorFn) (*GetAuthOidcIDCliStartResponse, error)
+
+	// DeleteAuthOidcIDLinkWithBodyWithResponse Unlink a provider from the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+	DeleteAuthOidcIDLinkWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAuthOidcIDLinkResponse, error)
+
+	// DeleteAuthOidcIDLinkWithResponse Unlink a provider from the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+	DeleteAuthOidcIDLinkWithResponse(ctx context.Context, id string, body DeleteAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAuthOidcIDLinkResponse, error)
+
+	// PostAuthOidcIDLinkWithBodyWithResponse Start linking a provider to the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+	PostAuthOidcIDLinkWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcIDLinkResponse, error)
+
+	// PostAuthOidcIDLinkWithResponse Start linking a provider to the account
+	//
+	// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+	PostAuthOidcIDLinkWithResponse(ctx context.Context, id string, body PostAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcIDLinkResponse, error)
+
+	// GetAuthOidcIDStartWithResponse Start an OIDC login
+	//
+	// Sets the flow state cookie and redirects (302) to the provider. Any failure redirects to /auth/login?error=oidc_failed.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /auth/oidc/{id}/start (the `GetAuthOidcIDStart` operationId).
+	GetAuthOidcIDStartWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAuthOidcIDStartResponse, error)
+
+	// PostAuthOidcIDStepupWithResponse Start a step-up with a linked provider
+	//
+	// For an account without a password: returns the provider URL where the user signs in again. On return, sensitive actions are allowed for 5 minutes on this session. JWT only.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /auth/oidc/{id}/stepup (the `PostAuthOidcIDStepup` operationId).
+	PostAuthOidcIDStepupWithResponse(ctx context.Context, id string, params *PostAuthOidcIDStepupParams, reqEditors ...RequestEditorFn) (*PostAuthOidcIDStepupResponse, error)
+
+	// PostAuthPasswordWithBodyWithResponse Change or set the account password
+	//
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
 	// Corresponds with POST /auth/password (the `PostAuthPassword` operationId).
 	PostAuthPasswordWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthPasswordResponse, error)
 
-	// PostAuthPasswordWithResponse Change the account password
+	// PostAuthPasswordWithResponse Change or set the account password
 	//
-	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+	// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -10953,7 +12757,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetSystemInfoWithResponse System info
 	//
-	// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+	// Returns the version, the edition (community or saas) and whether plans are enabled to any authenticated account. Instance admins (plan admin) also get the commit, build date, environment, schema migration state and TimescaleDB version.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -11061,7 +12865,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostTenantsIDInvitationsWithBodyWithResponse Create an invitation
 	//
-	// Creates a new invitation link. Requires admin or owner role.
+	// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11070,7 +12874,7 @@ type ClientWithResponsesInterface interface {
 
 	// PostTenantsIDInvitationsWithResponse Create an invitation
 	//
-	// Creates a new invitation link. Requires admin or owner role.
+	// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -11474,6 +13278,8 @@ type DeleteAuthAccountResponse struct {
 	JSON409 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
 }
 
 // GetJSON202 returns the response for an HTTP 202 `application/json` response
@@ -11511,6 +13317,11 @@ func (r DeleteAuthAccountResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
 }
 
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAuthAccountResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
 // GetBody returns the raw response body bytes
 func (r DeleteAuthAccountResponse) GetBody() []byte {
 	return r.Body
@@ -11534,6 +13345,427 @@ func (r DeleteAuthAccountResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r DeleteAuthAccountResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthCliTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoLoginResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthCliTokenResponse) GetJSON200() *DtoLoginResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthCliTokenResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthCliTokenResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PostAuthCliTokenResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthCliTokenResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthCliTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthCliTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthCliTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthCliTokenResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthDeviceApproveResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthDeviceApproveResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthDeviceApproveResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthDeviceApproveResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthDeviceApproveResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthDeviceApproveResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthDeviceCodeResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoDeviceCodeResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthDeviceCodeResponse) GetJSON200() *DtoDeviceCodeResponse {
+	return r.JSON200
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthDeviceCodeResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostAuthDeviceCodeResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthDeviceCodeResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthDeviceCodeResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthDeviceCodeResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthDeviceCodeResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthDeviceCodeResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthDeviceDenyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthDeviceDenyResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthDeviceDenyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthDeviceDenyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthDeviceDenyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthDeviceDenyResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthDeviceLookupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoDeviceLookupResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON200() *DtoDeviceLookupResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthDeviceLookupResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthDeviceLookupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthDeviceLookupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthDeviceLookupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthDeviceLookupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthDeviceTokenResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoLoginResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthDeviceTokenResponse) GetJSON200() *DtoLoginResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthDeviceTokenResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthDeviceTokenResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthDeviceTokenResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthDeviceTokenResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthDeviceTokenResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthDeviceTokenResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthDeviceTokenResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -11854,6 +14086,10 @@ type PatchAuthMeResponse struct {
 	JSON401 *DtoErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *DtoErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *DtoErrorResponse
 }
@@ -11876,6 +14112,16 @@ func (r PatchAuthMeResponse) GetJSON401() *DtoErrorResponse {
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
 func (r PatchAuthMeResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PatchAuthMeResponse) GetJSON409() *DtoErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r PatchAuthMeResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
 }
 
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
@@ -11912,6 +14158,571 @@ func (r PatchAuthMeResponse) ContentType() string {
 	return ""
 }
 
+type PostAuthOidcCliConfirmResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoCLIConfirmResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthOidcCliConfirmResponse) GetJSON200() *DtoCLIConfirmResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthOidcCliConfirmResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthOidcCliConfirmResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PostAuthOidcCliConfirmResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthOidcCliConfirmResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthOidcCliConfirmResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthOidcCliConfirmResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthOidcCliConfirmResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthOidcCliConfirmResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthOidcCliConfirmLookupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoCLIConfirmLookupResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthOidcCliConfirmLookupResponse) GetJSON200() *DtoCLIConfirmLookupResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthOidcCliConfirmLookupResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthOidcCliConfirmLookupResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthOidcCliConfirmLookupResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthOidcCliConfirmLookupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthOidcCliConfirmLookupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthOidcCliConfirmLookupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthOidcCliConfirmLookupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAuthOidcProvidersResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]DtoOIDCProviderResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetAuthOidcProvidersResponse) GetJSON200() *[]DtoOIDCProviderResponse {
+	return r.JSON200
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAuthOidcProvidersResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAuthOidcProvidersResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAuthOidcProvidersResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAuthOidcProvidersResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAuthOidcIDCallbackResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAuthOidcIDCallbackResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAuthOidcIDCallbackResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAuthOidcIDCallbackResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAuthOidcIDCallbackResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAuthOidcIDCallbackResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAuthOidcIDCliStartResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetAuthOidcIDCliStartResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAuthOidcIDCliStartResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAuthOidcIDCliStartResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAuthOidcIDCliStartResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAuthOidcIDCliStartResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAuthOidcIDCliStartResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type DeleteAuthOidcIDLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON409() *DtoErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r DeleteAuthOidcIDLinkResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r DeleteAuthOidcIDLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAuthOidcIDLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAuthOidcIDLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r DeleteAuthOidcIDLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthOidcIDLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoAuthorizationURLResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON200() *DtoAuthorizationURLResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON502() *DtoErrorResponse {
+	return r.JSON502
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthOidcIDLinkResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthOidcIDLinkResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthOidcIDLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthOidcIDLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthOidcIDLinkResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetAuthOidcIDStartResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetAuthOidcIDStartResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetBody returns the raw response body bytes
+func (r GetAuthOidcIDStartResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAuthOidcIDStartResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAuthOidcIDStartResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetAuthOidcIDStartResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type PostAuthOidcIDStepupResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoAuthorizationURLResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON502 the response for an HTTP 502 `application/json` response
+	JSON502 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON200() *DtoAuthorizationURLResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON401() *DtoErrorResponse {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON409() *DtoErrorResponse {
+	return r.JSON409
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON502 returns the response for an HTTP 502 `application/json` response
+func (r PostAuthOidcIDStepupResponse) GetJSON502() *DtoErrorResponse {
+	return r.JSON502
+}
+
+// GetBody returns the raw response body bytes
+func (r PostAuthOidcIDStepupResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r PostAuthOidcIDStepupResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PostAuthOidcIDStepupResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r PostAuthOidcIDStepupResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type PostAuthPasswordResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -11925,8 +14736,12 @@ type PostAuthPasswordResponse struct {
 	JSON403 *DtoErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *DtoErrorResponse
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
 	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
 }
 
 // GetJSON200 returns the response for an HTTP 200 `application/json` response
@@ -11954,9 +14769,19 @@ func (r PostAuthPasswordResponse) GetJSON404() *DtoErrorResponse {
 	return r.JSON404
 }
 
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON409() *DtoErrorResponse {
+	return r.JSON409
+}
+
 // GetJSON500 returns the response for an HTTP 500 `application/json` response
 func (r PostAuthPasswordResponse) GetJSON500() *DtoErrorResponse {
 	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r PostAuthPasswordResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
 }
 
 // GetBody returns the raw response body bytes
@@ -17523,7 +20348,7 @@ func (c *ClientWithResponses) GetAccountUsageWithResponse(ctx context.Context, r
 
 // DeleteAuthAccountWithBodyWithResponse Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17538,7 +20363,7 @@ func (c *ClientWithResponses) DeleteAuthAccountWithBodyWithResponse(ctx context.
 
 // DeleteAuthAccountWithResponse Delete the authenticated account
 //
-// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password (or confirm_username for passwordless SSO accounts) as identity confirmation. Irreversible.
+// Permanently deletes the account and all its data (triggers, events, groups, API keys, sessions). Access is cut immediately (sessions, API keys and JWTs revoked), data erasure continues in the background. Requires the current password as identity confirmation. An account without a password (SSO-only) needs a recent step-up with its identity provider instead, plus confirm_username as a typo guard. Irreversible.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17549,6 +20374,171 @@ func (c *ClientWithResponses) DeleteAuthAccountWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseDeleteAuthAccountResponse(rsp)
+}
+
+// PostAuthCliTokenWithBodyWithResponse Trade a CLI login code for a session
+//
+// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+func (c *ClientWithResponses) PostAuthCliTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthCliTokenResponse, error) {
+	rsp, err := c.PostAuthCliTokenWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthCliTokenResponse(rsp)
+}
+
+// PostAuthCliTokenWithResponse Trade a CLI login code for a session
+//
+// Ends the ostra CLI loopback SSO flow: returns the same tokens as POST /auth/login. The code is single use and valid 60 seconds; code_verifier must match the code_challenge of the start request and redirect_uri must be the same. No cookie is set.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/cli/token (the `PostAuthCliToken` operationId).
+func (c *ClientWithResponses) PostAuthCliTokenWithResponse(ctx context.Context, body PostAuthCliTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthCliTokenResponse, error) {
+	rsp, err := c.PostAuthCliToken(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthCliTokenResponse(rsp)
+}
+
+// PostAuthDeviceApproveWithBodyWithResponse Approve a device login
+//
+// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+func (c *ClientWithResponses) PostAuthDeviceApproveWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceApproveResponse, error) {
+	rsp, err := c.PostAuthDeviceApproveWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceApproveResponse(rsp)
+}
+
+// PostAuthDeviceApproveWithResponse Approve a device login
+//
+// The CLI that showed the user code gets a session of this account at its next poll. Needs the refresh cookie of the session the access token belongs to, so a stolen access token is not enough. A pending-deletion account is refused. JWT only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/approve (the `PostAuthDeviceApprove` operationId).
+func (c *ClientWithResponses) PostAuthDeviceApproveWithResponse(ctx context.Context, body PostAuthDeviceApproveJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceApproveResponse, error) {
+	rsp, err := c.PostAuthDeviceApprove(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceApproveResponse(rsp)
+}
+
+// PostAuthDeviceCodeWithResponse Start a device login
+//
+// The CLI gets a device code to poll with and a user code the person confirms in the web app at verification_uri by pasting it (no link carries the code). 404 device_flow_disabled when the instance has no public base URL or no Redis.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/code (the `PostAuthDeviceCode` operationId).
+func (c *ClientWithResponses) PostAuthDeviceCodeWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PostAuthDeviceCodeResponse, error) {
+	rsp, err := c.PostAuthDeviceCode(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceCodeResponse(rsp)
+}
+
+// PostAuthDeviceDenyWithBodyWithResponse Deny a device login
+//
+// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+func (c *ClientWithResponses) PostAuthDeviceDenyWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceDenyResponse, error) {
+	rsp, err := c.PostAuthDeviceDenyWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceDenyResponse(rsp)
+}
+
+// PostAuthDeviceDenyWithResponse Deny a device login
+//
+// The CLI gets access_denied at its next poll. Same guards as approve. JWT only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/deny (the `PostAuthDeviceDeny` operationId).
+func (c *ClientWithResponses) PostAuthDeviceDenyWithResponse(ctx context.Context, body PostAuthDeviceDenyJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceDenyResponse, error) {
+	rsp, err := c.PostAuthDeviceDeny(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceDenyResponse(rsp)
+}
+
+// PostAuthDeviceLookupWithBodyWithResponse Look up a device login request
+//
+// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+func (c *ClientWithResponses) PostAuthDeviceLookupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceLookupResponse, error) {
+	rsp, err := c.PostAuthDeviceLookupWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceLookupResponse(rsp)
+}
+
+// PostAuthDeviceLookupWithResponse Look up a device login request
+//
+// Shows who asked for a user code: the client, its IP and user agent, and when. Also returns the viewer's own IP to compare. 404 device_code_not_found for an unknown, expired, malformed or decided code. Counts against a per-account and per-IP budget. JWT only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/lookup (the `PostAuthDeviceLookup` operationId).
+func (c *ClientWithResponses) PostAuthDeviceLookupWithResponse(ctx context.Context, body PostAuthDeviceLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceLookupResponse, error) {
+	rsp, err := c.PostAuthDeviceLookup(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceLookupResponse(rsp)
+}
+
+// PostAuthDeviceTokenWithBodyWithResponse Poll a device login
+//
+// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+func (c *ClientWithResponses) PostAuthDeviceTokenWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthDeviceTokenResponse, error) {
+	rsp, err := c.PostAuthDeviceTokenWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceTokenResponse(rsp)
+}
+
+// PostAuthDeviceTokenWithResponse Poll a device login
+//
+// Returns the session once the request is approved, the same tokens as a login (no cookie is set). Until then 400 with error authorization_pending, slow_down (polled faster than the interval, add 5 s), expired_token (unknown, expired or already collected) or access_denied.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/device/token (the `PostAuthDeviceToken` operationId).
+func (c *ClientWithResponses) PostAuthDeviceTokenWithResponse(ctx context.Context, body PostAuthDeviceTokenJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthDeviceTokenResponse, error) {
+	rsp, err := c.PostAuthDeviceToken(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthDeviceTokenResponse(rsp)
 }
 
 // PostAuthLoginWithBodyWithResponse Log in with username or email and password
@@ -17643,7 +20633,7 @@ func (c *ClientWithResponses) PostAuthLogoutAllWithResponse(ctx context.Context,
 
 // GetAuthMeWithResponse Account information
 //
-// Returns the profile and plan limits of the authenticated user.
+// # Returns the profile, plan limits and linked OIDC identities of the authenticated user
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -17656,9 +20646,9 @@ func (c *ClientWithResponses) GetAuthMeWithResponse(ctx context.Context, reqEdit
 	return ParseGetAuthMeResponse(rsp)
 }
 
-// PatchAuthMeWithBodyWithResponse Update the account display name
+// PatchAuthMeWithBodyWithResponse Update the account display name or username
 //
-// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17671,9 +20661,9 @@ func (c *ClientWithResponses) PatchAuthMeWithBodyWithResponse(ctx context.Contex
 	return ParsePatchAuthMeResponse(rsp)
 }
 
-// PatchAuthMeWithResponse Update the account display name
+// PatchAuthMeWithResponse Update the account display name or username
 //
-// Sets or clears the optional display name shown to the members of the tenants the account shares and to the people it invites. display_name: an empty string clears it; absent or null is refused. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. JWT only.
+// display_name: an empty string clears it; absent or null leaves it unchanged. A name is trimmed, at most 20 characters, letters, digits, space, - _ and . only. Not unique. username: renames the account (3 to 32 characters from a-z 0-9 . _ -, case-insensitive, unique), 5 renames per hour. At least one of the two is required. JWT only.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17686,9 +20676,204 @@ func (c *ClientWithResponses) PatchAuthMeWithResponse(ctx context.Context, body 
 	return ParsePatchAuthMeResponse(rsp)
 }
 
-// PostAuthPasswordWithBodyWithResponse Change the account password
+// PostAuthOidcCliConfirmWithBodyWithResponse Approve or cancel a pending CLI login
 //
-// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+func (c *ClientWithResponses) PostAuthOidcCliConfirmWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmResponse, error) {
+	rsp, err := c.PostAuthOidcCliConfirmWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcCliConfirmResponse(rsp)
+}
+
+// PostAuthOidcCliConfirmWithResponse Approve or cancel a pending CLI login
+//
+// Settles the confirmation of a CLI flow, once. Needs the os_oidc_cli_confirm cookie. On approve the one-time code is created and redirect is <loopback>?code=<code>&state=<state>; on cancel it is <loopback>?error=access_denied&state=<state>. The SPA navigates to it. Clears the cookie.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/cli/confirm (the `PostAuthOidcCliConfirm` operationId).
+func (c *ClientWithResponses) PostAuthOidcCliConfirmWithResponse(ctx context.Context, body PostAuthOidcCliConfirmJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmResponse, error) {
+	rsp, err := c.PostAuthOidcCliConfirm(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcCliConfirmResponse(rsp)
+}
+
+// PostAuthOidcCliConfirmLookupWithBodyWithResponse Describe a pending CLI login
+//
+// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+func (c *ClientWithResponses) PostAuthOidcCliConfirmLookupWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmLookupResponse, error) {
+	rsp, err := c.PostAuthOidcCliConfirmLookupWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcCliConfirmLookupResponse(rsp)
+}
+
+// PostAuthOidcCliConfirmLookupWithResponse Describe a pending CLI login
+//
+// For the confirmation page the SPA shows after the provider login of a CLI flow. Needs the os_oidc_cli_confirm cookie set by the callback in the browser that ran the login; no JWT, that browser has no session. Consumes nothing.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/cli/confirm/lookup (the `PostAuthOidcCliConfirmLookup` operationId).
+func (c *ClientWithResponses) PostAuthOidcCliConfirmLookupWithResponse(ctx context.Context, body PostAuthOidcCliConfirmLookupJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcCliConfirmLookupResponse, error) {
+	rsp, err := c.PostAuthOidcCliConfirmLookup(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcCliConfirmLookupResponse(rsp)
+}
+
+// GetAuthOidcProvidersWithResponse List the OIDC login providers
+//
+// Returns the providers configured on this instance, in configuration order, or an empty list when OIDC is off. The sign-in button links to start_url; the instance must be served on the host of redirect_base_url.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /auth/oidc/providers (the `GetAuthOidcProviders` operationId).
+func (c *ClientWithResponses) GetAuthOidcProvidersWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetAuthOidcProvidersResponse, error) {
+	rsp, err := c.GetAuthOidcProviders(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAuthOidcProvidersResponse(rsp)
+}
+
+// GetAuthOidcIDCallbackWithResponse Complete an OIDC flow
+//
+// The provider redirects the browser here. Always clears the state cookie and redirects (302) to a fixed hash route of the SPA (<base>/#<route>), or, for a CLI flow, to /cli/confirm?req=<id> of the SPA (a confirmation step, with the os_oidc_cli_confirm cookie), or to the loopback redirect_uri of the CLI with error and state on failure: /auth/callback after a login (the refresh cookie is set), /settings/security?linked=<id> after a link, ?stepup=ok after a step-up (on /settings/security, or /settings/danger when the step-up started there), /auth/login?error=<code> or ?error=<code> on the settings page of the flow on failure.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /auth/oidc/{id}/callback (the `GetAuthOidcIDCallback` operationId).
+func (c *ClientWithResponses) GetAuthOidcIDCallbackWithResponse(ctx context.Context, id string, params *GetAuthOidcIDCallbackParams, reqEditors ...RequestEditorFn) (*GetAuthOidcIDCallbackResponse, error) {
+	rsp, err := c.GetAuthOidcIDCallback(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAuthOidcIDCallbackResponse(rsp)
+}
+
+// GetAuthOidcIDCliStartWithResponse Start an OIDC login for the ostra CLI (loopback)
+//
+// RFC 8252 loopback flow with PKCE S256. Validates the request, sets the CLI flow state cookie (os_oidc_cli_state, apart from the browser login cookie) and redirects (302) to the provider; the shared callback then redirects the browser to the SPA confirmation page (/cli/confirm), and only after the user approves there (POST /auth/oidc/cli/confirm) does the browser go to redirect_uri?code=<code>&state=<state>. On failure the callback redirects to redirect_uri?error=<code>&state=<state> (access_denied when the user declined at the provider or cancelled). The code is single use, valid 60 seconds, traded at POST /auth/cli/token. The browser's own session is not touched. An unknown or replayed flow falls back to the SPA login error page.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /auth/oidc/{id}/cli/start (the `GetAuthOidcIDCliStart` operationId).
+func (c *ClientWithResponses) GetAuthOidcIDCliStartWithResponse(ctx context.Context, id string, params *GetAuthOidcIDCliStartParams, reqEditors ...RequestEditorFn) (*GetAuthOidcIDCliStartResponse, error) {
+	rsp, err := c.GetAuthOidcIDCliStart(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAuthOidcIDCliStartResponse(rsp)
+}
+
+// DeleteAuthOidcIDLinkWithBodyWithResponse Unlink a provider from the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+func (c *ClientWithResponses) DeleteAuthOidcIDLinkWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DeleteAuthOidcIDLinkResponse, error) {
+	rsp, err := c.DeleteAuthOidcIDLinkWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAuthOidcIDLinkResponse(rsp)
+}
+
+// DeleteAuthOidcIDLinkWithResponse Unlink a provider from the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up. An account without a password keeps at least one linked, configured provider (409 last_login_method). SSO-only accounts send an empty object. JWT only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with DELETE /auth/oidc/{id}/link (the `DeleteAuthOidcIDLink` operationId).
+func (c *ClientWithResponses) DeleteAuthOidcIDLinkWithResponse(ctx context.Context, id string, body DeleteAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*DeleteAuthOidcIDLinkResponse, error) {
+	rsp, err := c.DeleteAuthOidcIDLink(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAuthOidcIDLinkResponse(rsp)
+}
+
+// PostAuthOidcIDLinkWithBodyWithResponse Start linking a provider to the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+func (c *ClientWithResponses) PostAuthOidcIDLinkWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PostAuthOidcIDLinkResponse, error) {
+	rsp, err := c.PostAuthOidcIDLinkWithBody(ctx, id, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcIDLinkResponse(rsp)
+}
+
+// PostAuthOidcIDLinkWithResponse Start linking a provider to the account
+//
+// Confirms with the password (accounts that have one) or a recent step-up, then returns the provider URL. On return the identity is linked and the browser lands on /settings/security?linked=<id>. SSO-only accounts send an empty object. JWT only.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/{id}/link (the `PostAuthOidcIDLink` operationId).
+func (c *ClientWithResponses) PostAuthOidcIDLinkWithResponse(ctx context.Context, id string, body PostAuthOidcIDLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*PostAuthOidcIDLinkResponse, error) {
+	rsp, err := c.PostAuthOidcIDLink(ctx, id, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcIDLinkResponse(rsp)
+}
+
+// GetAuthOidcIDStartWithResponse Start an OIDC login
+//
+// Sets the flow state cookie and redirects (302) to the provider. Any failure redirects to /auth/login?error=oidc_failed.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /auth/oidc/{id}/start (the `GetAuthOidcIDStart` operationId).
+func (c *ClientWithResponses) GetAuthOidcIDStartWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetAuthOidcIDStartResponse, error) {
+	rsp, err := c.GetAuthOidcIDStart(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAuthOidcIDStartResponse(rsp)
+}
+
+// PostAuthOidcIDStepupWithResponse Start a step-up with a linked provider
+//
+// For an account without a password: returns the provider URL where the user signs in again. On return, sensitive actions are allowed for 5 minutes on this session. JWT only.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /auth/oidc/{id}/stepup (the `PostAuthOidcIDStepup` operationId).
+func (c *ClientWithResponses) PostAuthOidcIDStepupWithResponse(ctx context.Context, id string, params *PostAuthOidcIDStepupParams, reqEditors ...RequestEditorFn) (*PostAuthOidcIDStepupResponse, error) {
+	rsp, err := c.PostAuthOidcIDStepup(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePostAuthOidcIDStepupResponse(rsp)
+}
+
+// PostAuthPasswordWithBodyWithResponse Change or set the account password
+//
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -17701,9 +20886,9 @@ func (c *ClientWithResponses) PostAuthPasswordWithBodyWithResponse(ctx context.C
 	return ParsePostAuthPasswordResponse(rsp)
 }
 
-// PostAuthPasswordWithResponse Change the account password
+// PostAuthPasswordWithResponse Change or set the account password
 //
-// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. JWT only: API keys are rejected with 403.
+// Verifies the current password, sets a new password, and revokes all refresh tokens and active sessions. An account without a password (SSO-only) sets its first one without current_password, after a recent step-up with its identity provider (403 stepup_required otherwise). JWT only: API keys are rejected with 403.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18558,7 +21743,7 @@ func (c *ClientWithResponses) GetStatsWithResponse(ctx context.Context, params *
 
 // GetSystemInfoWithResponse System info
 //
-// Returns the build identity (version, commit, build date), the environment, the edition (community or saas) and whether plans are enabled, the schema migration state and the TimescaleDB version. Available to any authenticated account.
+// Returns the version, the edition (community or saas) and whether plans are enabled to any authenticated account. Instance admins (plan admin) also get the commit, build date, environment, schema migration state and TimescaleDB version.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -18738,7 +21923,7 @@ func (c *ClientWithResponses) GetTenantsIDInvitationsWithResponse(ctx context.Co
 
 // PostTenantsIDInvitationsWithBodyWithResponse Create an invitation
 //
-// Creates a new invitation link. Requires admin or owner role.
+// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -18753,7 +21938,7 @@ func (c *ClientWithResponses) PostTenantsIDInvitationsWithBodyWithResponse(ctx c
 
 // PostTenantsIDInvitationsWithResponse Create an invitation
 //
-// Creates a new invitation link. Requires admin or owner role.
+// Creates a new invitation link. Requires admin or owner role. The expires_in field is in hours (1 to 720, default 168), not seconds.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -19409,6 +22594,350 @@ func ParseDeleteAuthAccountResponse(rsp *http.Response) (*DeleteAuthAccountRespo
 		}
 		response.JSON500 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthCliTokenResponse parses an HTTP response from a PostAuthCliTokenWithResponse call
+func ParsePostAuthCliTokenResponse(rsp *http.Response) (*PostAuthCliTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthCliTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoLoginResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthDeviceApproveResponse parses an HTTP response from a PostAuthDeviceApproveWithResponse call
+func ParsePostAuthDeviceApproveResponse(rsp *http.Response) (*PostAuthDeviceApproveResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthDeviceApproveResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthDeviceCodeResponse parses an HTTP response from a PostAuthDeviceCodeWithResponse call
+func ParsePostAuthDeviceCodeResponse(rsp *http.Response) (*PostAuthDeviceCodeResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthDeviceCodeResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoDeviceCodeResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthDeviceDenyResponse parses an HTTP response from a PostAuthDeviceDenyWithResponse call
+func ParsePostAuthDeviceDenyResponse(rsp *http.Response) (*PostAuthDeviceDenyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthDeviceDenyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthDeviceLookupResponse parses an HTTP response from a PostAuthDeviceLookupWithResponse call
+func ParsePostAuthDeviceLookupResponse(rsp *http.Response) (*PostAuthDeviceLookupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthDeviceLookupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoDeviceLookupResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthDeviceTokenResponse parses an HTTP response from a PostAuthDeviceTokenWithResponse call
+func ParsePostAuthDeviceTokenResponse(rsp *http.Response) (*PostAuthDeviceTokenResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthDeviceTokenResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoLoginResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -19684,12 +23213,468 @@ func ParsePatchAuthMeResponse(rsp *http.Response) (*PatchAuthMeResponse, error) 
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest DtoErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthOidcCliConfirmResponse parses an HTTP response from a PostAuthOidcCliConfirmWithResponse call
+func ParsePostAuthOidcCliConfirmResponse(rsp *http.Response) (*PostAuthOidcCliConfirmResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthOidcCliConfirmResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoCLIConfirmResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthOidcCliConfirmLookupResponse parses an HTTP response from a PostAuthOidcCliConfirmLookupWithResponse call
+func ParsePostAuthOidcCliConfirmLookupResponse(rsp *http.Response) (*PostAuthOidcCliConfirmLookupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthOidcCliConfirmLookupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoCLIConfirmLookupResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAuthOidcProvidersResponse parses an HTTP response from a GetAuthOidcProvidersWithResponse call
+func ParseGetAuthOidcProvidersResponse(rsp *http.Response) (*GetAuthOidcProvidersResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAuthOidcProvidersResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []DtoOIDCProviderResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAuthOidcIDCallbackResponse parses an HTTP response from a GetAuthOidcIDCallbackWithResponse call
+func ParseGetAuthOidcIDCallbackResponse(rsp *http.Response) (*GetAuthOidcIDCallbackResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAuthOidcIDCallbackResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 302:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAuthOidcIDCliStartResponse parses an HTTP response from a GetAuthOidcIDCliStartWithResponse call
+func ParseGetAuthOidcIDCliStartResponse(rsp *http.Response) (*GetAuthOidcIDCliStartResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAuthOidcIDCliStartResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 302:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAuthOidcIDLinkResponse parses an HTTP response from a DeleteAuthOidcIDLinkWithResponse call
+func ParseDeleteAuthOidcIDLinkResponse(rsp *http.Response) (*DeleteAuthOidcIDLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAuthOidcIDLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 204:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthOidcIDLinkResponse parses an HTTP response from a PostAuthOidcIDLinkWithResponse call
+func ParsePostAuthOidcIDLinkResponse(rsp *http.Response) (*PostAuthOidcIDLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthOidcIDLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoAuthorizationURLResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAuthOidcIDStartResponse parses an HTTP response from a GetAuthOidcIDStartWithResponse call
+func ParseGetAuthOidcIDStartResponse(rsp *http.Response) (*GetAuthOidcIDStartResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAuthOidcIDStartResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case rsp.StatusCode == 302:
+		break // No content-type
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParsePostAuthOidcIDStepupResponse parses an HTTP response from a PostAuthOidcIDStepupWithResponse call
+func ParsePostAuthOidcIDStepupResponse(rsp *http.Response) (*PostAuthOidcIDStepupResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PostAuthOidcIDStepupResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoAuthorizationURLResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	}
 
@@ -19745,12 +23730,26 @@ func ParsePostAuthPasswordResponse(rsp *http.Response) (*PostAuthPasswordRespons
 		}
 		response.JSON404 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest DtoErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
 
 	}
 
