@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/ostrakon-app/ostra/internal/client"
 	"github.com/ostrakon-app/ostra/internal/output"
 )
 
@@ -77,4 +78,10 @@ var versionCmd = &cobra.Command{
 
 func init() {
 	rootCmd.AddCommand(versionCmd)
+}
+
+// userAgentString is the User-Agent of every API request: ostra/<version> (<OS>; <arch>).
+func userAgentString() string {
+	bi, _ := debug.ReadBuildInfo()
+	return client.UserAgent(resolveVersion(Version, Commit, BuildDate, bi).Version)
 }

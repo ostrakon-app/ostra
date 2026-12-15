@@ -10,6 +10,8 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
+	"strings"
 	"sync/atomic"
 	"time"
 
@@ -28,6 +30,7 @@ type Client struct {
 	auth       *AuthResolver
 	tokenStore *TokenStore
 	http       *http.Client
+	userAgent  string
 	used       atomic.Bool
 }
 
@@ -51,6 +54,18 @@ func (c *Client) WithTimeouts(timeout, connect time.Duration) *Client {
 	tr.TLSHandshakeTimeout = connect
 	c.http = &http.Client{Timeout: timeout, Transport: tr}
 	return c
+}
+
+// WithUserAgent sets the User-Agent header of every request the client sends.
+func (c *Client) WithUserAgent(ua string) *Client {
+	c.userAgent = ua
+	return c
+}
+
+// UserAgent builds the User-Agent ostra sends: ostra/<version> (<OS>; <arch>).
+// A leading "v" of the version is dropped.
+func UserAgent(version string) string {
+	return fmt.Sprintf("ostra/%s (%s; %s)", strings.TrimPrefix(version, "v"), runtime.GOOS, runtime.GOARCH)
 }
 
 // WithTokenStore attaches a token store used to persist tokens after an
@@ -139,6 +154,7 @@ func (c *Client) doOnce(ctx context.Context, method, path string, query map[stri
 		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("Accept", "application/json")
+	c.setUserAgent(req)
 
 	if applyAuth {
 		c.setAuth(req)
@@ -186,6 +202,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 		return nil, err
 	}
 	req.Header.Set("Accept", "application/json")
+	c.setUserAgent(req)
 	c.setAuth(req)
 
 	resp, err := c.http.Do(req)
@@ -242,6 +259,12 @@ func (c *Client) buildURL(path string, query map[string]string) (string, error) 
 	return u.String(), nil
 }
 
+func (c *Client) setUserAgent(req *http.Request) {
+	if c.userAgent != "" {
+		req.Header.Set("User-Agent", c.userAgent)
+	}
+}
+
 // setAuth attaches the resolved auth method to the request, as headers only:
 // the credential never goes in the URL.
 func (c *Client) setAuth(req *http.Request) {
@@ -275,6 +298,7 @@ func (c *Client) Stream(ctx context.Context, path string, query map[string]strin
 		return nil, fmt.Errorf("create request: %w", err)
 	}
 	req.Header.Set("Accept", "text/event-stream")
+	c.setUserAgent(req)
 	req.Header.Set("Cache-Control", "no-cache")
 	if lastEventID != "" {
 		req.Header.Set("Last-Event-ID", lastEventID)

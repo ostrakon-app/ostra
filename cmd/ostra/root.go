@@ -115,6 +115,7 @@ var rootCmd = &cobra.Command{
 		apiKeySource = source
 		apiClient = client.New(cfg.Endpoint, authResolver).
 			WithTokenStore(tokenStore).
+			WithUserAgent(userAgentString()).
 			WithTimeouts(cfg.Timeout, cfg.ConnectTimeout)
 		api, err = apiclient.NewClient(cfg.Endpoint, apiclient.WithHTTPClient(apiClient))
 		if err != nil {

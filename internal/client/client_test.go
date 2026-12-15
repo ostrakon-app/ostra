@@ -128,3 +128,29 @@ func TestClient_ErrorBodyDoesNotFitListOut(t *testing.T) {
 	assert.Equal(t, 403, resp.StatusCode)
 	assert.Contains(t, string(resp.Body), "insufficient permissions")
 }
+
+func TestClient_UserAgent(t *testing.T) {
+	assert.Regexp(t, `^ostra/0\.11\.0 \(\w+; \w+\)$`, client.UserAgent("v0.11.0"))
+	assert.Regexp(t, `^ostra/dev \(`, client.UserAgent("dev"))
+
+	var seen []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen = append(seen, r.UserAgent())
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer srv.Close()
+
+	c := client.New(srv.URL, nil).WithUserAgent("ostra/1.2.3 (linux; amd64)")
+	_, err := c.Get("/x", nil, nil)
+	require.NoError(t, err)
+	req, _ := http.NewRequest("GET", srv.URL+"/y", nil)
+	resp, err := c.Do(req)
+	require.NoError(t, err)
+	resp.Body.Close()
+	stream, err := c.Stream(t.Context(), "/z", nil, "")
+	require.NoError(t, err)
+	stream.Body.Close()
+
+	assert.Equal(t, []string{"ostra/1.2.3 (linux; amd64)", "ostra/1.2.3 (linux; amd64)", "ostra/1.2.3 (linux; amd64)"}, seen)
+}
