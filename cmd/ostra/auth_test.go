@@ -18,6 +18,9 @@ func resetAuthFlags(t *testing.T) {
 	t.Helper()
 	resetSendState(t)
 	resetFlagSet(loginCmd)
+	loginSSO, loginProvider, loginDevice, loginNoBrowser = false, "", false, false
+	oldOpen, oldSleep, oldWait := openBrowserFn, ssoPollSleep, ssoCallbackWait
+	t.Cleanup(func() { openBrowserFn, ssoPollSleep, ssoCallbackWait = oldOpen, oldSleep, oldWait })
 	resetFlagSet(registerCmd)
 	resetFlagSet(authPasswordCmd)
 	loginIdentifier = ""

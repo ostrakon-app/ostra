@@ -182,8 +182,14 @@ var (
 
 var loginCmd = &cobra.Command{
 	Use:   "login",
-	Short: "Authenticate with username or email and password",
+	Short: "Authenticate with a password or, with --sso, through the identity provider",
 	RunE: func(cmd *cobra.Command, args []string) error {
+		if err := checkLoginSSOFlags(); err != nil {
+			return err
+		}
+		if loginSSO {
+			return runLoginSSO(cmd)
+		}
 		r := bufio.NewReader(stdin)
 
 		identifier := strings.TrimSpace(loginIdentifier)
@@ -232,13 +238,8 @@ var loginCmd = &cobra.Command{
 			return handleAPIError(httpResp)
 		}
 
-		tokens := &client.Tokens{
-			AccessToken:  resp.AccessToken,
-			RefreshToken: deref(resp.RefreshToken),
-			ExpiresIn:    int64(resp.ExpiresIn),
-		}
-		if err := tokenStore.Save(tokens); err != nil {
-			return fmt.Errorf("save tokens: %w", err)
+		if err := saveLoginTokens(resp); err != nil {
+			return err
 		}
 
 		if !flagQuiet {
@@ -454,6 +455,10 @@ func init() {
 
 	loginCmd.Flags().StringVar(&loginIdentifier, "identifier", "", "Username or email")
 	loginCmd.Flags().BoolVar(&loginPasswordStdin, "password-stdin", false, "Read password from stdin")
+	loginCmd.Flags().BoolVar(&loginSSO, "sso", false, "Log in through the single sign-on provider of the server (opens a browser)")
+	loginCmd.Flags().StringVar(&loginProvider, "provider", "", "SSO provider id (with --sso, needed when the server has several)")
+	loginCmd.Flags().BoolVar(&loginDevice, "device", false, "With --sso: approve the login from another device with a code (no local browser needed)")
+	loginCmd.Flags().BoolVar(&loginNoBrowser, "no-browser", false, "With --sso: print the URL, do not try to open a browser")
 
 	logoutCmd.Flags().BoolVar(&logoutAll, "all", false, "Invalidate all sessions server-side")
 

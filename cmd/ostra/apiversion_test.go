@@ -26,16 +26,16 @@ func TestMain(m *testing.M) {
 
 func TestAPITooOld(t *testing.T) {
 	for version, want := range map[string]bool{
-		"v0.8.6":      true,
-		"0.8.6":       true,
-		"v0.7.0":      true,
-		"v0.8.7":      false,
-		"v0.8.8":      false,
-		"v1.0.0":      false,
-		"v0.8.7-rc.1": true,
-		"dev":         false,
-		"unknown":     false,
-		"":            false,
+		"v0.10.9":      true,
+		"0.10.9":       true,
+		"v0.8.7":       true,
+		"v0.11.0":      false,
+		"v0.11.1":      false,
+		"v1.0.0":       false,
+		"v0.11.0-rc.1": true,
+		"dev":          false,
+		"unknown":      false,
+		"":             false,
 	} {
 		assert.Equal(t, want, apiTooOld(version), version)
 	}
@@ -126,7 +126,7 @@ func TestAPIVersionCheck(t *testing.T) {
 	})
 
 	t.Run("a current API prints nothing", func(t *testing.T) {
-		e := newVersionEnv(t, http.StatusOK, `{"version":"v0.9.0"}`, true)
+		e := newVersionEnv(t, http.StatusOK, `{"version":"v0.11.0"}`, true)
 
 		paths, stderr := e.run()
 

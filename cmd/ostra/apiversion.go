@@ -19,8 +19,8 @@ import (
 const (
 	// minAPIVersion is the oldest API this ostra works with. Raise it when a
 	// command starts relying on an endpoint or a field a release introduced
-	// (0.8.7: sum measures, tenants and panes since 0.8.6).
-	minAPIVersion = "v0.8.7"
+	// (0.11.0: SSO login, the loopback and device endpoints).
+	minAPIVersion = "v0.11.0"
 
 	// apiVersionCheckTTL spaces the checks of one endpoint: system/info is asked
 	// at most once per period, not on every command.
