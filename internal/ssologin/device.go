@@ -29,6 +29,19 @@ const (
 	Expired  = "expired_token"
 )
 
+// fatalError marks a poll failure that retrying cannot fix.
+type fatalError struct{ err error }
+
+func (e *fatalError) Error() string { return e.err.Error() }
+func (e *fatalError) Unwrap() error { return e.err }
+
+// Fatal wraps err so Run returns it at once instead of counting it toward the
+// transport retries. Only network errors and 5xx should stay plain.
+func Fatal(err error) error { return &fatalError{err} }
+
+// DefaultExpiresIn bounds the polling when the API sends no usable expires_in.
+const DefaultExpiresIn = 15 * time.Minute
+
 // PollFunc asks the API once. It returns done=true when the session was
 // obtained (the caller keeps the tokens), otherwise the error code of the
 // answer. A non-nil err is a transport or unexpected failure.
@@ -70,23 +83,28 @@ func (p Poller) Run(ctx context.Context, poll PollFunc) error {
 	if interval <= 0 {
 		interval = DefaultInterval
 	}
-	var deadline time.Time
-	if p.ExpiresIn > 0 {
-		deadline = now().Add(p.ExpiresIn)
+	expires := p.ExpiresIn
+	if expires <= 0 {
+		expires = DefaultExpiresIn
 	}
+	deadline := now().Add(expires)
 
 	transport := 0
 	for {
 		if err := sleep(ctx, interval); err != nil {
 			return err
 		}
-		if !deadline.IsZero() && now().After(deadline) {
+		if now().After(deadline) {
 			return ErrExpired
 		}
 		done, code, err := poll(ctx)
 		if err != nil {
 			if ctx.Err() != nil {
 				return ctx.Err()
+			}
+			var fe *fatalError
+			if errors.As(err, &fe) {
+				return fe.err
 			}
 			transport++
 			if transport >= maxTransportErrors {

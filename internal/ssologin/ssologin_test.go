@@ -252,3 +252,27 @@ func TestPoll_ContextCancel(t *testing.T) {
 	err := Poller{Interval: time.Hour}.Run(ctx, func(context.Context) (bool, string, error) { return true, "", nil })
 	assert.ErrorIs(t, err, context.Canceled)
 }
+
+func TestPoll_FatalNotRetried(t *testing.T) {
+	boom := errors.New("too old")
+	calls := 0
+	err := Poller{Interval: time.Second, Sleep: func(context.Context, time.Duration) error { return nil }}.
+		Run(context.Background(), func(context.Context) (bool, string, error) {
+			calls++
+			return false, "", Fatal(boom)
+		})
+	assert.Equal(t, boom, err)
+	assert.Equal(t, 1, calls)
+}
+
+func TestPoll_DefaultDeadline(t *testing.T) {
+	_, err := run(t, Poller{Interval: 5 * time.Minute}, Pending, Pending, Pending, Pending)
+	assert.ErrorIs(t, err, ErrExpired, "expires_in <= 0 still ends after 15 minutes")
+}
+
+func TestLoopback_ErrorPageText(t *testing.T) {
+	base, res := startWait(t, "good-state-0123456789", time.Minute)
+	_, body := get(t, base+"/?error=access_denied&state=good-state-0123456789")
+	assert.Contains(t, body, "Login cancelled")
+	<-res
+}

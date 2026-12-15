@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -68,6 +69,11 @@ func newSSOServer(t *testing.T) *ssoServer {
 			assert.Equal(t, "DEV", b["device_code"])
 			a := s.deviceSeq[min(s.deviceN, len(s.deviceSeq)-1)]
 			s.deviceN++
+			if n, err := strconv.Atoi(a); err == nil {
+				w.WriteHeader(n)
+				_, _ = w.Write([]byte(`{"error":"x"}`))
+				return
+			}
 			if a == "ok" {
 				_, _ = w.Write([]byte(`{"access_token":"jwt_dev","refresh_token":"ref_dev","expires_in":900}`))
 				return
@@ -389,4 +395,109 @@ func TestLoginSSO_FlagErrors(t *testing.T) {
 			require.Error(t, err)
 		})
 	}
+}
+
+func TestLoginSSO_QuietKeepsTheInteraction(t *testing.T) {
+	t.Run("loopback URL", func(t *testing.T) {
+		resetAuthFlags(t)
+		newSSOServer(t)
+		openBrowserFn = func(string) error { return nil }
+		ssoCallbackWait = 50 * time.Millisecond
+		_, stderr, _ := execLogin(t, "-q", "--sso")
+		assert.Contains(t, stderr, "/auth/oidc/keycloak/cli/start?")
+		assert.NotContains(t, stderr, "Waiting for")
+	})
+
+	t.Run("device page and code", func(t *testing.T) {
+		resetAuthFlags(t)
+		srv := newSSOServer(t)
+		srv.deviceSeq = []string{"ok"}
+		ssoPollSleep = func(context.Context, time.Duration) error { return nil }
+		stdout, stderr, err := execLogin(t, "-q", "--sso", "--device", "--no-browser")
+		require.NoError(t, err)
+		assert.Contains(t, stderr, "https://web.example/#/device")
+		assert.Contains(t, stderr, "WDJB-MJHT")
+		assert.NotContains(t, stderr, "Waiting for")
+		assert.Empty(t, stdout)
+	})
+}
+
+func TestLoginSSO_DevicePollErrors(t *testing.T) {
+	setup := func(t *testing.T, seq ...string) *ssoServer {
+		resetAuthFlags(t)
+		srv := newSSOServer(t)
+		srv.deviceSeq = seq
+		ssoPollSleep = func(context.Context, time.Duration) error { return nil }
+		return srv
+	}
+
+	for name, tc := range map[string]struct {
+		status  string
+		errCode string
+		code    int
+	}{
+		"404 is api too old, at once": {"404", "api_too_old", 1},
+		"401 is fatal":                {"401", "x", 2},
+		"403 is fatal":                {"403", "x", 3},
+	} {
+		t.Run(name, func(t *testing.T) {
+			srv := setup(t, tc.status)
+			_, _, err := execLogin(t, "--sso", "--device", "--no-browser")
+			code, errCode := exitCode(t, err)
+			assert.Equal(t, tc.code, code)
+			assert.Equal(t, tc.errCode, errCode)
+			assert.Equal(t, 1, srv.deviceN, "no retry")
+		})
+	}
+
+	t.Run("5xx is retried then succeeds", func(t *testing.T) {
+		srv := setup(t, "500", "502", "ok")
+		_, _, err := execLogin(t, "--sso", "--device", "--no-browser")
+		require.NoError(t, err)
+		assert.Equal(t, 3, srv.deviceN)
+	})
+
+	t.Run("5xx three times gives up", func(t *testing.T) {
+		srv := setup(t, "503")
+		_, _, err := execLogin(t, "--sso", "--device", "--no-browser")
+		require.Error(t, err)
+		assert.Equal(t, 3, srv.deviceN)
+	})
+}
+
+func TestCancelledErr(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	boom := errors.New("boom")
+	assert.Equal(t, boom, cancelledErr(ctx, boom))
+	cancel()
+	code, errCode := exitCode(t, cancelledErr(ctx, boom))
+	assert.Equal(t, 1, code)
+	assert.Equal(t, "cancelled", errCode)
+}
+
+func TestClean(t *testing.T) {
+	assert.Equal(t, "[31mred[0m", clean("\x1b[31mred\x1b[0m"))
+	assert.Equal(t, "ab", clean("a\x00\r\n\tb\x7f"))
+	assert.Equal(t, "WDJB-MJHT é", clean("WDJB-MJHT é"))
+}
+
+func TestLoginSSO_ServerStringsAreCleaned(t *testing.T) {
+	resetAuthFlags(t)
+	srv := newSSOServer(t)
+	srv.deviceSeq = []string{"ok"}
+	srv.codeResp = `{"device_code":"DEV","user_code":"AB\u001b[2JCD","verification_uri":"https://web.example/\u001b]0;pwn\u0007x","interval":5,"expires_in":600}`
+	ssoPollSleep = func(context.Context, time.Duration) error { return nil }
+	_, stderr, err := execLogin(t, "--sso", "--device", "--no-browser")
+	require.NoError(t, err)
+	assert.NotContains(t, stderr, "\x1b")
+	assert.NotContains(t, stderr, "\x07")
+
+	resetAuthFlags(t)
+	srv = newSSOServer(t)
+	srv.provCode, srv.providers = 500, `{"error":"bad\u001b[2J","message":"m\u001b[0m"}`
+	_, _, err = execLogin(t, "--sso")
+	require.Error(t, err)
+	assert.NotContains(t, err.Error(), "\x1b")
+	_, errCode := exitCode(t, err)
+	assert.NotContains(t, errCode, "\x1b")
 }

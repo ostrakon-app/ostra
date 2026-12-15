@@ -476,5 +476,5 @@ func handleAPIError(resp *client.Response) error {
 		return fmt.Errorf("API error (HTTP %d)", resp.StatusCode)
 	}
 
-	return newExitError(client.MapExitCode(resp.StatusCode), apiErr.Error, deref(apiErr.Message))
+	return newExitError(client.MapExitCode(resp.StatusCode), clean(apiErr.Error), clean(deref(apiErr.Message)))
 }

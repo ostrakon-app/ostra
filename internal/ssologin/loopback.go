@@ -26,6 +26,11 @@ func (e *CallbackError) Error() string { return "login failed: " + e.Code }
 
 var errCodeRe = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,64}$`)
 
+const cancelledPage = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>ostra</title></head>
+<body><p>Login cancelled, return to your terminal.</p></body></html>
+`
+
 const donePage = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>ostra</title></head>
 <body><p>You can close this tab and return to your terminal.</p></body></html>
@@ -84,12 +89,14 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	page := donePage
 	var res result
 	if e := q.Get("error"); e != "" {
 		if !errCodeRe.MatchString(e) {
 			e = "unknown_error"
 		}
 		res.err = &CallbackError{Code: e}
+		page = cancelledPage
 	} else if c := q.Get("code"); c != "" {
 		res.code = c
 	} else {
@@ -107,7 +114,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	_, _ = w.Write([]byte(donePage))
+	_, _ = w.Write([]byte(page))
 	h.ch <- res
 }
 

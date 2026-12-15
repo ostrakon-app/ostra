@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
@@ -93,6 +94,30 @@ func runLoginSSO(cmd *cobra.Command) error {
 	return nil
 }
 
+// show prints what the user must act on (the URL, the page, the code): always, -q included.
+func show(format string, a ...any) {
+	fmt.Fprintf(os.Stderr, format, a...)
+}
+
+// clean drops control characters (ESC included) from a server-supplied string
+// before it reaches the terminal.
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, s)
+}
+
+// cancelledErr maps a Ctrl-C during a request to the common cancelled exit.
+func cancelledErr(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return newExitError(1, "cancelled", "login cancelled")
+	}
+	return err
+}
+
 func say(format string, a ...any) {
 	if !flagQuiet {
 		fmt.Fprintf(os.Stderr, format, a...)
@@ -104,7 +129,7 @@ func pickProvider(ctx context.Context) (string, error) {
 	var providers []apiclient.DtoOIDCProviderResponse
 	httpResp, err := respond(&providers)(api.GetAuthOidcProviders(ctx))
 	if err != nil {
-		return "", err
+		return "", cancelledErr(ctx, err)
 	}
 	if httpResp.StatusCode == http.StatusNotFound {
 		return "", apiTooOldError()
@@ -126,18 +151,18 @@ func pickProvider(ctx context.Context) (string, error) {
 				return id, nil
 			}
 		}
-		return "", newExitError(1, "unknown_provider", fmt.Sprintf("unknown provider %q, available: %s", loginProvider, strings.Join(ids, ", ")))
+		return "", newExitError(1, "unknown_provider", fmt.Sprintf("unknown provider %q, available: %s", clean(loginProvider), clean(strings.Join(ids, ", "))))
 	}
 	if len(providers) == 1 {
 		return providers[0].ID, nil
 	}
 
 	if _, isTTY := stdinIsTTY(); !isTTY {
-		return "", newExitError(1, "provider_required", "several SSO providers are available, pass --provider (one of: "+strings.Join(ids, ", ")+")")
+		return "", newExitError(1, "provider_required", "several SSO providers are available, pass --provider (one of: "+clean(strings.Join(ids, ", "))+")")
 	}
 	fmt.Fprintln(os.Stderr, "Several SSO providers are available:")
 	for i, p := range providers {
-		fmt.Fprintf(os.Stderr, "  %d) %s (%s)\n", i+1, p.Name, p.ID)
+		fmt.Fprintf(os.Stderr, "  %d) %s (%s)\n", i+1, clean(p.Name), clean(p.ID))
 	}
 	r := bufio.NewReader(stdin)
 	line, err := promptLine(r, "Provider number: ")
@@ -153,7 +178,7 @@ func pickProvider(ctx context.Context) (string, error) {
 
 // showBrowserURL prints the URL and, unless --no-browser, tries to open it.
 func showBrowserURL(target string) {
-	say("Open this URL in your browser to sign in:\n  %s\n", target)
+	show("Open this URL in your browser to sign in:\n  %s\n", target)
 	if loginNoBrowser {
 		return
 	}
@@ -215,7 +240,7 @@ func loopbackLogin(ctx context.Context) (apiclient.DtoLoginResponse, error) {
 		RedirectURI:  redirectURI,
 	}))
 	if err != nil {
-		return none, err
+		return none, cancelledErr(ctx, err)
 	}
 	switch httpResp.StatusCode {
 	case http.StatusOK:
@@ -233,7 +258,7 @@ func deviceLogin(ctx context.Context) (apiclient.DtoLoginResponse, error) {
 	var code apiclient.DtoDeviceCodeResponse
 	httpResp, err := respond(&code)(api.PostAuthDeviceCode(ctx))
 	if err != nil {
-		return none, err
+		return none, cancelledErr(ctx, err)
 	}
 	switch {
 	case httpResp.StatusCode == http.StatusNotFound:
@@ -246,8 +271,8 @@ func deviceLogin(ctx context.Context) (apiclient.DtoLoginResponse, error) {
 		return none, handleAPIError(httpResp)
 	}
 
-	say("To sign in, open this page and enter the code:\n  %s\n  code: %s\n", code.VerificationURI, code.UserCode)
-	say("Only approve if you just ran ostra login yourself.\n")
+	show("To sign in, open this page and enter the code:\n  %s\n  code: %s\n", clean(code.VerificationURI), clean(code.UserCode))
+	show("Only approve if you just ran ostra login yourself.\n")
 	if !loginNoBrowser {
 		if err := openBrowserFn(code.VerificationURI); err != nil {
 			say("Could not open a browser (%v), open the page above yourself.\n", err)
@@ -274,13 +299,17 @@ func deviceLogin(ctx context.Context) (apiclient.DtoLoginResponse, error) {
 		case http.StatusBadRequest:
 			var apiErr apiclient.DtoErrorResponse
 			if err := client.UnmarshalBody(r.Body, &apiErr); err != nil {
+				return false, "", ssologin.Fatal(fmt.Errorf("API error (HTTP %d)", r.StatusCode))
+			}
+			return false, clean(apiErr.Error), nil
+		case http.StatusNotFound:
+			return false, "", ssologin.Fatal(apiTooOldError())
+		default:
+			if r.StatusCode >= 500 {
+				// transient: counts toward the retries
 				return false, "", fmt.Errorf("API error (HTTP %d)", r.StatusCode)
 			}
-			return false, apiErr.Error, nil
-		case http.StatusNotFound:
-			return false, "", apiTooOldError()
-		default:
-			return false, "", handleAPIError(r)
+			return false, "", ssologin.Fatal(handleAPIError(r))
 		}
 	})
 	switch {

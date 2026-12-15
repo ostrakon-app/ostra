@@ -146,7 +146,7 @@ Both flows end with the same session as the password login (stored in `auth.json
 - **Device** (`--sso --device`). `ostra` asks for a code (`POST /auth/device/code`) and prints a page and a code such as `WDJB-MJHT`. Open the page in any browser, sign in, paste the code and approve. `ostra` polls `POST /auth/device/token` at the interval the API gives and slows down by 5 s when asked. The page link carries no code: approve only a request you started yourself. `--provider` is not used here, the provider is chosen in the web app.
 - `--device`, `--provider` and `--no-browser` need `--sso`, and `--sso` cannot be combined with `--identifier` or `--password-stdin`.
 - Exit codes: 0 logged in, 3 the login was cancelled or denied (`access_denied`), 7 timeout of the loopback wait, 1 any other failure (`expired_token`, `invalid_grant`, `no_provider`, `provider_required`, `api_too_old`), 4 `device_flow_disabled` (the server has no public base URL for the device flow).
-- Progress and the URL go to stderr, `Logged in successfully.` to stdout; `-q` silences both.
+- The sign-in URL, the device page and the user code go to stderr and are always printed, even with `-q`: they are the interaction. The progress lines go to stderr too and `-q` silences them, as it does `Logged in successfully.` (stdout). Control characters in text the server sends are stripped before printing.
 
 Every request carries `User-Agent: ostra/<version> (<OS>; <arch>)`; the web app shows such sessions as "ostra CLI".
 
