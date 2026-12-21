@@ -3409,7 +3409,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Updates a pane's name, config, or width (half or full)",
+                "description": "Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3453,6 +3453,12 @@
                     },
                     "401": {
                         "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "No right to manage the trigger of the pane",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -3559,6 +3565,86 @@
                     },
                     "503": {
                         "description": "Too many connections",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/public/panes/{id}/data": {
+            "get": {
+                "description": "Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Data of a public pane",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Pane ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Start, for a pane without range (default: now-24h). Supports relative time: now-1h",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "End, for a pane without range (default: now). Supports relative time",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "IANA time zone for hour and weekday (default: UTC)",
+                        "name": "tz",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Breakdown",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ScopedBreakdownResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request, or map pane",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Pane not found or not public",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many concurrent calls",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "503": {
+                        "description": "Timeout",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -4278,6 +4364,59 @@
                 }
             }
         },
+        "/public/triggers/{id}/panes": {
+            "get": {
+                "description": "Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Public"
+                ],
+                "summary": "Public panes of a public trigger",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Trigger ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Public panes",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/dto.PublicPaneResponse"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid trigger ID",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Trigger not found or not public",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal error",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/public/triggers/{id}/stats": {
             "get": {
                 "description": "Returns the statistics of a public trigger (no authentication)",
@@ -4469,6 +4608,32 @@
                     },
                     "503": {
                         "description": "Timeout",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/system/features": {
+            "get": {
+                "description": "Returns the edition and the switches of this instance (public triggers, signup). No authentication, rate limited per IP.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "System"
+                ],
+                "summary": "Instance features",
+                "responses": {
+                    "200": {
+                        "description": "Instance features",
+                        "schema": {
+                            "$ref": "#/definitions/dto.SystemFeaturesResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -5609,7 +5774,7 @@
                         }
                     },
                     "403": {
-                        "description": "Limit reached, not a tenant member or insufficient permissions",
+                        "description": "Limit reached, not a tenant member, insufficient permissions or public triggers disabled (public_triggers_disabled)",
                         "schema": {
                             "$ref": "#/definitions/dto.ErrorResponse"
                         }
@@ -8744,6 +8909,7 @@
                 "id",
                 "name",
                 "position",
+                "public",
                 "scope_id",
                 "scope_type",
                 "updated_at",
@@ -8775,6 +8941,10 @@
                     "type": "integer",
                     "example": 0
                 },
+                "public": {
+                    "type": "boolean",
+                    "example": false
+                },
                 "scope_id": {
                     "type": "string",
                     "format": "uuid",
@@ -8787,6 +8957,42 @@
                 "updated_at": {
                     "type": "string",
                     "format": "date-time"
+                },
+                "width": {
+                    "type": "string",
+                    "enum": [
+                        "half",
+                        "full"
+                    ],
+                    "example": "half"
+                }
+            }
+        },
+        "dto.PublicPaneResponse": {
+            "type": "object",
+            "required": [
+                "config",
+                "id",
+                "name",
+                "position",
+                "width"
+            ],
+            "properties": {
+                "config": {
+                    "$ref": "#/definitions/domain.PaneConfig"
+                },
+                "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Hourly activity"
+                },
+                "position": {
+                    "type": "integer",
+                    "example": 0
                 },
                 "width": {
                     "type": "string",
@@ -9436,6 +9642,31 @@
                 }
             }
         },
+        "dto.SystemFeaturesResponse": {
+            "type": "object",
+            "required": [
+                "edition",
+                "public_triggers",
+                "signup"
+            ],
+            "properties": {
+                "edition": {
+                    "description": "Edition is \"community\" or \"saas\".",
+                    "type": "string",
+                    "example": "community"
+                },
+                "public_triggers": {
+                    "description": "PublicTriggers tells whether triggers can be public and /public/* is served.",
+                    "type": "boolean",
+                    "example": false
+                },
+                "signup": {
+                    "description": "Signup tells whether POST /auth/register creates accounts.",
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
         "dto.SystemInfoResponse": {
             "type": "object",
             "required": [
@@ -9976,6 +10207,11 @@
                 "name": {
                     "type": "string",
                     "example": "Hourly activity"
+                },
+                "public": {
+                    "description": "Public shows the pane to anonymous visitors of its trigger: its name and its whole config,\nfilter values included, are published. Only a pane of a trigger the account can manage, with\nno server-generated (\"_\") key in its config (axes, measure and filter, map panes included).",
+                    "type": "boolean",
+                    "example": true
                 },
                 "width": {
                     "type": "string",

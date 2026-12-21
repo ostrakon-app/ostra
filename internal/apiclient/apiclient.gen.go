@@ -210,6 +210,24 @@ func (e DtoPaneResponseWidth) Valid() bool {
 	}
 }
 
+// Defines values for DtoPublicPaneResponseWidth.
+const (
+	DtoPublicPaneResponseWidthFull DtoPublicPaneResponseWidth = "full"
+	DtoPublicPaneResponseWidthHalf DtoPublicPaneResponseWidth = "half"
+)
+
+// Valid indicates whether the value is a known member of the DtoPublicPaneResponseWidth enum.
+func (e DtoPublicPaneResponseWidth) Valid() bool {
+	switch e {
+	case DtoPublicPaneResponseWidthFull:
+		return true
+	case DtoPublicPaneResponseWidthHalf:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for DtoTriggerResponseOwnerType.
 const (
 	Account DtoTriggerResponseOwnerType = "account"
@@ -1133,6 +1151,9 @@ type DtoPaneResponse struct {
 	// Position Example: 0
 	Position int64 `json:"position"`
 
+	// Public Example: false
+	Public bool `json:"public"`
+
 	// ScopeID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
 	ScopeID openapi_types.UUID `json:"scope_id"`
 
@@ -1146,6 +1167,26 @@ type DtoPaneResponse struct {
 
 // DtoPaneResponseWidth Example: half
 type DtoPaneResponseWidth string
+
+// DtoPublicPaneResponse defines model for dto.PublicPaneResponse.
+type DtoPublicPaneResponse struct {
+	Config DomainPaneConfig `json:"config"`
+
+	// ID Example: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+	ID openapi_types.UUID `json:"id"`
+
+	// Name Example: Hourly activity
+	Name string `json:"name"`
+
+	// Position Example: 0
+	Position int64 `json:"position"`
+
+	// Width Example: half
+	Width DtoPublicPaneResponseWidth `json:"width"`
+}
+
+// DtoPublicPaneResponseWidth Example: half
+type DtoPublicPaneResponseWidth string
 
 // DtoPublicQuotaRequest defines model for dto.PublicQuotaRequest.
 type DtoPublicQuotaRequest struct {
@@ -1513,6 +1554,24 @@ type DtoSuccessResponse struct {
 	Success bool `json:"success"`
 }
 
+// DtoSystemFeaturesResponse defines model for dto.SystemFeaturesResponse.
+type DtoSystemFeaturesResponse struct {
+	// Edition Edition is "community" or "saas".
+	//
+	// Example: community
+	Edition string `json:"edition"`
+
+	// PublicTriggers PublicTriggers tells whether triggers can be public and /public/* is served.
+	//
+	// Example: false
+	PublicTriggers bool `json:"public_triggers"`
+
+	// Signup Signup tells whether POST /auth/register creates accounts.
+	//
+	// Example: true
+	Signup bool `json:"signup"`
+}
+
 // DtoSystemInfoResponse defines model for dto.SystemInfoResponse.
 type DtoSystemInfoResponse struct {
 	// BuildDate Example: 2026-11-18T10:30:00Z
@@ -1813,6 +1872,13 @@ type DtoUpdatePaneRequest struct {
 
 	// Name Example: Hourly activity
 	Name *string `json:"name,omitempty"`
+
+	// Public Public shows the pane to anonymous visitors of its trigger: its name and its whole config,
+	// filter values included, are published. Only a pane of a trigger the account can manage, with
+	// no server-generated ("_") key in its config (axes, measure and filter, map panes included).
+	//
+	// Example: true
+	Public *bool `json:"public,omitempty"`
 
 	// Width Example: full
 	Width *DtoUpdatePaneRequestWidth `json:"width,omitempty"`
@@ -2125,6 +2191,18 @@ type GetGroupsIDStatsParams struct {
 
 	// Filter JSON metadata filter
 	Filter *string `form:"filter,omitempty" json:"filter,omitempty"`
+}
+
+// GetPublicPanesIDDataParams defines parameters for GetPublicPanesIDData.
+type GetPublicPanesIDDataParams struct {
+	// From Start, for a pane without range (default: now-24h). Supports relative time: now-1h
+	From *string `form:"from,omitempty" json:"from,omitempty"`
+
+	// To End, for a pane without range (default: now). Supports relative time
+	To *string `form:"to,omitempty" json:"to,omitempty"`
+
+	// Tz IANA time zone for hour and weekday (default: UTC)
+	Tz *string `form:"tz,omitempty" json:"tz,omitempty"`
 }
 
 // GetPublicStatsParams defines parameters for GetPublicStats.
@@ -3131,7 +3209,7 @@ type ClientInterface interface {
 
 	// PatchPanesIDWithBody Update a pane
 	//
-	// Updates a pane's name, config, or width (half or full)
+	// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3140,7 +3218,7 @@ type ClientInterface interface {
 
 	// PatchPanesID Update a pane
 	//
-	// Updates a pane's name, config, or width (half or full)
+	// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3160,6 +3238,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
 	GetPublicEventsStreamID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetPublicPanesIDData Data of a public pane
+	//
+	// Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.
+	//
+	// Corresponds with GET /public/panes/{id}/data (the `GetPublicPanesIDData` operationId).
+	GetPublicPanesIDData(ctx context.Context, id string, params *GetPublicPanesIDDataParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPublicStats Public statistics of a set of triggers
 	//
@@ -3282,6 +3367,13 @@ type ClientInterface interface {
 	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
 	GetPublicTriggersIDMetadata(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetPublicTriggersIDPanes Public panes of a public trigger
+	//
+	// Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.
+	//
+	// Corresponds with GET /public/triggers/{id}/panes (the `GetPublicTriggersIDPanes` operationId).
+	GetPublicTriggersIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetPublicTriggersIDStats Get public statistics
 	//
 	// Returns the statistics of a public trigger (no authentication).
@@ -3295,6 +3387,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /stats (the `GetStats` operationId).
 	GetStats(ctx context.Context, params *GetStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetSystemFeatures Instance features
+	//
+	// Returns the edition and the switches of this instance (public triggers, signup). No authentication, rate limited per IP.
+	//
+	// Corresponds with GET /system/features (the `GetSystemFeatures` operationId).
+	GetSystemFeatures(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetSystemInfo System info
 	//
@@ -5026,7 +5125,7 @@ func (c *Client) DeletePanesID(ctx context.Context, id string, reqEditors ...Req
 
 // PatchPanesIDWithBody Update a pane
 //
-// Updates a pane's name, config, or width (half or full)
+// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 //
 // Takes any type of body and a specified content type.
 //
@@ -5045,7 +5144,7 @@ func (c *Client) PatchPanesIDWithBody(ctx context.Context, id string, contentTyp
 
 // PatchPanesID Update a pane
 //
-// Updates a pane's name, config, or width (half or full)
+// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -5086,6 +5185,23 @@ func (c *Client) GetPublicEventsStreamTriggerSlug(ctx context.Context, slug stri
 // Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
 func (c *Client) GetPublicEventsStreamID(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetPublicEventsStreamIDRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetPublicPanesIDData Data of a public pane
+//
+// Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.
+//
+// Corresponds with GET /public/panes/{id}/data (the `GetPublicPanesIDData` operationId).
+func (c *Client) GetPublicPanesIDData(ctx context.Context, id string, params *GetPublicPanesIDDataParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicPanesIDDataRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -5367,6 +5483,23 @@ func (c *Client) GetPublicTriggersIDMetadata(ctx context.Context, id string, req
 	return c.Client.Do(req)
 }
 
+// GetPublicTriggersIDPanes Public panes of a public trigger
+//
+// Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.
+//
+// Corresponds with GET /public/triggers/{id}/panes (the `GetPublicTriggersIDPanes` operationId).
+func (c *Client) GetPublicTriggersIDPanes(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPublicTriggersIDPanesRequest(c.Server, id)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetPublicTriggersIDStats Get public statistics
 //
 // Returns the statistics of a public trigger (no authentication).
@@ -5391,6 +5524,23 @@ func (c *Client) GetPublicTriggersIDStats(ctx context.Context, id string, params
 // Corresponds with GET /stats (the `GetStats` operationId).
 func (c *Client) GetStats(ctx context.Context, params *GetStatsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetStatsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetSystemFeatures Instance features
+//
+// Returns the edition and the switches of this instance (public triggers, signup). No authentication, rate limited per IP.
+//
+// Corresponds with GET /system/features (the `GetSystemFeatures` operationId).
+func (c *Client) GetSystemFeatures(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetSystemFeaturesRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -9095,6 +9245,91 @@ func NewGetPublicEventsStreamIDRequest(server string, id string) (*http.Request,
 	return req, nil
 }
 
+// NewGetPublicPanesIDDataRequest constructs an http.Request for the GetPublicPanesIDData method
+func NewGetPublicPanesIDDataRequest(server string, id string, params *GetPublicPanesIDDataParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/panes/%s/data", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.From != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "from", *params.From, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.To != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "to", *params.To, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Tz != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "tz", *params.Tz, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetPublicStatsRequest constructs an http.Request for the GetPublicStats method
 func NewGetPublicStatsRequest(server string, params *GetPublicStatsParams) (*http.Request, error) {
 	var err error
@@ -9791,6 +10026,40 @@ func NewGetPublicTriggersIDMetadataRequest(server string, id string) (*http.Requ
 	return req, nil
 }
 
+// NewGetPublicTriggersIDPanesRequest constructs an http.Request for the GetPublicTriggersIDPanes method
+func NewGetPublicTriggersIDPanesRequest(server string, id string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/public/triggers/%s/panes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetPublicTriggersIDStatsRequest constructs an http.Request for the GetPublicTriggersIDStats method
 func NewGetPublicTriggersIDStatsRequest(server string, id string, params *GetPublicTriggersIDStatsParams) (*http.Request, error) {
 	var err error
@@ -10024,6 +10293,33 @@ func NewGetStatsRequest(server string, params *GetStatsParams) (*http.Request, e
 			rawQueryFragments = append(rawQueryFragments, encoded)
 		}
 		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetSystemFeaturesRequest constructs an http.Request for the GetSystemFeatures method
+func NewGetSystemFeaturesRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/system/features")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -12568,7 +12864,7 @@ type ClientWithResponsesInterface interface {
 
 	// PatchPanesIDWithBodyWithResponse Update a pane
 	//
-	// Updates a pane's name, config, or width (half or full)
+	// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -12577,7 +12873,7 @@ type ClientWithResponsesInterface interface {
 
 	// PatchPanesIDWithResponse Update a pane
 	//
-	// Updates a pane's name, config, or width (half or full)
+	// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -12601,6 +12897,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /public/events/stream/{id} (the `GetPublicEventsStreamID` operationId).
 	GetPublicEventsStreamIDWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicEventsStreamIDResponse, error)
+
+	// GetPublicPanesIDDataWithResponse Data of a public pane
+	//
+	// Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /public/panes/{id}/data (the `GetPublicPanesIDData` operationId).
+	GetPublicPanesIDDataWithResponse(ctx context.Context, id string, params *GetPublicPanesIDDataParams, reqEditors ...RequestEditorFn) (*GetPublicPanesIDDataResponse, error)
 
 	// GetPublicStatsWithResponse Public statistics of a set of triggers
 	//
@@ -12737,6 +13042,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /public/triggers/{id}/metadata (the `GetPublicTriggersIDMetadata` operationId).
 	GetPublicTriggersIDMetadataWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDMetadataResponse, error)
 
+	// GetPublicTriggersIDPanesWithResponse Public panes of a public trigger
+	//
+	// Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /public/triggers/{id}/panes (the `GetPublicTriggersIDPanes` operationId).
+	GetPublicTriggersIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDPanesResponse, error)
+
 	// GetPublicTriggersIDStatsWithResponse Get public statistics
 	//
 	// Returns the statistics of a public trigger (no authentication).
@@ -12754,6 +13068,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /stats (the `GetStats` operationId).
 	GetStatsWithResponse(ctx context.Context, params *GetStatsParams, reqEditors ...RequestEditorFn) (*GetStatsResponse, error)
+
+	// GetSystemFeaturesWithResponse Instance features
+	//
+	// Returns the edition and the switches of this instance (public triggers, signup). No authentication, rate limited per IP.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /system/features (the `GetSystemFeatures` operationId).
+	GetSystemFeaturesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSystemFeaturesResponse, error)
 
 	// GetSystemInfoWithResponse System info
 	//
@@ -16676,6 +16999,8 @@ type PatchPanesIDResponse struct {
 	JSON400 *DtoErrorResponse
 	// JSON401 the response for an HTTP 401 `application/json` response
 	JSON401 *DtoErrorResponse
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *DtoErrorResponse
 	// JSON404 the response for an HTTP 404 `application/json` response
 	JSON404 *DtoErrorResponse
 	// JSON500 the response for an HTTP 500 `application/json` response
@@ -16695,6 +17020,11 @@ func (r PatchPanesIDResponse) GetJSON400() *DtoErrorResponse {
 // GetJSON401 returns the response for an HTTP 401 `application/json` response
 func (r PatchPanesIDResponse) GetJSON401() *DtoErrorResponse {
 	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r PatchPanesIDResponse) GetJSON403() *DtoErrorResponse {
+	return r.JSON403
 }
 
 // GetJSON404 returns the response for an HTTP 404 `application/json` response
@@ -16798,6 +17128,82 @@ func (r GetPublicEventsStreamIDResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetPublicEventsStreamIDResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetPublicPanesIDDataResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoScopedBreakdownResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON200() *DtoScopedBreakdownResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetPublicPanesIDDataResponse) GetJSON503() *DtoErrorResponse {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPublicPanesIDDataResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPublicPanesIDDataResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPublicPanesIDDataResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPublicPanesIDDataResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -17521,6 +17927,68 @@ func (r GetPublicTriggersIDMetadataResponse) ContentType() string {
 	return ""
 }
 
+type GetPublicTriggersIDPanesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]DtoPublicPaneResponse
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *DtoErrorResponse
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *DtoErrorResponse
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetPublicTriggersIDPanesResponse) GetJSON200() *[]DtoPublicPaneResponse {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetPublicTriggersIDPanesResponse) GetJSON400() *DtoErrorResponse {
+	return r.JSON400
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r GetPublicTriggersIDPanesResponse) GetJSON404() *DtoErrorResponse {
+	return r.JSON404
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetPublicTriggersIDPanesResponse) GetJSON500() *DtoErrorResponse {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r GetPublicTriggersIDPanesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetPublicTriggersIDPanesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetPublicTriggersIDPanesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetPublicTriggersIDPanesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 type GetPublicTriggersIDStatsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -17660,6 +18128,54 @@ func (r GetStatsResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetStatsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+type GetSystemFeaturesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *DtoSystemFeaturesResponse
+	// JSON429 the response for an HTTP 429 `application/json` response
+	JSON429 *DtoErrorResponse
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetSystemFeaturesResponse) GetJSON200() *DtoSystemFeaturesResponse {
+	return r.JSON200
+}
+
+// GetJSON429 returns the response for an HTTP 429 `application/json` response
+func (r GetSystemFeaturesResponse) GetJSON429() *DtoErrorResponse {
+	return r.JSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r GetSystemFeaturesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetSystemFeaturesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetSystemFeaturesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetSystemFeaturesResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -21428,7 +21944,7 @@ func (c *ClientWithResponses) DeletePanesIDWithResponse(ctx context.Context, id 
 
 // PatchPanesIDWithBodyWithResponse Update a pane
 //
-// Updates a pane's name, config, or width (half or full)
+// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21443,7 +21959,7 @@ func (c *ClientWithResponses) PatchPanesIDWithBodyWithResponse(ctx context.Conte
 
 // PatchPanesIDWithResponse Update a pane
 //
-// Updates a pane's name, config, or width (half or full)
+// Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -21484,6 +22000,21 @@ func (c *ClientWithResponses) GetPublicEventsStreamIDWithResponse(ctx context.Co
 		return nil, err
 	}
 	return ParseGetPublicEventsStreamIDResponse(rsp)
+}
+
+// GetPublicPanesIDDataWithResponse Data of a public pane
+//
+// Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /public/panes/{id}/data (the `GetPublicPanesIDData` operationId).
+func (c *ClientWithResponses) GetPublicPanesIDDataWithResponse(ctx context.Context, id string, params *GetPublicPanesIDDataParams, reqEditors ...RequestEditorFn) (*GetPublicPanesIDDataResponse, error) {
+	rsp, err := c.GetPublicPanesIDData(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPublicPanesIDDataResponse(rsp)
 }
 
 // GetPublicStatsWithResponse Public statistics of a set of triggers
@@ -21711,6 +22242,21 @@ func (c *ClientWithResponses) GetPublicTriggersIDMetadataWithResponse(ctx contex
 	return ParseGetPublicTriggersIDMetadataResponse(rsp)
 }
 
+// GetPublicTriggersIDPanesWithResponse Public panes of a public trigger
+//
+// Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /public/triggers/{id}/panes (the `GetPublicTriggersIDPanes` operationId).
+func (c *ClientWithResponses) GetPublicTriggersIDPanesWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GetPublicTriggersIDPanesResponse, error) {
+	rsp, err := c.GetPublicTriggersIDPanes(ctx, id, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetPublicTriggersIDPanesResponse(rsp)
+}
+
 // GetPublicTriggersIDStatsWithResponse Get public statistics
 //
 // Returns the statistics of a public trigger (no authentication).
@@ -21739,6 +22285,21 @@ func (c *ClientWithResponses) GetStatsWithResponse(ctx context.Context, params *
 		return nil, err
 	}
 	return ParseGetStatsResponse(rsp)
+}
+
+// GetSystemFeaturesWithResponse Instance features
+//
+// Returns the edition and the switches of this instance (public triggers, signup). No authentication, rate limited per IP.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /system/features (the `GetSystemFeatures` operationId).
+func (c *ClientWithResponses) GetSystemFeaturesWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSystemFeaturesResponse, error) {
+	rsp, err := c.GetSystemFeatures(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetSystemFeaturesResponse(rsp)
 }
 
 // GetSystemInfoWithResponse System info
@@ -25228,6 +25789,13 @@ func ParsePatchPanesIDResponse(rsp *http.Response) (*PatchPanesIDResponse, error
 		}
 		response.JSON401 = &dest
 
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
 		var dest DtoErrorResponse
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
@@ -25274,6 +25842,67 @@ func ParseGetPublicEventsStreamIDResponse(rsp *http.Response) (*GetPublicEventsS
 	response := &GetPublicEventsStreamIDResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
+	}
+
+	return response, nil
+}
+
+// ParseGetPublicPanesIDDataResponse parses an HTTP response from a GetPublicPanesIDDataWithResponse call
+func ParseGetPublicPanesIDDataResponse(rsp *http.Response) (*GetPublicPanesIDDataResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPublicPanesIDDataResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoScopedBreakdownResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
 	}
 
 	return response, nil
@@ -25831,6 +26460,53 @@ func ParseGetPublicTriggersIDMetadataResponse(rsp *http.Response) (*GetPublicTri
 	return response, nil
 }
 
+// ParseGetPublicTriggersIDPanesResponse parses an HTTP response from a GetPublicTriggersIDPanesWithResponse call
+func ParseGetPublicTriggersIDPanesResponse(rsp *http.Response) (*GetPublicTriggersIDPanesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetPublicTriggersIDPanesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []DtoPublicPaneResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseGetPublicTriggersIDStatsResponse parses an HTTP response from a GetPublicTriggersIDStatsWithResponse call
 func ParseGetPublicTriggersIDStatsResponse(rsp *http.Response) (*GetPublicTriggersIDStatsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -25940,6 +26616,39 @@ func ParseGetStatsResponse(rsp *http.Response) (*GetStatsResponse, error) {
 			return nil, err
 		}
 		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetSystemFeaturesResponse parses an HTTP response from a GetSystemFeaturesWithResponse call
+func ParseGetSystemFeaturesResponse(rsp *http.Response) (*GetSystemFeaturesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetSystemFeaturesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest DtoSystemFeaturesResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest DtoErrorResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
 
 	}
 
