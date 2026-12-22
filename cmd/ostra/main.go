@@ -66,7 +66,7 @@ func run(args []string) (code int) {
 	}
 
 	cfg = nil
-	rootCmd.SetArgs(args)
+	rootCmd.SetArgs(markInvitationTokens(args))
 	err := rootCmd.Execute()
 	if err == nil {
 		return 0

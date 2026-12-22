@@ -302,7 +302,7 @@ With `--quiet` the `data` envelope is dropped: objects and lists are written bar
 - A trigger joins a group with `triggers update --group <id>` (sent as `group_id`), not at create time.
 - `delete` asks for confirmation only when stdout is a terminal; `--force` skips it.
 - `update` needs at least one flag.
-- **Someone else's public trigger.** On an ostrakon 0.13.0 or later server, a caller who reads a trigger only because it is public (not its owner, a tenant member or a grantee) gets no `account_id`, `owner_id`, `group_id` nor `public_quota` from `get`, and no `field_stats` from `metadata`: the JSON output leaves those keys out. An older server still sends them.
+- **Someone else's public trigger.** On an ostrakon 0.13.0 or later server, a caller who reads a trigger only because it is public (not its owner, a tenant member or a grantee) gets no `account_id`, `owner_id`, `group_id` nor `public_quota` from `get`, and no `field_stats` from `metadata`: the JSON output leaves those keys out. An older server still sends them. `field_stats` is also absent for a grantee without the `stats` right (the owner fields stay visible to any grantee).
 
 ### Events
 
@@ -437,6 +437,7 @@ Routes under `/tenants`, JWT or API key (each route checks its scope or the role
 - `update` needs at least one flag. `--description ""` and `--color ""` clear the value (sent as an empty string, the API cannot tell a JSON `null` from an absent field there). An empty `--name` fails locally.
 - `invitations create` prints the token, the in-app link path (`/#/invitations/<token>`) and the accept command. The token is only shown at creation; `list` shows a preview, the expiry and a status (`pending`, `used`, `expired`).
 - `invitations show` previews the tenant, the role and the expiry before accepting.
+- A token can start with `-`: pass it to `show` and `accept` as is. It has to be complete: a truncated one is read as a flag.
 - A 403 (missing scope, insufficient role) prints the API message and exits 3.
 
 ### Panes

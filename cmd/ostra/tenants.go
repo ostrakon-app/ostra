@@ -464,7 +464,7 @@ var tenantsInvitationsShowCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var resp apiclient.DtoInvitationPreviewResponse
-		httpResp, err := respond(&resp)(api.GetTenantsInvitationsToken(bg, args[0]))
+		httpResp, err := respond(&resp)(api.GetTenantsInvitationsToken(bg, invitationToken(args[0])))
 		if err != nil {
 			return err
 		}
@@ -492,7 +492,7 @@ var tenantsInvitationsAcceptCmd = &cobra.Command{
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		var resp apiclient.DtoTenantMemberResponse
-		httpResp, err := respond(&resp)(api.PostTenantsInvitationsTokenAccept(bg, args[0]))
+		httpResp, err := respond(&resp)(api.PostTenantsInvitationsTokenAccept(bg, invitationToken(args[0])))
 		if err != nil {
 			return err
 		}
