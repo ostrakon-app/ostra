@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 
@@ -37,7 +38,7 @@ var panesCmd = &cobra.Command{
 func paneRows(panes []apiclient.DtoPaneResponse) [][]string {
 	rows := make([][]string, len(panes))
 	for i, p := range panes {
-		rows[i] = []string{p.ID.String(), p.Name, p.ScopeType, p.ScopeID.String(), string(p.Config.Viz), p.Config.Dimension, string(p.Width), fmt.Sprintf("%d", p.Position)}
+		rows[i] = []string{p.ID.String(), p.Name, p.ScopeType, p.ScopeID.String(), string(p.Config.Viz), p.Config.Dimension, string(p.Width), fmt.Sprintf("%d", p.Position), fmt.Sprintf("%t", p.Public)}
 	}
 	return rows
 }
@@ -76,7 +77,7 @@ var panesListCmd = &cobra.Command{
 		if outFormat == "json" {
 			return output.NewJSONFormatter(os.Stdout, flagQuiet).WriteList(resp, nil)
 		}
-		headers := []string{"ID", "Name", "Scope", "Scope ID", "Viz", "Dimension", "Width", "Position"}
+		headers := []string{"ID", "Name", "Scope", "Scope ID", "Viz", "Dimension", "Width", "Position", "Public"}
 		if outFormat == "csv" {
 			return output.NewCSVFormatter(os.Stdout).WriteTable(headers, paneRows(resp))
 		}
@@ -194,6 +195,27 @@ var panesCreateCmd = &cobra.Command{
 	},
 }
 
+// publicPaneError makes the 403 of a --public update readable: the server only says
+// "no access to this scope", the cause is the missing manage right on the trigger.
+// A 400 already carries the server reason (not a trigger pane, server-generated key).
+func publicPaneError(err error) error {
+	var ee *exitError
+	if errors.As(err, &ee) && ee.code == 3 {
+		return newExitError(3, ee.errCode, "changing a pane's public flag needs the manage right on its trigger ("+ee.message+")")
+	}
+	return err
+}
+
+// updatePaneForbiddenError explains a 403 of an update that does not set --public: the
+// API rechecks the manage right on the trigger for any change to a public pane.
+func updatePaneForbiddenError(err error) error {
+	var ee *exitError
+	if errors.As(err, &ee) && ee.code == 3 {
+		return newExitError(3, ee.errCode, ee.message+" (if the pane is public, changing it needs the manage right on its trigger; --public=false always works)")
+	}
+	return err
+}
+
 var panesUpdateCmd = &cobra.Command{
 	Use:   "update <id>",
 	Short: "Update a pane",
@@ -205,6 +227,9 @@ var panesUpdateCmd = &cobra.Command{
 		body := patchBody{}
 		body.SetStringDirect(cmd, "name", "name")
 		body.SetStringDirect(cmd, "width", "width")
+		if cmd.Flags().Changed("public") {
+			body["public"], _ = cmd.Flags().GetBool("public")
+		}
 
 		if paneConfigChanged(cmd) {
 			var panes []apiclient.DtoPaneResponse
@@ -246,7 +271,13 @@ var panesUpdateCmd = &cobra.Command{
 			return err
 		}
 		if httpResp.StatusCode != 200 {
-			return handleAPIError(httpResp)
+			apiErr := handleAPIError(httpResp)
+			if pub, _ := cmd.Flags().GetBool("public"); pub && cmd.Flags().Changed("public") {
+				apiErr = publicPaneError(apiErr)
+			} else {
+				apiErr = updatePaneForbiddenError(apiErr)
+			}
+			return apiErr
 		}
 
 		if outFormat == "json" {
@@ -293,6 +324,7 @@ func init() {
 
 	panesUpdateCmd.Flags().String("name", "", "Pane name")
 	panesUpdateCmd.Flags().String("width", "", "Width: half or full")
+	panesUpdateCmd.Flags().Bool("public", false, "Make the pane public (--public=false makes it private); needs manage right on the trigger")
 	paneConfigFlags(panesUpdateCmd)
 
 	panesCmd.AddCommand(panesListCmd, panesCreateCmd, panesUpdateCmd, panesDeleteCmd)

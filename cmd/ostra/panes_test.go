@@ -83,6 +83,37 @@ func TestPanesList(t *testing.T) {
 	})
 }
 
+func TestPanesShowPublic(t *testing.T) {
+	pub := strings.Replace(paneJSON, `"position":0`, `"position":0,"public":true`, 1)
+	list := `[` + pub + `]`
+
+	t.Run("list table column", func(t *testing.T) {
+		_, out, err := runAgainstStub(t, authJWT, "", replyWith(200, list), "panes", "list", "-o", "table")
+		require.NoError(t, err)
+		assert.Contains(t, out, "PUBLIC")
+		assert.Contains(t, out, "true")
+	})
+
+	t.Run("list csv column", func(t *testing.T) {
+		_, out, err := runAgainstStub(t, authJWT, "", replyWith(200, `[`+paneJSON+`]`), "panes", "list", "-o", "csv")
+		require.NoError(t, err)
+		assert.Contains(t, out, "Position,Public")
+		assert.Contains(t, out, ",false")
+	})
+
+	t.Run("list json", func(t *testing.T) {
+		_, out, err := runAgainstStub(t, authJWT, "", replyWith(200, list), "panes", "list", "-o", "json")
+		require.NoError(t, err)
+		assert.Contains(t, out, `"public": true`)
+	})
+
+	t.Run("update json", func(t *testing.T) {
+		_, out, err := runAgainstStub(t, authJWT, "", replyWith(200, pub), "panes", "update", testPaneID, "--public", "-o", "json")
+		require.NoError(t, err)
+		assert.Contains(t, out, `"public": true`)
+	})
+}
+
 func TestPanesCreate(t *testing.T) {
 	t.Run("on a trigger", func(t *testing.T) {
 		reqs, out, err := runAgainstStub(t, authJWT, "", replyWith(201, paneJSON),
@@ -195,6 +226,74 @@ func TestPanesUpdate(t *testing.T) {
 		require.ErrorAs(t, err, &ee)
 		assert.Equal(t, 4, ee.code)
 		assert.Len(t, reqs, 1)
+	})
+
+	t.Run("public flag absent sends no public", func(t *testing.T) {
+		reqs, _, err := runAgainstStub(t, authJWT, "", replyWith(200, paneJSON), "panes", "update", testPaneID, "--name", "New", "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 1)
+		assert.NotContains(t, reqs[0].Body, "public")
+	})
+
+	t.Run("public flag alone sends true", func(t *testing.T) {
+		reqs, _, err := runAgainstStub(t, authJWT, "", replyWith(200, paneJSON), "panes", "update", testPaneID, "--public", "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 1)
+		assert.JSONEq(t, `{"public":true}`, reqs[0].Body)
+	})
+
+	t.Run("public=true sends true", func(t *testing.T) {
+		reqs, _, err := runAgainstStub(t, authJWT, "", replyWith(200, paneJSON), "panes", "update", testPaneID, "--public=true", "-o", "table")
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"public":true}`, reqs[0].Body)
+	})
+
+	t.Run("public=false sends false", func(t *testing.T) {
+		reqs, _, err := runAgainstStub(t, authJWT, "", replyWith(200, paneJSON), "panes", "update", testPaneID, "--public=false", "-o", "table")
+		require.NoError(t, err)
+		require.Len(t, reqs, 1)
+		assert.JSONEq(t, `{"public":false}`, reqs[0].Body)
+	})
+
+	t.Run("public with name", func(t *testing.T) {
+		reqs, _, err := runAgainstStub(t, authJWT, "", replyWith(200, paneJSON), "panes", "update", testPaneID, "--name", "N", "--public", "-o", "table")
+		require.NoError(t, err)
+		assert.JSONEq(t, `{"name":"N","public":true}`, reqs[0].Body)
+	})
+
+	t.Run("public 403 is exit 3 with a manage hint", func(t *testing.T) {
+		reply := replyWith(403, `{"error":"forbidden","message":"no access to this scope"}`)
+		_, _, err := runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--public")
+		var ee *exitError
+		require.ErrorAs(t, err, &ee)
+		assert.Equal(t, 3, ee.code)
+		assert.Contains(t, ee.message, "manage right on its trigger")
+	})
+
+	t.Run("public 400 keeps the server reason", func(t *testing.T) {
+		for _, msg := range []string{
+			"a public pane cannot use a server-generated key",
+			"only a pane of a trigger can be public",
+		} {
+			reply := replyWith(400, `{"error":"invalid_request","message":"`+msg+`"}`)
+			_, _, err := runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--public")
+			var ee *exitError
+			require.ErrorAs(t, err, &ee)
+			assert.Equal(t, 1, ee.code)
+			assert.Contains(t, ee.message, msg)
+		}
+	})
+
+	t.Run("403 without public gets the hint", func(t *testing.T) {
+		reply := replyWith(403, `{"error":"forbidden","message":"no access to this scope"}`)
+		_, _, err := runAgainstStub(t, authJWT, "", reply, "panes", "update", testPaneID, "--name", "x")
+		var ee *exitError
+		require.ErrorAs(t, err, &ee)
+		assert.Equal(t, 3, ee.code)
+		assert.Contains(t, ee.message, "no access to this scope")
+		assert.Contains(t, ee.message, "public")
+		assert.Contains(t, ee.message, "manage right on its trigger")
+		assert.Contains(t, ee.message, "--public=false")
 	})
 
 	t.Run("needs a flag", func(t *testing.T) {

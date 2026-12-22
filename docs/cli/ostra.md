@@ -447,12 +447,14 @@ Explore panes (saved charts of a trigger or a group). The routes are **JWT-only*
 | `ostra panes list --trigger <id>` | `GET /triggers/:id/panes` | — |
 | `ostra panes list --group <id>` | `GET /groups/:id/panes` | — |
 | `ostra panes create` | `POST /panes` | `--trigger <id>` or `--group <id>` (exactly one), `--name`, `--viz`, `--dimension`, `--interval` (required), `--cross`, `--range`, `--filters '<json>'` |
-| `ostra panes update <id>` | `PATCH /panes/:id` | `--name`, `--width half\|full`, `--viz`, `--dimension`, `--cross`, `--range`, `--interval`, `--filters` |
+| `ostra panes update <id>` | `PATCH /panes/:id` | `--name`, `--width half\|full`, `--public[=true\|false]`, `--viz`, `--dimension`, `--cross`, `--range`, `--interval`, `--filters` |
 | `ostra panes delete <id>` | `DELETE /panes/:id` | — |
 
 - `list` (table) ends with a `<n> pane(s)` line; `--trigger` and `--group` are mutually exclusive.
 - Config flags map onto the pane `config` (`viz`, `dimension`, `cross`, `range`, `interval`, `filters`); `--filters` takes a JSON object; `{}` and `null` both clear the filters (the API reads `"filters":null` as no filters). `viz`: `heatmap`, `punchcard`, `map`, `bars`, `donut`, `cols`, `line`, `table`, `stack`. `interval`: `1m`, `5m`, `30m`, `1h`, `6h`, `1d`. `range`: `1h`, `6h`, `24h`, `7d`, `30d`, or empty to follow the page.
 - The API replaces the whole config on update: when a config flag is passed, `update` first reads the pane (`GET /panes`) and sends its config back with your changes, so unchanged fields stay. `--cross ""` clears the cross dimension.
+- `--public` is sent only when passed (`--public` and `--public=true` send `true`, `--public=false` sends `false`). **Making a pane public publishes its name and its whole config, filter values included, to anyone, without login.** Check the filters before you do it. It needs the manage right on the trigger (otherwise exit 3, `changing a pane's public flag needs the manage right on its trigger`) and a pane of a trigger (a group pane is refused, exit 1). A config that reads a server-generated key (a `_` key, or `@country`) is refused (exit 1) when it is the axis, the cross axis, the measure or any filter key; the one exception is a map pane, which may use `@country` as its axis or cross axis. `--public=false` always works. Once a pane is public, any update of it (name, width, config) rechecks the manage right. A 403 on any `panes update` that does not set `--public` (or sets it to `false`) keeps the server message and appends a hint: if the pane is public, changing it needs the manage right on its trigger, and `--public=false` always works (exit 3).
+- `list` shows a `Public` column (table and CSV) and a `public` field (JSON); the update response in JSON carries it too.
 - Reordering panes (`PUT .../panes/order`) is not in ostra.
 
 ### API keys
