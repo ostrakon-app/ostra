@@ -1643,7 +1643,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns a page of events from several triggers, in a global order (time, id). Exactly one scope parameter: owner (personal or tenant:{id}, same triggers as GET /triggers?owner=, without triggers shared through access), scope=all (personal, organizations and shared triggers), group_id, or trigger_ids (50 max). No scope parameter, or several: 400. Triggers the caller cannot read are ignored; trigger_ids returns skipped_trigger_ids (nonexistent and forbidden cannot be told apart). An inaccessible owner or group: 404. An API key must carry trigger:stats on every trigger, and tenant:read:{id} for an organization's triggers. Window bounded to 30 days (an older from is brought back to to - 30 days). Beyond 10000 triggers (scope=all) or 500 (other scopes) the response carries truncated=true and covers the oldest triggers, stably from one call to the next. Public triggers of another owner, read only through their public visibility, are returned without the server-generated metadata keys (_ prefix), as for an anonymous reader; a filter on a _ key is then rejected (400) for the whole call as soon as the scope contains one. With a cursor, the start of the window (asc) or its end (desc) is the cursor: a relative from/to recomputed on each page does not lose any event.",
+                "description": "Returns a page of events from several triggers, in a global order (time, id). Exactly one scope parameter: owner (personal or tenant:{id}, same triggers as GET /triggers?owner=, without triggers shared through access), scope=all (personal, organizations and shared triggers), group_id, or trigger_ids (50 max). No scope parameter, or several: 400. Triggers the caller cannot read are ignored; trigger_ids returns skipped_trigger_ids (nonexistent and forbidden cannot be told apart). An inaccessible owner or group: 404. An API key must carry trigger:stats on every trigger, and tenant:read:{id} for an organization's triggers. Window bounded to 30 days (an older from is brought back to to - 30 days). Beyond 10000 triggers (scope=all) or 500 (other scopes) the response carries truncated=true and covers the oldest triggers, stably from one call to the next. Public triggers of another owner, read only through their public visibility, are returned without the server-generated metadata keys (_ prefix), as for an anonymous reader; a filter on a _ key is then rejected (400) for the whole call as soon as the scope contains one. With a cursor, the start of the window (asc) or its end (desc) is the cursor: a relative from/to recomputed on each page does not lose any event. Those triggers only return the events of the last 30 days before now; the other triggers of the call keep the whole window.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1772,7 +1772,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Counts the events of the WHOLE scope and the whole window by the value of one axis (dimension), or by pair of values of two axes (cross): this is what the panels show (donut, bars, table, heatmap, punchcard, stacked). dimension and cross are hour (0-23), weekday (1 Monday to 7 Sunday), @country (sender country, server key _geo_country) or a metadata key; hour and weekday are read in the tz time zone (IANA name, default UTC, otherwise 400). Without cross, buckets lists the first limit values (default 20, max 50; natural order for hour and weekday, otherwise by descending count then value) and total counts every event carrying the dimension: total minus the sum of the buckets is what limit cut off. With cross, pairs lists the pairs of the first limit dimension values; a null cross_key groups the cross values beyond limit; events missing either value are not counted. Only scalar values (non-empty string, number, boolean) form a bucket. measure=sum:\u003ckey\u003e (default count) gives the sum of a numeric metadata key per value instead of the number of events: each bucket and pair then carries value (the sum) next to count (the events summed), total_value is the sum behind total, and values are ranked by descending sum; it reads raw events only, ignores the events whose key is missing or not a JSON number, and an invalid measure or key (empty, over 128 characters, control characters, or a _ key for a public trigger of someone else) is rejected (400). Counts are exact: values are grouped over the whole scope before cutting, in a single SQL query. Window bounded to the last 30 days (from defaults to now-1h), same scope rules as GET /events: exactly one of owner, scope=all, group_id or trigger_ids (50 max); unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids); inaccessible owner or group: 404; API key with trigger:stats per trigger and tenant:read:{id} for an organization; truncated=true beyond 10000 triggers (scope=all) or 500 (others). If a trigger of the scope is only readable through its public visibility (other owner), a dimension, a cross or a filter on a _ key (including @country) is rejected (400).",
+                "description": "Counts the events of the WHOLE scope and the whole window by the value of one axis (dimension), or by pair of values of two axes (cross): this is what the panels show (donut, bars, table, heatmap, punchcard, stacked). dimension and cross are hour (0-23), weekday (1 Monday to 7 Sunday), @country (sender country, server key _geo_country) or a metadata key; hour and weekday are read in the tz time zone (IANA name, default UTC, otherwise 400). Without cross, buckets lists the first limit values (default 20, max 50; natural order for hour and weekday, otherwise by descending count then value) and total counts every event carrying the dimension: total minus the sum of the buckets is what limit cut off. With cross, pairs lists the pairs of the first limit dimension values; a null cross_key groups the cross values beyond limit; events missing either value are not counted. Only scalar values (non-empty string, number, boolean) form a bucket. measure=sum:\u003ckey\u003e (default count) gives the sum of a numeric metadata key per value instead of the number of events: each bucket and pair then carries value (the sum) next to count (the events summed), total_value is the sum behind total, and values are ranked by descending sum; it reads raw events only, ignores the events whose key is missing or not a JSON number, and an invalid measure or key (empty, over 128 characters, control characters, or a _ key for a public trigger of someone else) is rejected (400). Counts are exact: values are grouped over the whole scope before cutting, in a single SQL query. Window bounded to the last 30 days (from defaults to now-1h), same scope rules as GET /events: exactly one of owner, scope=all, group_id or trigger_ids (50 max); unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids); inaccessible owner or group: 404; API key with trigger:stats per trigger and tenant:read:{id} for an organization; truncated=true beyond 10000 triggers (scope=all) or 500 (others). If a trigger of the scope is only readable through its public visibility (other owner), a dimension, a cross or a filter on a _ key (including @country) is rejected (400). The triggers read only because they are public only count their events of the last 30 days before now; the other triggers of the call keep the whole window.",
                 "consumes": [
                     "application/json"
                 ],
@@ -1914,7 +1914,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns the most frequent values, the coverage (present out of total_events) and the numeric min/max of a field over ALL events of the window and filter, for the whole scope. Counts are exact: values are grouped over the whole scope before keeping the top N (this is not a merge of per-trigger tops). Same parameters and rules as GET /triggers/{id}/metadata/facets (field required, limit default 5, max 50, 0 without values, window bounded to the last 30 days, from defaults to now-1h), with the scope rules of GET /events: exactly one of owner, scope=all, group_id or trigger_ids (50 max); unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids); inaccessible owner or group: 404; API key with trigger:stats per trigger and tenant:read:{id} for an organization; truncated=true beyond 10000 triggers (scope=all) or 500 (others). If a trigger of the scope is only readable through its public visibility (other owner), a field or a filter on a _ key is rejected (400). A _ key is only accepted if the merged schema exposes it.",
+                "description": "Returns the most frequent values, the coverage (present out of total_events) and the numeric min/max of a field over ALL events of the window and filter, for the whole scope. Counts are exact: values are grouped over the whole scope before keeping the top N (this is not a merge of per-trigger tops). Same parameters and rules as GET /triggers/{id}/metadata/facets (field required, limit default 5, max 50, 0 without values, window bounded to the last 30 days, from defaults to now-1h), with the scope rules of GET /events: exactly one of owner, scope=all, group_id or trigger_ids (50 max); unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids); inaccessible owner or group: 404; API key with trigger:stats per trigger and tenant:read:{id} for an organization; truncated=true beyond 10000 triggers (scope=all) or 500 (others). If a trigger of the scope is only readable through its public visibility (other owner), a field or a filter on a _ key is rejected (400). A _ key is only accepted if the merged schema exposes it. The triggers read only because they are public only count their events of the last 30 days before now; the other triggers of the call keep the whole window.",
                 "consumes": [
                     "application/json"
                 ],
@@ -2038,7 +2038,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns the merged metadata schema of several triggers in one call. Exactly one scope parameter: owner (personal or tenant:{id}, without triggers shared through access), scope=all (personal, organizations and shared triggers), group_id, or trigger_ids (50 max); none or several: 400. Same scope rules as GET /events: unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids), inaccessible owner or group: 404, API key with trigger:stats per trigger and tenant:read:{id} for an organization, truncated=true beyond 10000 triggers (scope=all) or 500 (others), never 400. For each trigger, the same 1000 recent events as GET /triggers/{id}/metadata, limited to the last 30 days; fields is the union of the fields, and a key seen with several types keeps the smallest in alphabetical order (array, boolean, null, number, object, string), as on a single trigger. total_events_analyzed is the number of sampled events. field_stats gives, for each key of fields and over those same sampled events, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), computed in the same single query. If a trigger of the scope is only readable through its public visibility (other owner), all _* server fields are removed from the schema.",
+                "description": "Returns the merged metadata schema of several triggers in one call. Exactly one scope parameter: owner (personal or tenant:{id}, without triggers shared through access), scope=all (personal, organizations and shared triggers), group_id, or trigger_ids (50 max); none or several: 400. Same scope rules as GET /events: unreadable triggers are ignored (trigger_ids returns skipped_trigger_ids), inaccessible owner or group: 404, API key with trigger:stats per trigger and tenant:read:{id} for an organization, truncated=true beyond 10000 triggers (scope=all) or 500 (others), never 400. For each trigger, the same 1000 recent events as GET /triggers/{id}/metadata, limited to the last 30 days; fields is the union of the fields, and a key seen with several types keeps the smallest in alphabetical order (array, boolean, null, number, object, string), as on a single trigger. total_events_analyzed is the number of sampled events. field_stats gives, for each key of fields and over those same sampled events, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), computed in the same single query. If a trigger of the scope is only readable through its public visibility (other owner), all _* server fields are removed from the schema. field_stats is then absent.",
                 "consumes": [
                     "application/json"
                 ],
@@ -2706,7 +2706,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Returns the authenticated account's Explore panes attached to a group. The first call of an account on a group it can read also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated.",
+                "description": "Returns the authenticated account's Explore panes attached to a group. The first call of an account with the manage right on the group also creates its default panes (country map, punch card, plus bars and heatmap when the group has metadata fields), once: panes deleted later are not recreated. Other readers get only the panes they already have, possibly none.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3409,7 +3409,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works. The same config rule applies to a config change on a pane that is already public.",
+                "description": "Updates a pane's name, config, width (half or full), or public flag. public=true shows the pane to anonymous visitors of its trigger (GET /public/triggers/{id}/panes): it needs a pane of a trigger the account can manage (403 otherwise) and a config with no axis, cross axis, filter or measure key starting with _ (400); a map pane is allowed. public=false always works for the owner. An account that does not own the pane but can manage its trigger may send public=false, as the only field (a field sent as null counts as absent), to take a public pane down; anything else on the pane of another account is 404. The same config rule applies to a config change on a pane that is already public.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3574,7 +3574,7 @@
         },
         "/public/panes/{id}/data": {
             "get": {
-                "description": "Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, or public triggers are disabled on the instance.",
+                "description": "Computes the breakdown of a public pane of a public trigger from its stored config (axis, cross axis, measure and filter): the visitor passes none of them, same response as GET /events/breakdown. The window is the pane range when it has one, otherwise from and to (default: the last 24 hours); in both cases it is bounded to the last 30 days before now: from is moved up to now-30d when older, and a window that ends before that is 400. tz is the time zone of the hour and weekday axes (default UTC). A map pane has no breakdown (400): it reads GET /public/triggers/{id}/geo. A visitor IP runs at most 2 of these calls at once (429 beyond), all visitors 16. 404 when the pane is not public, its trigger is not public, its owner can no longer manage the trigger, or public triggers are disabled on the instance.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4029,7 +4029,7 @@
         },
         "/public/triggers/{id}/events": {
             "get": {
-                "description": "Returns a paginated list of events for a public trigger (no authentication)",
+                "description": "Returns a paginated list of events for a public trigger (no authentication). Only the last 30 days before now are readable: an older from is moved to that bound, so is an older cursor when ascending, and a window that ends before it is an empty list.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4050,7 +4050,7 @@
                     },
                     {
                         "type": "string",
-                        "description": "Start (default: now-1h)",
+                        "description": "Start (default: now-1h, oldest: now-30d)",
                         "name": "from",
                         "in": "query"
                     },
@@ -4316,7 +4316,7 @@
         },
         "/public/triggers/{id}/metadata": {
             "get": {
-                "description": "Returns discovered metadata fields and their inferred types from events of a public trigger. field_stats gives, for each key of fields, present and distinct (capped at 1000 with distinct_capped=true) over the same sampled events; _* server fields are removed from fields and field_stats alike.",
+                "description": "Returns discovered metadata fields and their inferred types from events of a public trigger. _* server fields are removed from fields.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4340,7 +4340,7 @@
                     "200": {
                         "description": "Metadata schema with field types",
                         "schema": {
-                            "$ref": "#/definitions/dto.MetadataSchemaResponse"
+                            "$ref": "#/definitions/dto.PublicMetadataSchemaResponse"
                         }
                     },
                     "400": {
@@ -4366,7 +4366,7 @@
         },
         "/public/triggers/{id}/panes": {
             "get": {
-                "description": "Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out. Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.",
+                "description": "Returns the panes the managers of a public trigger made public, in display order (position), without authentication. A pane carries no owner, but its name and its whole config (axes, measure, filter values included) are published as stored. A pane whose stored config reads a server-generated key is left out, and so is a pane whose owner no longer can manage the trigger (it shows again if the right is given back). Each pane is read through GET /public/panes/{id}/data, except a map pane, which reads GET /public/triggers/{id}/geo. 404 when the trigger is private or unknown, or when public triggers are disabled on the instance.",
                 "consumes": [
                     "application/json"
                 ],
@@ -5804,7 +5804,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns the details of a specific trigger",
+                "description": "Returns the details of a specific trigger. A caller who reads it only because it is public (not its owner, a tenant member or a grantee) gets no account_id, owner_id, group_id nor public_quota, like an anonymous visitor.",
                 "consumes": [
                     "application/json"
                 ],
@@ -6192,7 +6192,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*",
+                "description": "Returns a paginated list of events for a trigger. Requires trigger:read:{id} or trigger:read:*. A caller who reads the trigger only because it is public (not its owner, a tenant member or a grantee) gets the events of the last 30 days only, like an anonymous visitor: an older from (and an older cursor when ascending) is moved to that bound, a window that ends before it is an empty list and an unreadable from or to is 400",
                 "consumes": [
                     "application/json"
                 ],
@@ -6489,7 +6489,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*",
+                "description": "Streams the events of a trigger as CSV (columns: time, trigger_id, metadata as compact JSON). Same from/to/filter as the events list. Range is capped at 31 days. A failure after streaming started cannot change the 200: the connection is closed without terminating the body so clients see a network error. Cells starting with =, +, -, @, tab or CR are prefixed with ' to neutralize spreadsheet formula injection. Requires trigger:stats:{id} or trigger:stats:*. A caller who reads the trigger only because it is public (not its owner, a tenant member or a grantee) only exports the events of the last 30 days: an older from is moved to that bound and a range that ends before it gives the header alone",
                 "produces": [
                     "text/csv"
                 ],
@@ -6844,7 +6844,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats.",
+                "description": "Returns discovered metadata fields and their inferred types from events of a trigger. field_stats gives, for each key of fields and over the same 1000 most recent events sampled for the types, present (events holding the key) and distinct (distinct values, capped at 1000 with distinct_capped=true), same computation as GET /events/schema. If the trigger is only readable through its public visibility (other owner), all _* server fields are removed from fields and field_stats. Such a caller also gets no field_stats.",
                 "consumes": [
                     "application/json"
                 ],
@@ -6914,7 +6914,7 @@
                         "ApiKeyAuth": []
                     }
                 ],
-                "description": "Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected \"_\" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*",
+                "description": "Returns the top values, coverage (present vs total events) and numeric min/max of one metadata field over ALL events of the range and filter. The range is clamped to the last 30 days. Server-injected \"_\" keys are accepted only when exposed by the metadata schema. Requires trigger:stats:{id} or trigger:stats:*. A caller who reads the trigger only because it is public (not its owner, a tenant member or a grantee) only gets the events of the last 30 days before now: an older from is moved to that bound and a range that ends before it gives an empty result",
                 "consumes": [
                     "application/json"
                 ],
@@ -7018,7 +7018,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Returns the authenticated account's Explore panes attached to a trigger. The first call of an account on a trigger it can read also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated.",
+                "description": "Returns the authenticated account's Explore panes attached to a trigger. The first call of an account with the manage right on the trigger also creates its default panes (country map, punch card, plus bars and heatmap when the trigger has metadata fields), once: panes deleted later are not recreated. Other readers get only the panes they already have, possibly none.",
                 "consumes": [
                     "application/json"
                 ],
@@ -8812,14 +8812,13 @@
         "dto.MetadataSchemaResponse": {
             "type": "object",
             "required": [
-                "field_stats",
                 "fields",
                 "total_events_analyzed",
                 "trigger_id"
             ],
             "properties": {
                 "field_stats": {
-                    "description": "FieldStats maps each key of fields to its coverage and cardinality over the\n1000 most recent events sampled for the types.",
+                    "description": "FieldStats maps each key of fields to its coverage and cardinality over the\n1000 most recent events sampled for the types.\nAbsent for a public-only reader.",
                     "type": "object",
                     "additionalProperties": {
                         "$ref": "#/definitions/dto.ScopedFieldStats"
@@ -8965,6 +8964,36 @@
                         "full"
                     ],
                     "example": "half"
+                }
+            }
+        },
+        "dto.PublicMetadataSchemaResponse": {
+            "type": "object",
+            "required": [
+                "fields",
+                "total_events_analyzed",
+                "trigger_id"
+            ],
+            "properties": {
+                "fields": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "example": {
+                        "count": "number",
+                        "page": "string",
+                        "userId": "string"
+                    }
+                },
+                "total_events_analyzed": {
+                    "type": "integer",
+                    "example": 15234
+                },
+                "trigger_id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
                 }
             }
         },
@@ -9442,7 +9471,6 @@
         "dto.ScopedSchemaResponse": {
             "type": "object",
             "required": [
-                "field_stats",
                 "fields",
                 "skipped_trigger_ids",
                 "total_events_analyzed",
@@ -9450,7 +9478,7 @@
             ],
             "properties": {
                 "field_stats": {
-                    "description": "FieldStats maps each key of fields to its coverage and cardinality over the\nsame sampled events as total_events_analyzed.",
+                    "description": "FieldStats maps each key of fields to its coverage and cardinality over the\nsame sampled events as total_events_analyzed. Absent when the scope holds a\ntrigger read only because it is public.",
                     "type": "object",
                     "additionalProperties": {
                         "$ref": "#/definitions/dto.ScopedFieldStats"
@@ -10047,13 +10075,11 @@
         "dto.TriggerResponse": {
             "type": "object",
             "required": [
-                "account_id",
                 "allow_public_events",
                 "created_at",
                 "event_mode",
                 "id",
                 "name",
-                "owner_id",
                 "owner_type",
                 "tags",
                 "updated_at",
