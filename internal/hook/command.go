@@ -152,11 +152,54 @@ func nextWord(s string, i int) (shellWord, int) {
 	return w, len(s)
 }
 
+// isFileDescriptor reports whether a word is the number before a redirection.
+func isFileDescriptor(w shellWord) bool {
+	return w.plain && (w.end == '<' || w.end == '>') && w.value != "" && strings.Trim(w.value, "0123456789") == ""
+}
+
+func isRedirect(s string, i int) bool {
+	return s[i] == '<' || s[i] == '>' || (s[i] == '&' && i+1 < len(s) && s[i+1] == '>')
+}
+
+// redirections are the operators followed by one word, longest first.
+var redirections = []string{"&>>", "&>", ">>", ">&", ">|", "<&", "<>", ">", "<"}
+
+// skipRedirect returns the position after the redirection at i and its target,
+// ok false when where it ends is not sure.
+func skipRedirect(s string, i int) (int, bool) {
+	if strings.HasPrefix(s[i:], "<<") {
+		return 0, false // a here-document: the next lines are its text
+	}
+	for _, op := range redirections {
+		if strings.HasPrefix(s[i:], op) {
+			i += len(op)
+			break
+		}
+	}
+	for i < len(s) && (s[i] == ' ' || s[i] == '\t') {
+		i++
+	}
+	target, next := nextWord(s, i)
+	// "!" is the zsh form of ">|": the target is the word after it.
+	if target.opaque || next == i || target.value == "!" {
+		return 0, false
+	}
+	return next, true
+}
+
 func fromLine(line string, depth int) string {
 	line = strings.ReplaceAll(line, "\\\n", "")
 	var argv []string
 	i := 0
 	for i < len(line) {
+		if isRedirect(line, i) {
+			next, ok := skipRedirect(line, i)
+			if !ok {
+				return ""
+			}
+			i = next
+			continue
+		}
 		switch line[i] {
 		case ' ', '\t', '\r', '\n', ';', '&':
 			i++
@@ -164,9 +207,12 @@ func fromLine(line string, depth int) string {
 		}
 		w, next := nextWord(line, i)
 		if w.opaque || next == i {
-			return "" // a redirection, a subshell or a substitution first
+			return "" // a subshell or a substitution first
 		}
 		i = next
+		if isFileDescriptor(w) {
+			continue // the redirection is read next
+		}
 		if assignmentRe.MatchString(w.value) {
 			if w.end == '(' {
 				return "" // array assignment
@@ -187,7 +233,7 @@ func fromLine(line string, depth int) string {
 				continue
 			}
 			arg, n := nextWord(line, i)
-			if n == i {
+			if n == i || isFileDescriptor(arg) {
 				break // an operator ends the command
 			}
 			i = n
