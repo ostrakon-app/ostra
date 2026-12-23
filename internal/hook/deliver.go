@@ -131,6 +131,44 @@ func (c triggerCache) completeAndFresh(slugs []string) bool {
 // for the next SessionStart.
 type failure struct {
 	Code int `json:"code"`
+	// Reason is one of the refused constants, else empty: no text of the server
+	// is kept.
+	Reason  string `json:"reason,omitempty"`
+	Trigger string `json:"trigger,omitempty"`
+}
+
+// The reasons of a 403 on a send.
+const (
+	refusedScope = "scope" // the key lacks trigger:hit
+	refusedOwner = "owner" // the trigger is another account's
+)
+
+// refusedReason tells the two apart: the server gives both the same error code.
+func refusedReason(res *client.Response) string {
+	var body struct {
+		Message string `json:"message"`
+	}
+	if res.StatusCode != http.StatusForbidden || json.Unmarshal(res.Body, &body) != nil {
+		return ""
+	}
+	switch {
+	case body.Message == "trigger does not belong to your account":
+		return refusedOwner
+	case strings.HasPrefix(body.Message, "insufficient permissions (required scope: trigger:hit:"):
+		return refusedScope
+	}
+	return ""
+}
+
+// sent forgets the last refusal once an event goes through. The refusal of one
+// trigger of another account stays: the other triggers say nothing about it.
+func (st store) sent(id string) {
+	var f failure
+	if data, err := os.ReadFile(st.failFile()); err == nil && json.Unmarshal(data, &f) == nil &&
+		f.Reason == refusedOwner && f.Trigger != id {
+		return
+	}
+	_ = os.Remove(st.failFile())
 }
 
 type delivery struct {
@@ -239,11 +277,11 @@ func (d *delivery) post(id string, e jobEvent) int {
 	}
 	switch {
 	case res.OK():
-		_ = os.Remove(d.store.failFile())
+		d.store.sent(id)
 	default:
 		d.s.logFailure(id, fmt.Sprintf("HTTP %d", res.StatusCode))
 		if code := res.StatusCode; (code >= 300 && code < 400) || code == 401 || code == 403 {
-			_ = writeJSON(d.store.failFile(), failure{code})
+			_ = writeJSON(d.store.failFile(), failure{code, refusedReason(res), id})
 		}
 	}
 	return res.StatusCode
@@ -376,15 +414,18 @@ func pick(triggers []remoteTrigger, slug string) (remoteTrigger, bool) {
 	return remoteTrigger{}, false
 }
 
-// listFor lists the triggers to pick slugs from. Whose they are is read only
-// when one of them would be matched by its name.
-func listFor(c *client.Client, slugs ...string) ([]remoteTrigger, error) {
+func (t remoteTrigger) ungrouped() bool { return t.GroupID == nil || *t.GroupID == "" }
+
+// listFor lists the triggers to pick slugs from. Whose they are takes one more
+// request, made only when one of them would be matched by its name or, when
+// grouping, put in the group.
+func listFor(c *client.Client, grouping bool, slugs ...string) ([]remoteTrigger, error) {
 	all, err := listAll[remoteTrigger](c, "/triggers")
 	if err != nil {
 		return nil, err
 	}
 	for _, slug := range slugs {
-		if t, ok := pick(all, slug); ok && t.Slug != slug {
+		if t, ok := pick(all, slug); ok && (t.Slug != slug || grouping && t.ungrouped()) {
 			return markShared(c, all)
 		}
 	}
@@ -473,7 +514,7 @@ func (d *delivery) create(slug, gid string) string {
 		_ = os.Remove(d.store.createFile())
 		return createdID(res)
 	case res.StatusCode == http.StatusConflict:
-		if all, err := listFor(d.client, slug); err == nil {
+		if all, err := listFor(d.client, false, slug); err == nil {
 			t, _ := pick(all, slug)
 			return t.ID
 		}
@@ -523,7 +564,7 @@ func (d *delivery) resolve() {
 		return
 	}
 
-	all, err := listFor(d.client, slugs...)
+	all, err := listFor(d.client, d.s.group != "", slugs...)
 	if err != nil {
 		d.s.logFailure("-", "resolve: list triggers: "+err.Error())
 		return
@@ -538,7 +579,7 @@ func (d *delivery) resolve() {
 		if ok {
 			found[slug] = t
 		}
-		needGroup = needGroup || !ok || t.GroupID == nil || *t.GroupID == ""
+		needGroup = needGroup || !ok || t.ungrouped() && !t.Shared
 	}
 	gid := ""
 	if needGroup && d.s.group != "" {
@@ -551,7 +592,7 @@ func (d *delivery) resolve() {
 		switch {
 		case !ok:
 			t.ID = d.create(slug, gid)
-		case gid != "" && (t.GroupID == nil || *t.GroupID == ""):
+		case gid != "" && t.ungrouped() && !t.Shared:
 			// Best effort: a key without trigger:manage gets a 403.
 			_, _ = d.client.Patch("/triggers/"+t.ID, map[string]any{"group_id": gid}, nil)
 		}

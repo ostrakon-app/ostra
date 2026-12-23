@@ -165,3 +165,38 @@ func TestStaleCacheSendsThenRefreshes(t *testing.T) {
 	h.hook("UserPromptSubmit", nil)
 	assert.Len(t, st.read().Triggers, 9)
 }
+
+// A trigger of another account that has the slug of the hook is left where it
+// is, as setup leaves it, and is no reason to create the group.
+func TestSharedTriggerIsNotGrouped(t *testing.T) {
+	h := newHarness(t)
+	for _, slug := range (codex{}).Slugs() {
+		h.api.triggers = append(h.api.triggers, fakeTrigger{ID: uuid.NewString(), Slug: slug, Name: slug,
+			Foreign: slug == "codex-tool-use", GroupID: groupUnless(slug == "codex-tool-use")})
+	}
+	h.hook("UserPromptSubmit", nil)
+	assert.Zero(t, h.api.count("PATCH /triggers/"))
+	assert.Zero(t, h.api.count("GET /groups"))
+	assert.Zero(t, h.api.count("POST /groups"))
+	assert.Equal(t, []string{"codex-user-prompt"}, h.api.slugs())
+	assert.Len(t, theStore(h).read().Triggers, 9)
+}
+
+// Whose the triggers are is asked only when one of them may be grouped.
+func TestRefreshAsksForOwnersOnlyToGroup(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", nil)
+	before := h.api.count("GET /triggers")
+	expire(t, theStore(h))
+	unthrottle(t, theStore(h))
+	h.hook("UserPromptSubmit", nil)
+	assert.Equal(t, before+1, h.api.count("GET /triggers"))
+}
+
+func groupUnless(ungrouped bool) *string {
+	if ungrouped {
+		return nil
+	}
+	g := uuid.NewString()
+	return &g
+}

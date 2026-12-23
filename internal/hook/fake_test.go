@@ -25,6 +25,7 @@ type fakeTrigger struct {
 	Slug    string  `json:"slug"`
 	Name    string  `json:"name"`
 	GroupID *string `json:"group_id,omitempty"`
+	Foreign bool    `json:"-"` // another account's, shared with this one
 }
 
 type sent struct {
@@ -43,12 +44,13 @@ type fakeAPI struct {
 	raw      []string // every request: headers and body
 	keys     []string
 	auth     []string
-	status   map[string]int // "METHOD /path" (prefix) -> forced status
-	pageSize int            // 0: a plain array
+	status   map[string]int    // "METHOD /path" (prefix) -> forced status
+	body     map[string]string // the body of a forced status, by the same prefix
+	pageSize int               // 0: a plain array
 }
 
 func newFakeAPI(t *testing.T) *fakeAPI {
-	f := &fakeAPI{status: map[string]int{}}
+	f := &fakeAPI{status: map[string]int{}, body: map[string]string{}}
 	f.Server = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.Close)
 	return f
@@ -70,6 +72,7 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 				w.Header().Set("Location", "/elsewhere")
 			}
 			w.WriteHeader(code)
+			_, _ = io.WriteString(w, f.body[prefix])
 			return
 		}
 	}
@@ -82,6 +85,14 @@ func (f *fakeAPI) serve(w http.ResponseWriter, r *http.Request) {
 	str := func(k string) string { s, _ := in[k].(string); return s }
 
 	switch {
+	case line == "GET /triggers" && r.URL.Query().Get("owner") == "personal":
+		own := []fakeTrigger{}
+		for _, t := range f.triggers {
+			if !t.Foreign {
+				own = append(own, t)
+			}
+		}
+		answer(200, own)
 	case line == "GET /triggers":
 		if f.pageSize == 0 {
 			answer(200, append([]fakeTrigger{}, f.triggers...))

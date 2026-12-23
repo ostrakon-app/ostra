@@ -101,7 +101,7 @@ func (c codex) Parse(event string, payload []byte) (Input, bool) {
 		if strings.HasPrefix(p.ToolName, "mcp__") {
 			in.Slugs = append(in.Slugs, "codex-mcp-tool-use")
 		}
-		in.File, in.Program = codexToolTarget(p.ToolName, p.ToolInput)
+		in.File, in.Program = codexToolTarget(p.ToolName, p.ToolInput, p.CWD)
 		in.Skill = codexSkill(p.ToolName, p.ToolInput)
 	case "SubagentStart":
 		one(KindAgentStart, "codex-agent-spawn")
@@ -149,9 +149,12 @@ func codexSkill(tool string, raw json.RawMessage) string {
 	return in.Skill
 }
 
+// codexPatchTool edits files. Its "command" is the patch, not a shell command.
+const codexPatchTool = "apply_patch"
+
 // codexToolTarget returns the file a tool works on, or the program name of a
 // shell command. Nothing else of the tool input leaves this function.
-func codexToolTarget(tool string, raw json.RawMessage) (file, program string) {
+func codexToolTarget(tool string, raw json.RawMessage, cwd string) (file, program string) {
 	var in map[string]json.RawMessage
 	if json.Unmarshal(raw, &in) != nil {
 		return "", ""
@@ -162,6 +165,9 @@ func codexToolTarget(tool string, raw json.RawMessage) (file, program string) {
 			cmd = in["cmd"]
 		}
 		return "", programName(cmd)
+	}
+	if tool == codexPatchTool {
+		return patchedFile(in["command"], cwd), ""
 	}
 	for _, key := range []string{"file_path", "notebook_path"} {
 		var s string

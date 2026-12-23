@@ -274,3 +274,51 @@ func TestRedirectDoesNotCarryTheKey(t *testing.T) {
 	h.hook("UserPromptSubmit", nil)
 	assert.Zero(t, hits.Load())
 }
+
+// A send is refused with a 403 for more than one reason, told apart by the
+// answer of the server. None of its text is kept.
+func TestRefusedSendNamesItsReason(t *testing.T) {
+	const scope, owner = "trigger:hit scope", "another account"
+	for name, tc := range map[string]struct {
+		body        string
+		want, not   string
+		setupAdvice bool
+	}{
+		"missing scope": {`{"error":"forbidden","message":"insufficient permissions (required scope: trigger:hit:0b9a)"}`,
+			"lacks the trigger:hit scope", owner, true},
+		"not the owner": {`{"error":"forbidden","message":"trigger does not belong to your account"}`,
+			owner, scope, false},
+		"unknown answer": {`{"error":"forbidden","message":"servertext"}`, "403 on send", "lacks", true},
+		"no body":        {"", "403 on send", "lacks", true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t)
+			h.api.status["POST /triggers/"] = 403
+			h.api.body["POST /triggers/"] = tc.body
+			h.hook("UserPromptSubmit", nil)
+			data, err := os.ReadFile(theStore(h).failFile())
+			require.NoError(t, err)
+			for _, text := range []string{"servertext", "insufficient", "belong"} {
+				assert.NotContains(t, string(data)+h.failLog(), text)
+			}
+			msg := systemMessage(t, h.hook("SessionStart", nil))
+			assert.Contains(t, msg, tc.want)
+			assert.NotContains(t, msg, tc.not)
+			assert.NotContains(t, msg, "servertext")
+			assert.Equal(t, tc.setupAdvice, strings.Contains(msg, "ostra hook setup"), msg)
+		})
+	}
+}
+
+// The refusal of one trigger of another account is not cleared by the events the
+// other triggers accept.
+func TestOwnershipRefusalOutlivesOtherSends(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", nil)
+	id := theStore(h).read().Triggers["codex-compact"]
+	h.api.status["POST /triggers/"+id] = 403
+	h.api.body["POST /triggers/"+id] = `{"error":"forbidden","message":"trigger does not belong to your account"}`
+	h.hook("PreCompact", nil)
+	h.hook("UserPromptSubmit", nil)
+	assert.Contains(t, systemMessage(t, h.hook("SessionStart", nil)), "another account")
+}

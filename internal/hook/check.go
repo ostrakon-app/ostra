@@ -18,14 +18,21 @@ const (
 	docsHint = `See "Hooks for coding agents" in the ostra documentation.`
 )
 
-func causeText(code int, sending bool) string {
+// causeText words a refusal; reason is that of a 403 on send, when known.
+func causeText(code int, sending bool, reason string) string {
 	switch {
 	case code >= 300 && code < 400:
 		return fmt.Sprintf("the API URL redirects (HTTP %d): use the final https:// URL", code)
 	case code == 401:
 		return "the API key is rejected (401)"
-	case code == 403 && sending:
+	case code == 403 && sending && reason == refusedScope:
 		return "the API key lacks the trigger:hit scope (403 on send): events are dropped"
+	case code == 403 && sending && reason == refusedOwner:
+		return "a trigger of the hook belongs to another account and you do not have the hit permission " +
+			"on it (403 on send): its events are dropped, ask its owner for the permission or to delete the trigger"
+	case code == 403 && sending:
+		return "the API refuses events (403 on send): they are dropped, check that the key has the " +
+			"trigger:hit scope and that you may send to the triggers of the hook"
 	case code == 403:
 		return "the API key lacks the trigger:read scope (403)"
 	}
@@ -60,7 +67,7 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 			case err != nil:
 				probed = "the API is unreachable: check the API URL and the network"
 			case !res.OK():
-				probed = causeText(res.StatusCode, false)
+				probed = causeText(res.StatusCode, false, "")
 				s.setupHelps = s.setupHelps || keyRefused(res.StatusCode)
 			}
 			if probed != "" {
@@ -86,9 +93,12 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 		if data, err := os.ReadFile(st.failFile()); err == nil {
 			var f failure
 			_ = os.Remove(st.failFile())
-			if json.Unmarshal(data, &f) == nil && f.Code != 0 && causeText(f.Code, true) != probed {
-				problems = append(problems, causeText(f.Code, true))
-				s.setupHelps = s.setupHelps || keyRefused(f.Code)
+			if json.Unmarshal(data, &f) == nil && f.Code != 0 {
+				if text := causeText(f.Code, true, f.Reason); text != probed {
+					problems = append(problems, text)
+					// No key sends to the trigger of another account.
+					s.setupHelps = s.setupHelps || keyRefused(f.Code) && f.Reason != refusedOwner
+				}
 			}
 		}
 	}

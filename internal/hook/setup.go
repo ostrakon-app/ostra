@@ -718,7 +718,6 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 // returns the ids by slug.
 func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigger, gid, icon, color string) map[string]string {
 	name := r.Group.Name
-	ungrouped := func(t remoteTrigger) bool { return t.GroupID == nil || *t.GroupID == "" }
 	found := map[string]remoteTrigger{}
 	needGroup := false
 	for _, slug := range a.Slugs() {
@@ -726,7 +725,7 @@ func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigge
 		if ok {
 			found[slug] = t
 		}
-		needGroup = needGroup || !ok || ungrouped(t) && !t.Shared
+		needGroup = needGroup || !ok || t.ungrouped() && !t.Shared
 	}
 
 	// The group is created only when there is something to put in it.
@@ -766,11 +765,11 @@ func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigge
 			switch {
 			case t.Shared:
 				r.shared(&item)
-			case name != "" && !ungrouped(t) && *t.GroupID != gid:
+			case name != "" && !t.ungrouped() && *t.GroupID != gid:
 				item.Status, item.Detail = StatusLeftAlone, "in another group, not moved"
-			case grouping && ungrouped(t) && o.DryRun:
+			case grouping && t.ungrouped() && o.DryRun:
 				item.Status = StatusWouldAttach
-			case grouping && ungrouped(t):
+			case grouping && t.ungrouped():
 				attachTrigger(o, r, &item, gid)
 			}
 		}
