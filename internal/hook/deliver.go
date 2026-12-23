@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -291,6 +292,8 @@ type remoteTrigger struct {
 	Slug    string  `json:"slug"`
 	Name    string  `json:"name"`
 	GroupID *string `json:"group_id"`
+	// Shared: another owner's, shared with the account. Set by listTriggers.
+	Shared bool `json:"-"`
 }
 
 type remoteGroup struct {
@@ -329,11 +332,15 @@ func listPage[T any](body []byte) (items []T, next string, err error) {
 
 // listAll follows the cursor. Any failure returns an error: a partial list must
 // never lead to a creation.
-func listAll[T any](c *client.Client, path string) ([]T, error) {
+func listAll[T any](c *client.Client, path string, query ...map[string]string) ([]T, error) {
 	var all []T
 	cursor := ""
 	for range maxPages {
-		res, err := c.Get(path, map[string]string{"cursor": cursor}, nil)
+		params := map[string]string{"cursor": cursor}
+		for _, q := range query {
+			maps.Copy(params, q)
+		}
+		res, err := c.Get(path, params, nil)
 		if err != nil {
 			return nil, transportError(err)
 		}
@@ -459,10 +466,25 @@ func (d *delivery) create(slug, gid string) string {
 	default:
 		d.s.logFailure(slug, fmt.Sprintf("create: HTTP %d", res.StatusCode))
 		if res.StatusCode == http.StatusForbidden {
-			_ = writeFile(d.store.createFile(), nil)
+			_ = writeFile(d.store.createFile(), refusalMarker(res))
 		}
 	}
 	return ""
+}
+
+// limitReached is the error code of the server for a creation the plan refuses:
+// a 403 too, like a missing scope.
+const limitReached = "limit_reached"
+
+// refusalMarker is what the create-refused file holds: limitReached, else nothing.
+func refusalMarker(res *client.Response) []byte {
+	var body struct {
+		Error string `json:"error"`
+	}
+	if json.Unmarshal(res.Body, &body) == nil && body.Error == limitReached {
+		return []byte(limitReached)
+	}
+	return nil
 }
 
 // resolve fills the trigger cache: one resolver at a time per API and agent, at

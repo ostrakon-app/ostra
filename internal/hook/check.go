@@ -67,10 +67,17 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 				problems = append(problems, probed)
 			}
 		}
-		if _, err := os.Stat(st.createFile()); err == nil {
+		if reason, err := os.ReadFile(st.createFile()); err == nil {
 			_ = os.Remove(st.createFile())
 			// Nothing to report once every trigger exists.
-			if !st.read().complete(a.Slugs()) {
+			switch {
+			case st.read().complete(a.Slugs()):
+			case string(reason) == limitReached:
+				// Not setupHelps: the hook creates them once the plan allows it.
+				problems = append(problems, "the trigger limit of your plan is reached (403 on create): "+
+					"the missing triggers are not created and their events are dropped until you delete "+
+					"unused triggers or change plan")
+			default:
 				s.setupHelps = true
 				problems = append(problems, "the API key lacks the trigger:create scope (403 on create): "+
 					"the missing triggers are not created and their events are dropped")

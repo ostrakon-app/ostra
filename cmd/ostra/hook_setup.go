@@ -61,7 +61,7 @@ not install the hooks in the agent.`,
 		if err := printSetup(report); err != nil {
 			return err
 		}
-		if !report.Failed {
+		if !report.Failed && !report.Unconfirmed {
 			return nil
 		}
 		code := 1
@@ -101,13 +101,18 @@ func printSetup(r *hook.SetupReport) error {
 		summary = "Setup is incomplete: fix what failed and run it again."
 	case r.DryRun:
 		summary = "Dry run: nothing was changed."
+	case r.Unconfirmed:
+		summary = "Setup is not confirmed: the shared triggers may refuse the events."
 	case !r.Changed:
 		summary = fmt.Sprintf("Nothing to change: %s is already set up.", r.Agent)
 	}
 	next := fmt.Sprintf("Next: have %s call `ostra hook %s <event>` from its hooks. Setup does not install them.",
 		r.Agent, r.Agent)
-	if r.Failed {
+	switch {
+	case r.Failed:
 		next = fmt.Sprintf("Next: run `ostra hook setup %s` again once fixed.", r.Agent)
+	case r.Unconfirmed:
+		next = "If you have the hit permission on the shared triggers, they work. " + next
 	}
 
 	if outFormat == "json" {
@@ -116,9 +121,9 @@ func printSetup(r *hook.SetupReport) error {
 			Complete bool   `json:"complete"`
 			Message  string `json:"message"`
 			NextStep string `json:"next_step"`
-		}{r, !r.Failed, summary, next})
+		}{r, !r.Failed && !r.Unconfirmed, summary, next})
 	}
-	if flagQuiet && !r.Failed {
+	if flagQuiet && !r.Failed && !r.Unconfirmed {
 		return nil
 	}
 

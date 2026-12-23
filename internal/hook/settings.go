@@ -288,7 +288,7 @@ func loadSettings(a Adapter) *settings {
 		s.problem("no API URL: set api_url in %s, or ostra's endpoint", s.path)
 	}
 
-	s.readKey(keyFile)
+	s.readKey(a.Name(), keyFile)
 	return s
 }
 
@@ -335,7 +335,7 @@ func validKey(key string) bool {
 	return !strings.ContainsFunc(key, func(r rune) bool { return r < 0x21 || r > 0x7e })
 }
 
-func (s *settings) readKey(keyFile string) {
+func (s *settings) readKey(agent, keyFile string) {
 	if key := strings.TrimSpace(os.Getenv("OSTRA_HOOK_API_KEY")); key != "" {
 		s.setKey(key)
 		return
@@ -346,6 +346,9 @@ func (s *settings) readKey(keyFile string) {
 		return
 	}
 	keyFile = keyPath(s.path, keyFile)
+	if s.foreignKey(agent, keyFile) {
+		return
+	}
 	key, info, err := firstKey(keyFile)
 	if err != nil {
 		s.setupHelps = true
@@ -361,6 +364,29 @@ func (s *settings) readKey(keyFile string) {
 		return
 	}
 	s.setKey(key)
+}
+
+// foreignKey reports, as a problem, a key file of setup that is not for the
+// server in use: its key is not read, so never sent there.
+func (s *settings) foreignKey(agent, path string) bool {
+	if _, ofAServer := setupKeyFile(agent, path); !ofAServer || s.endpoint == "" {
+		return false
+	}
+	var what string
+	switch {
+	case filepath.Base(path) != filepath.Base(ownKeyFile(agent, s.endpoint)):
+		what = "was made by setup for another server than"
+	case linksToOtherServer(path):
+		what = "links to the key of another server than"
+	default:
+		return false
+	}
+	url := redacted(s.endpoint)
+	// Not setupHelps: setup needs --endpoint here.
+	s.problem("the API key file %s %s %s, so it is not sent there. Run `ostra login --endpoint %s` then "+
+		"`ostra hook setup %s --endpoint %s`, which makes a new key there if it has none (the previous one "+
+		"is not revoked), or restore \"api_url\" in %s", path, what, url, url, agent, url, s.path)
+	return true
 }
 
 func (s *settings) setKey(key string) {

@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"net/url"
+	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -40,6 +41,32 @@ func ownKeyFile(agent, endpoint string) string {
 }
 
 var serverSuffix = regexp.MustCompile(`^-[0-9a-f]{8}$`)
+
+var serverKeyName = regexp.MustCompile(`^hook-.+-([0-9a-f]{8})\.key$`)
+
+// linksToOtherServer reports whether path, named as the key file of a server, is
+// a link that leads through the key file of another one.
+func linksToOtherServer(path string) bool {
+	own := serverKeyName.FindStringSubmatch(filepath.Base(path))
+	if own == nil {
+		return false
+	}
+	// Bounded: a loop of links gives no key anyway.
+	for range 40 {
+		target, err := os.Readlink(path)
+		if err != nil {
+			return false
+		}
+		if !filepath.IsAbs(target) {
+			target = filepath.Join(filepath.Dir(path), target)
+		}
+		path = target
+		if m := serverKeyName.FindStringSubmatch(filepath.Base(path)); m != nil && m[1] != own[1] {
+			return true
+		}
+	}
+	return false
+}
 
 // setupKeyFile reports whether path is a key file setup writes: one of a server,
 // or hook-<agent>.key.

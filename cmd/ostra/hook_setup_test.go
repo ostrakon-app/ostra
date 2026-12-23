@@ -137,19 +137,24 @@ func (f *setupAPI) serve(w http.ResponseWriter, r *http.Request) {
 
 	switch {
 	case line == "GET /triggers":
+		// As the server does, the list without owner adds the triggers shared with the account.
+		list := append([]setupObj{}, f.triggers...)
+		if r.URL.Query().Get("owner") == "personal" {
+			list = slices.DeleteFunc(list, func(t setupObj) bool { return t["shared"] == true })
+		}
 		if f.pageSize == 0 {
-			answer(200, append([]setupObj{}, f.triggers...))
+			answer(200, list)
 			return
 		}
 		from := 0
 		_, _ = fmt.Sscanf(r.URL.Query().Get("cursor"), "%d", &from)
-		to := min(from+f.pageSize, len(f.triggers))
+		to := min(from+f.pageSize, len(list))
 		if from > 0 && f.force["second-page"] != 0 {
 			w.WriteHeader(f.force["second-page"])
 			return
 		}
-		answer(200, setupObj{"data": f.triggers[from:to],
-			"cursor": setupObj{"next": fmt.Sprint(to), "has_more": to < len(f.triggers)}})
+		answer(200, setupObj{"data": list[from:to],
+			"cursor": setupObj{"next": fmt.Sprint(to), "has_more": to < len(list)}})
 	case line == "POST /triggers":
 		slug, _ := in["slug"].(string)
 		if f.hidden[slug] {

@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/faillog"
 )
 
 // The statuses of the items of a setup report.
@@ -33,6 +35,7 @@ const (
 	StatusWouldCreate = "would_create"
 	StatusWouldAttach = "would_attach"
 	StatusWouldWrite  = "would_write"
+	StatusShared      = "shared"
 )
 
 var keyScopes = []string{"trigger:read:*", "trigger:create:*", "trigger:hit:*"}
@@ -99,6 +102,10 @@ type SetupReport struct {
 	Failed       bool `json:"-"`
 	FailedStatus int  `json:"-"`
 	TimedOut     bool `json:"-"`
+	// Unconfirmed: nothing failed, but a trigger may refuse the events.
+	Unconfirmed bool `json:"-"`
+	// sessionLost: the login session was rejected on the way.
+	sessionLost bool
 }
 
 // SetupError stops a setup before it changes anything.
@@ -111,13 +118,25 @@ type SetupError struct {
 func (e *SetupError) Error() string { return e.msg }
 func (e *SetupError) Unwrap() error { return e.err }
 
-func stop(what string, err error) error {
+// endpointFlag completes the ostra commands setup advises: "" when they reach
+// its server without it.
+func (o SetupOptions) endpointFlag() string {
+	endpoint := strings.TrimRight(strings.TrimSpace(o.Endpoint), "/")
+	target := serverID(endpoint)
+	env := strings.TrimSpace(os.Getenv("OSTRA_ENDPOINT"))
+	if o.FileEndpoint != "" && serverID(o.FileEndpoint) == target && (env == "" || serverID(env) == target) {
+		return ""
+	}
+	return " --endpoint " + redacted(endpoint)
+}
+
+func (o SetupOptions) stop(what string, err error) error {
 	e := &SetupError{msg: what + ": " + err.Error(), err: err}
 	var se statusError
 	if errors.As(err, &se) {
 		e.Status = int(se)
 		if e.Status == http.StatusUnauthorized {
-			e.msg += " (run `ostra login`)"
+			e.msg += " (run `ostra login" + o.endpointFlag() + "`)"
 		}
 	}
 	return e
@@ -131,14 +150,17 @@ func refuse(format string, args ...any) error {
 func Agents() []string { return slices.Sorted(maps.Keys(adapters)) }
 
 func (r *SetupReport) fail(err error) {
+	var se statusError
+	status := 0
+	if errors.As(err, &se) {
+		status = int(se)
+	}
+	r.sessionLost = r.sessionLost || status == http.StatusUnauthorized
 	if r.Failed {
 		return
 	}
 	r.Failed = true
-	var se statusError
-	if errors.As(err, &se) {
-		r.FailedStatus = int(se)
-	}
+	r.FailedStatus = status
 	r.TimedOut = errors.Is(err, client.ErrTimeout)
 }
 
@@ -184,6 +206,10 @@ func inspectKeyFile(agent, configFile, path string) keyFile {
 	f.exists = true
 	if f.ours && !info.Mode().IsRegular() {
 		f.blocked, f.advice = f.path+" is a symlink or not a regular file", remove
+	}
+	if f.ofAServer && linksToOtherServer(f.path) {
+		f.problem, f.unreadable = "it links to the key of another server", true
+		return f
 	}
 	key, _, err := firstKey(f.path)
 	switch {
@@ -232,17 +258,17 @@ func probeKey(o SetupOptions, endpoint, key string) (bad string, badStatus int, 
 	res, err := s.newClient(o.UserAgent, o.Timeout, o.ConnectTimeout).Get("/triggers", map[string]string{"limit": "1"}, nil)
 	switch {
 	case err != nil:
-		return "", 0, "", stop("cannot test the current API key, nothing was changed", transportError(err))
+		return "", 0, "", o.stop("cannot test the current API key, nothing was changed", transportError(err))
 	case res.StatusCode == http.StatusUnauthorized:
 		return "it is rejected (401)", res.StatusCode, "", nil
 	case res.StatusCode == http.StatusForbidden:
 		return "it lacks the trigger:read scope (403)", res.StatusCode, "", nil
 	case !res.OK():
-		return "", 0, "", stop("cannot test the current API key, nothing was changed", statusError(res.StatusCode))
+		return "", 0, "", o.stop("cannot test the current API key, nothing was changed", statusError(res.StatusCode))
 	}
 	keys, err := listAll[remoteKey](o.Session, "/keys")
 	if err != nil {
-		return "", 0, "", stop("cannot check the scopes of the current API key, nothing was changed", err)
+		return "", 0, "", o.stop("cannot check the scopes of the current API key, nothing was changed", err)
 	}
 	for _, k := range keys {
 		if id := keyID(key); id != "" && k.ID == id {
@@ -384,6 +410,16 @@ func tilde(path string) string {
 	return path
 }
 
+// lockSetup keeps two setups from creating a key each. The system releases the
+// lock with the process, so a killed setup leaves none behind.
+func lockSetup() (unlock func(), ok bool, err error) {
+	dir := config.Dir()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, false, err
+	}
+	return faillog.TryLock(filepath.Join(dir, "hook-setup.lock"))
+}
+
 // Setup makes `ostra hook <agent> <event>` work: its triggers, their group, a
 // limited API key and hooks.json. An error means nothing was changed; a partial
 // failure is in the report.
@@ -391,6 +427,21 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 	a, ok := adapters[o.Agent]
 	if !ok {
 		return nil, refuse("unknown agent %q (supported: %s)", o.Agent, strings.Join(Agents(), ", "))
+	}
+	// Held from the reading of hooks.json and the key to the writing of both.
+	var lockErr error
+	if !o.DryRun {
+		unlock, ok, err := lockSetup()
+		switch {
+		case err != nil:
+			// Without a config directory to lock, no key can be stored in it.
+			lockErr = err
+		case !ok:
+			return nil, refuse("another `ostra hook setup` is running: wait for it, then run setup again. " +
+				"Nothing was changed")
+		default:
+			defer unlock()
+		}
 	}
 	cfg, err := readHookConfig(o.Agent)
 	if err != nil {
@@ -464,17 +515,21 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		Group:  SetupItem{Name: groupName, Status: StatusNone},
 		Config: SetupConfig{File: cfg.path, Status: StatusUnchanged}}
 
+	if lockErr != nil {
+		r.note("cannot lock the setup (%s): do not run two at once", cause(lockErr))
+	}
+
 	// Everything is read before anything is created: a partial list must never
 	// lead to a creation.
-	all, err := listAll[remoteTrigger](o.Session, "/triggers")
+	all, err := listTriggers(o.Session)
 	if err != nil {
-		return nil, stop("cannot list the triggers, nothing was created", err)
+		return nil, o.stop("cannot list the triggers, nothing was created", err)
 	}
 	gid := ""
 	if groupName != "" {
 		groups, err := listAll[remoteGroup](o.Session, "/groups")
 		if err != nil {
-			return nil, stop("cannot list the groups, nothing was created", err)
+			return nil, o.stop("cannot list the groups, nothing was created", err)
 		}
 		gid = pickGroup(groups, groupName)
 	}
@@ -526,8 +581,10 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		switch {
 		case moving:
 			r.Key.Detail = "the current key is not known to be for this server: it is not sent there"
-		case hasKey:
+		case current.key != "" || current.unreadable || envKey && file.key != "":
 			r.Key.Detail = "the current key is replaced: " + bad
+		case envKey:
+			r.Key.Detail = "the key of OSTRA_HOOK_API_KEY is not checked"
 		}
 	case bad != "":
 		r.Key.Status = StatusFailed
@@ -642,6 +699,9 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		}
 		prime(a, apiBase(hookURL), ids, r.Key.Status == StatusCreated || r.Key.Status == StatusKept)
 	}
+	if r.sessionLost {
+		r.note("the login session was rejected (401): run `ostra login%s`, then setup again", o.endpointFlag())
+	}
 	if os.Getenv("OSTRA_HOOK_API_KEY") != "" {
 		r.note("OSTRA_HOOK_API_KEY is set in this shell: where the hook sees it, it wins over the key file")
 	}
@@ -663,7 +723,7 @@ func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigge
 		if ok {
 			found[slug] = t
 		}
-		needGroup = needGroup || !ok || ungrouped(t)
+		needGroup = needGroup || !ok || ungrouped(t) && !t.Shared
 	}
 
 	// The group is created only when there is something to put in it.
@@ -701,6 +761,8 @@ func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigge
 		default:
 			item.ID = t.ID
 			switch {
+			case t.Shared:
+				r.shared(&item)
 			case name != "" && !ungrouped(t) && *t.GroupID != gid:
 				item.Status, item.Detail = StatusLeftAlone, "in another group, not moved"
 			case grouping && ungrouped(t) && o.DryRun:
@@ -715,6 +777,36 @@ func setupTriggers(o SetupOptions, a Adapter, r *SetupReport, all []remoteTrigge
 		r.Triggers = append(r.Triggers, item)
 	}
 	return ids
+}
+
+// listTriggers lists the triggers the account sees. The list without owner mixes
+// those shared with it into its own: Shared tells them apart.
+func listTriggers(c *client.Client) ([]remoteTrigger, error) {
+	all, err := listAll[remoteTrigger](c, "/triggers")
+	if err != nil || len(all) == 0 {
+		return all, err
+	}
+	own, err := listAll[remoteTrigger](c, "/triggers", map[string]string{"owner": "personal"})
+	if err != nil {
+		return nil, err
+	}
+	owned := map[string]bool{}
+	for _, t := range own {
+		owned[t.ID] = true
+	}
+	for i := range all {
+		all[i].Shared = !owned[all[i].ID]
+	}
+	return all, nil
+}
+
+// shared reports a trigger of another owner: it is left as it is, and nothing
+// tells whether the account may send it events.
+func (r *SetupReport) shared(item *SetupItem) {
+	r.Unconfirmed = true
+	item.Status = StatusShared
+	item.Detail = "not yours: whether you have the hit permission on it cannot be checked. Ask its owner for " +
+		"it, or to rename or delete the trigger so that setup creates yours (slugs are unique across the instance)"
 }
 
 // refusal is the status of a refused request with the reason the server gives.
@@ -749,9 +841,17 @@ func createTrigger(o SetupOptions, r *SetupReport, item *SetupItem, slug, gid st
 		item.Detail = err.Error()
 	case res.StatusCode == http.StatusConflict:
 		// Created meanwhile, or the slug belongs to someone else.
-		all, lerr := listAll[remoteTrigger](o.Session, "/triggers")
-		if t, ok := pick(all, slug); lerr == nil && ok {
+		all, lerr := listTriggers(o.Session)
+		if lerr != nil {
+			err = lerr
+			item.Detail = "HTTP 409, then the triggers could not be listed: " + lerr.Error() + " (run setup again)"
+			break
+		}
+		if t, ok := pick(all, slug); ok {
 			item.ID, item.Status = t.ID, StatusFound
+			if t.Shared {
+				r.shared(item)
+			}
 			return
 		}
 		err = statusError(res.StatusCode)
@@ -803,7 +903,7 @@ func createKey(o SetupOptions, r *SetupReport, path string) {
 		r.Key.Status, r.Key.Detail = StatusFailed, fmt.Sprintf(format, args...)
 		r.fail(err)
 	}
-	unsure := fmt.Sprintf("check `ostra api-keys list` for %q and revoke it", name)
+	unsure := fmt.Sprintf("check `ostra api-keys list%s` for %q and revoke it", o.endpointFlag(), name)
 
 	res, err := o.Session.Post("/keys", map[string]any{"name": name, "scopes": keyScopes}, nil)
 	if err != nil {
@@ -854,11 +954,16 @@ func createKey(o SetupOptions, r *SetupReport, path string) {
 // revoke revokes a new key that will not be used and says how it went.
 func revoke(o SetupOptions, id string) string {
 	if id == "" {
-		return "The new key has no id: check `ostra api-keys list` and revoke it"
+		return "The new key has no id: check `ostra api-keys list" + o.endpointFlag() + "` and revoke it"
 	}
 	res, err := o.Session.Delete("/keys/"+id, nil, nil)
 	if err != nil || !res.OK() {
-		return fmt.Sprintf("The new key %s could not be revoked: run `ostra api-keys revoke %s`", id, id)
+		login := ""
+		if err == nil && res.StatusCode == http.StatusUnauthorized {
+			login = "`ostra login" + o.endpointFlag() + "`, then "
+		}
+		return fmt.Sprintf("The new key %s could not be revoked: run %s`ostra api-keys revoke %s%s`",
+			id, login, id, o.endpointFlag())
 	}
 	return "The new key was revoked"
 }
