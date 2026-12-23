@@ -1,0 +1,471 @@
+package hook
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+
+	"github.com/ostrakon-app/ostra/internal/client"
+	"github.com/ostrakon-app/ostra/internal/faillog"
+)
+
+const (
+	cacheTTL        = 24 * time.Hour
+	resolveThrottle = 60 * time.Second
+	resolveWait     = 30 * time.Second
+	requestTimeout  = 5 * time.Second
+	connectTimeout  = 3 * time.Second
+	maxPages        = 100
+	maxJob          = 1 << 20
+)
+
+func (s *settings) logFailure(trigger, msg string) {
+	_ = faillog.Append(s.failLog, s.failMax, trigger, homeless(msg))
+}
+
+// newClient authenticates with the hook key only: no login session, and no
+// redirect that would take the key elsewhere.
+func (s *settings) newClient(userAgent string, timeout, connect time.Duration) *client.Client {
+	return client.New(s.endpoint, client.NewAuthResolver(s.key, "", nil)).
+		WithUserAgent(userAgent).
+		WithTimeouts(timeout, connect).
+		WithoutRedirects()
+}
+
+// requestError is a transport error without the URL, which may hold userinfo.
+func requestError(err error) string {
+	if errors.Is(err, client.ErrTimeout) {
+		return client.ErrTimeout.Error()
+	}
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		return "request failed: " + ue.Err.Error()
+	}
+	return "request failed"
+}
+
+// store is the local files of one agent on one API.
+type store struct{ prefix string }
+
+func newStore(agent, endpoint string) store {
+	sum := sha256.Sum256([]byte(endpoint))
+	return store{filepath.Join(cacheDir(), agent+"-"+hex.EncodeToString(sum[:8]))}
+}
+
+func (st store) cacheFile() string { return st.prefix + "-triggers.json" }
+func (st store) lockFile() string  { return st.prefix + "-resolve.lock" }
+func (st store) stampFile() string { return st.prefix + "-resolve.stamp" }
+func (st store) failFile() string  { return st.prefix + "-fail.json" }
+
+type triggerCache struct {
+	FetchedAt int64             `json:"fetched_at"`
+	Triggers  map[string]string `json:"triggers"`
+}
+
+func (st store) read() triggerCache {
+	var c triggerCache
+	if data, err := os.ReadFile(st.cacheFile()); err == nil && json.Unmarshal(data, &c) != nil {
+		c = triggerCache{}
+	}
+	for slug, id := range c.Triggers {
+		if uuid.Validate(id) != nil {
+			delete(c.Triggers, slug)
+		}
+	}
+	return c
+}
+
+func (c triggerCache) stale() bool { return time.Since(time.Unix(c.FetchedAt, 0)) > cacheTTL }
+
+func (c triggerCache) completeAndFresh(slugs []string) bool {
+	for _, slug := range slugs {
+		if c.Triggers[slug] == "" {
+			return false
+		}
+	}
+	return !c.stale()
+}
+
+// failure is the last send the server refused for a configuration reason, kept
+// for the next SessionStart.
+type failure struct {
+	Code int `json:"code"`
+}
+
+type delivery struct {
+	adapter Adapter
+	s       *settings
+	client  *client.Client
+	store   store
+}
+
+// Deliver sends the events of a job. It runs in the detached process.
+func (r *Runner) Deliver(stdin io.Reader) {
+	data, err := io.ReadAll(io.LimitReader(stdin, maxJob))
+	if err != nil {
+		return
+	}
+	var j job
+	if json.Unmarshal(data, &j) != nil {
+		return
+	}
+	a, ok := adapters[j.Agent]
+	if !ok {
+		return
+	}
+	if j.Confirm != nil && !r.confirmFailure(a, &j) {
+		return
+	}
+	s := loadSettings(a)
+	if !s.ready() {
+		return
+	}
+	d := &delivery{adapter: a, s: s, store: newStore(a.Name(), s.endpoint),
+		client: s.newClient(r.UserAgent, requestTimeout, connectTimeout)}
+	stale := false
+	for _, e := range j.Events {
+		stale = d.send(e) || stale
+	}
+	if stale {
+		d.resolve()
+	}
+}
+
+// confirmFailure waits for a retry, then closes the turn if nothing else
+// happened in it, and completes the event with the turn's usage.
+func (r *Runner) confirmFailure(a Adapter, j *job) bool {
+	grace, sleep := r.FailGrace, r.Sleep
+	if grace == 0 {
+		grace = failGrace
+	}
+	if sleep == nil {
+		sleep = time.Sleep
+	}
+	sleep(grace)
+
+	s := loadSettings(a)
+	var u *usage
+	err := updateState(a.Name(), j.Confirm.Session, func(st *session) bool {
+		if t := st.Turns[j.Confirm.Turn]; t != nil && !t.Closed && t.Fail == j.Confirm.Fail {
+			u = st.close(j.Confirm.Turn)
+		}
+		return false
+	})
+	if err != nil || u == nil || len(j.Events) != 1 {
+		return false
+	}
+	u.addTo(j.Events[0].Meta, s.noCost)
+	return true
+}
+
+// send posts one event and reports whether the trigger cache needs a refresh.
+func (d *delivery) send(e jobEvent) (stale bool) {
+	cache := d.store.read()
+	id := cache.Triggers[e.Slug]
+	if id == "" {
+		d.resolve()
+		cache = d.store.read()
+		if id = cache.Triggers[e.Slug]; id == "" {
+			d.s.logFailure(e.Slug, "event dropped: the trigger is not resolved")
+			return false
+		}
+	}
+	status := d.post(id, e)
+	if status == http.StatusNotFound {
+		// The trigger was deleted: forget it, find or create it again.
+		d.purge(e.Slug, id)
+		d.resolve()
+		if next := d.store.read().Triggers[e.Slug]; next != "" {
+			d.post(next, e)
+		}
+		return false
+	}
+	return cache.stale()
+}
+
+func (d *delivery) post(id string, e jobEvent) int {
+	res, err := d.client.Post("/triggers/"+id+"/events", map[string]any{"metadata": e.Meta}, nil)
+	if err != nil {
+		d.s.logFailure(id, requestError(err))
+		return 0
+	}
+	switch {
+	case res.OK():
+		_ = os.Remove(d.store.failFile())
+	default:
+		d.s.logFailure(id, fmt.Sprintf("HTTP %d", res.StatusCode))
+		if code := res.StatusCode; (code >= 300 && code < 400) || code == 401 || code == 403 {
+			_ = writeJSON(d.store.failFile(), failure{code})
+		}
+	}
+	return res.StatusCode
+}
+
+// purge forgets a trigger id, unless another process already replaced it.
+func (d *delivery) purge(slug, id string) {
+	unlock, ok := d.lock()
+	if !ok {
+		return
+	}
+	defer unlock()
+	c := d.store.read()
+	if c.Triggers[slug] != id {
+		return
+	}
+	delete(c.Triggers, slug)
+	_ = writeJSON(d.store.cacheFile(), c)
+	_ = os.Remove(d.store.stampFile())
+}
+
+// lock takes the resolver lock, waiting for a running resolver: the event that
+// found no cached id is sent once that one is done.
+func (d *delivery) lock() (func(), bool) {
+	if os.MkdirAll(cacheDir(), 0o700) != nil {
+		return nil, false
+	}
+	deadline := time.Now().Add(resolveWait)
+	for {
+		unlock, ok, err := faillog.TryLock(d.store.lockFile())
+		if err != nil {
+			return nil, false
+		}
+		if ok {
+			return unlock, true
+		}
+		if time.Now().After(deadline) {
+			return nil, false
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+}
+
+type remoteTrigger struct {
+	ID      string  `json:"id"`
+	Slug    string  `json:"slug"`
+	Name    string  `json:"name"`
+	GroupID *string `json:"group_id"`
+}
+
+type remoteGroup struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+// listPage reads a list answer: an array, or an object with data and a cursor.
+func listPage[T any](body []byte) (items []T, next string, err error) {
+	if err := json.Unmarshal(body, &items); err == nil {
+		return items, "", nil
+	}
+	var page struct {
+		Data       *[]T            `json:"data"`
+		Cursor     json.RawMessage `json:"cursor"`
+		NextCursor string          `json:"next_cursor"`
+		HasMore    *bool           `json:"has_more"`
+	}
+	if err := json.Unmarshal(body, &page); err != nil || page.Data == nil {
+		return nil, "", errors.New("unexpected list answer")
+	}
+	more := page.HasMore
+	next = page.NextCursor
+	var object struct {
+		Next    string `json:"next"`
+		HasMore *bool  `json:"has_more"`
+	}
+	if json.Unmarshal(page.Cursor, &next) != nil && json.Unmarshal(page.Cursor, &object) == nil {
+		next, more = object.Next, object.HasMore
+	}
+	if more != nil && !*more {
+		next = ""
+	}
+	return *page.Data, next, nil
+}
+
+// listAll follows the cursor. Any failure returns an error: a partial list must
+// never lead to a creation.
+func listAll[T any](c *client.Client, path string) ([]T, error) {
+	var all []T
+	cursor := ""
+	for range maxPages {
+		res, err := c.Get(path, map[string]string{"cursor": cursor}, nil)
+		if err != nil {
+			return nil, errors.New(requestError(err))
+		}
+		if !res.OK() {
+			return nil, fmt.Errorf("HTTP %d", res.StatusCode)
+		}
+		items, next, err := listPage[T](res.Body)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, items...)
+		if next == "" {
+			return all, nil
+		}
+		cursor = next
+	}
+	return nil, errors.New("too many pages")
+}
+
+// pick finds a trigger by slug, then by exact name.
+func pick(triggers []remoteTrigger, slug string) (remoteTrigger, bool) {
+	for _, t := range triggers {
+		if t.Slug == slug && uuid.Validate(t.ID) == nil {
+			return t, true
+		}
+	}
+	for _, t := range triggers {
+		if t.Name == slug && uuid.Validate(t.ID) == nil {
+			return t, true
+		}
+	}
+	return remoteTrigger{}, false
+}
+
+func createdID(res *client.Response) string {
+	var body struct {
+		ID   string `json:"id"`
+		Data struct {
+			ID string `json:"id"`
+		} `json:"data"`
+	}
+	_ = json.Unmarshal(res.Body, &body)
+	for _, id := range []string{body.ID, body.Data.ID} {
+		if uuid.Validate(id) == nil {
+			return id
+		}
+	}
+	return ""
+}
+
+// group finds the group by name (exact, then case-insensitive) or creates it.
+// Best effort: "" when the key lacks the group scopes or anything fails.
+func (d *delivery) group() string {
+	find := func() (string, error) {
+		groups, err := listAll[remoteGroup](d.client, "/groups")
+		if err != nil {
+			return "", err
+		}
+		for _, fold := range []bool{false, true} {
+			for _, g := range groups {
+				if (g.Name == d.s.group || fold && strings.EqualFold(g.Name, d.s.group)) && uuid.Validate(g.ID) == nil {
+					return g.ID, nil
+				}
+			}
+		}
+		return "", nil
+	}
+	id, err := find()
+	if err != nil || id != "" {
+		return id
+	}
+	res, err := d.client.Post("/groups", map[string]any{"name": d.s.group, "icon": d.s.icon, "color": d.s.color}, nil)
+	switch {
+	case err != nil:
+		return ""
+	case res.OK():
+		return createdID(res)
+	case res.StatusCode == http.StatusConflict:
+		id, _ = find()
+		return id
+	}
+	return ""
+}
+
+// create makes a trigger, in the group when there is one. It returns the id.
+func (d *delivery) create(slug, gid string) string {
+	body := map[string]any{"name": slug, "slug": slug}
+	if gid != "" {
+		body["group_id"] = gid
+	}
+	res, err := d.client.Post("/triggers", body, nil)
+	if err != nil {
+		d.s.logFailure(slug, "create: "+requestError(err))
+		return ""
+	}
+	switch {
+	case res.OK():
+		return createdID(res)
+	case res.StatusCode == http.StatusConflict:
+		if all, err := listAll[remoteTrigger](d.client, "/triggers"); err == nil {
+			t, _ := pick(all, slug)
+			return t.ID
+		}
+	case gid != "" && (res.StatusCode == http.StatusBadRequest || res.StatusCode == http.StatusForbidden):
+		return d.create(slug, "") // the group is refused: the trigger matters more
+	default:
+		d.s.logFailure(slug, fmt.Sprintf("create: HTTP %d", res.StatusCode))
+	}
+	return ""
+}
+
+// resolve fills the trigger cache: one resolver at a time per API and agent, at
+// most one attempt per resolveThrottle.
+func (d *delivery) resolve() {
+	unlock, ok := d.lock()
+	if !ok {
+		return
+	}
+	defer unlock()
+
+	slugs := d.adapter.Slugs()
+	if d.store.read().completeAndFresh(slugs) {
+		return
+	}
+	if info, err := os.Stat(d.store.stampFile()); err == nil && time.Since(info.ModTime()) < resolveThrottle {
+		return
+	}
+	if writeFile(d.store.stampFile(), nil) != nil {
+		return
+	}
+
+	all, err := listAll[remoteTrigger](d.client, "/triggers")
+	if err != nil {
+		d.s.logFailure("-", "resolve: list triggers: "+err.Error())
+		return
+	}
+
+	// The group is looked up only when there is something to put in it, so a
+	// user who moved every trigger elsewhere gets no empty group back.
+	found := map[string]remoteTrigger{}
+	needGroup := false
+	for _, slug := range slugs {
+		t, ok := pick(all, slug)
+		if ok {
+			found[slug] = t
+		}
+		needGroup = needGroup || !ok || t.GroupID == nil || *t.GroupID == ""
+	}
+	gid := ""
+	if needGroup && d.s.group != "" {
+		gid = d.group()
+	}
+
+	cache := triggerCache{FetchedAt: time.Now().Unix(), Triggers: map[string]string{}}
+	for _, slug := range slugs {
+		t, ok := found[slug]
+		switch {
+		case !ok:
+			t.ID = d.create(slug, gid)
+		case gid != "" && (t.GroupID == nil || *t.GroupID == ""):
+			// Best effort: a key without trigger:manage gets a 403.
+			_, _ = d.client.Patch("/triggers/"+t.ID, map[string]any{"group_id": gid}, nil)
+		}
+		if t.ID != "" {
+			cache.Triggers[slug] = t.ID
+		}
+	}
+	if err := writeJSON(d.store.cacheFile(), cache); err != nil {
+		d.s.logFailure("-", "resolve: cache write: "+cause(err))
+	}
+}

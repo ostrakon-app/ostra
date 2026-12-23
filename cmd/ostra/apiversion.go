@@ -54,7 +54,7 @@ func apiVersionWarning(apiVersion string) string {
 // any error (no auth, network, timeout, unreadable cache) is ignored.
 // OSTRA_NO_VERSION_CHECK=1 turns it off.
 func checkAPIVersion(cmd *cobra.Command) {
-	if apiClient == nil || !apiClient.Used() || config.Getenv("NO_VERSION_CHECK") != "" || cmd == eventsSendCmd && eventHook {
+	if apiClient == nil || !apiClient.Used() || config.Getenv("NO_VERSION_CHECK") != "" || cmd == hookCmd || cmd == eventsSendCmd && eventHook {
 		return
 	}
 

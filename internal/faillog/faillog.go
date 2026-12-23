@@ -32,7 +32,7 @@ func Append(path string, maxLines int, trigger, msg string) error {
 	}
 	_ = os.Chmod(dir, 0700)
 
-	unlock, err := lock(path + ".lock")
+	unlock, err := Lock(path + ".lock")
 	if err != nil {
 		return fmt.Errorf("lock fail log: %w", err)
 	}

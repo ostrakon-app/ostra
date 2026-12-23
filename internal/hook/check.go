@@ -1,0 +1,80 @@
+package hook
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+const (
+	checkTimeout = 2500 * time.Millisecond
+	checkConnect = 2 * time.Second
+	docsHint     = `See "Hooks for coding agents" in the ostra documentation.`
+)
+
+func causeText(code int, sending bool) string {
+	switch {
+	case code >= 300 && code < 400:
+		return fmt.Sprintf("the API URL redirects (HTTP %d): use the final https:// URL", code)
+	case code == 401:
+		return "the API key is rejected (401)"
+	case code == 403 && sending:
+		return "the API key lacks the trigger:hit scope (403 on send): events are dropped"
+	case code == 403:
+		return "the API key lacks the trigger:read scope (403)"
+	}
+	return fmt.Sprintf("the API answers HTTP %d: check the API URL", code)
+}
+
+// check returns the configuration warning of a session start, "" when all is
+// well or when this session was already warned.
+func (r *Runner) check(a Adapter, s *settings, sid string) string {
+	marker := ""
+	if sid != "" {
+		marker = filepath.Join(cacheDir(), "warned", a.Name()+"-"+safeName(sid))
+		if _, err := os.Stat(marker); err == nil {
+			return ""
+		}
+	}
+	problems := s.problems
+
+	if s.ready() {
+		st := newStore(a.Name(), s.endpoint)
+		probed := ""
+		// A complete and fresh cache proves the setup works: no request then.
+		if !st.read().completeAndFresh(a.Slugs()) {
+			res, err := s.newClient(r.UserAgent, checkTimeout, checkConnect).Get("/triggers", map[string]string{"limit": "1"}, nil)
+			switch {
+			case err != nil:
+				probed = "the API is unreachable: check the API URL and the network"
+			case !res.OK():
+				probed = causeText(res.StatusCode, false)
+			}
+			if probed != "" {
+				problems = append(problems, probed)
+			}
+		}
+		if data, err := os.ReadFile(st.failFile()); err == nil {
+			var f failure
+			_ = os.Remove(st.failFile())
+			if json.Unmarshal(data, &f) == nil && f.Code != 0 && causeText(f.Code, true) != probed {
+				problems = append(problems, causeText(f.Code, true))
+			}
+		}
+	}
+
+	if len(problems) == 0 {
+		return ""
+	}
+	if marker != "" {
+		_ = writeFile(marker, nil)
+	}
+	msg := "Ostrakon: " + strings.Join(problems, "; ") + ". "
+	if !s.ready() {
+		msg += "Telemetry is off. "
+	}
+	return msg + docsHint
+}

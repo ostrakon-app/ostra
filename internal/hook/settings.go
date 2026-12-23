@@ -1,0 +1,332 @@
+package hook
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+
+	"github.com/ostrakon-app/ostra/internal/config"
+	"github.com/ostrakon-app/ostra/internal/faillog"
+)
+
+const (
+	configName    = "hooks.json"
+	maxConfigSize = 1 << 20
+	maxKeySize    = 4096
+)
+
+// privacy is how much of the local context an event carries.
+type privacy struct {
+	cwd, file  string // none, name, relative or full
+	host, user bool
+}
+
+// settings is the effective configuration of one agent.
+type settings struct {
+	path     string // the config file
+	endpoint string // API base URL, /api/v1 included
+	key      string
+	privacy  privacy
+	rules    []string // domain rules
+	prices   PriceTable
+	noCost   bool // the user prices are unreadable: no cost is better than a wrong one
+	group    string
+	icon     string
+	color    string
+
+	failLog  string
+	failMax  int
+	disabled bool     // the config file cannot be trusted: send nothing
+	problems []string // shown at SessionStart
+}
+
+// ready reports whether events can be sent.
+func (s *settings) ready() bool { return !s.disabled && s.endpoint != "" && s.key != "" }
+
+func (s *settings) problem(format string, args ...any) {
+	s.problems = append(s.problems, fmt.Sprintf(format, args...))
+}
+
+// configPath is $OSTRA_HOOK_CONFIG, else hooks.json in the ostra config dir.
+func configPath() string {
+	if p := os.Getenv("OSTRA_HOOK_CONFIG"); p != "" {
+		return p
+	}
+	return filepath.Join(config.Dir(), configName)
+}
+
+func expandHome(p string) string {
+	if rest, ok := strings.CutPrefix(p, "~/"); ok {
+		home, _ := os.UserHomeDir()
+		return filepath.Join(home, rest)
+	}
+	return p
+}
+
+// readBounded reads a regular file of at most limit bytes. A pipe or a device
+// would block the hook, so anything else is refused.
+func readBounded(path string, limit int64) ([]byte, fs.FileInfo, error) {
+	info, err := os.Stat(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, nil, errors.New("not a regular file")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer f.Close()
+	data, err := io.ReadAll(io.LimitReader(f, limit))
+	return data, info, err
+}
+
+// cause is an I/O error without the path, which the message already names.
+func cause(err error) string {
+	var pe *fs.PathError
+	if errors.As(err, &pe) {
+		return pe.Err.Error()
+	}
+	return err.Error()
+}
+
+// readFields returns the common keys of the config file, those of the agent's
+// section over them.
+func readFields(path, agent string) (map[string]json.RawMessage, error) {
+	data, _, err := readBounded(path, maxConfigSize)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) && os.Getenv("OSTRA_HOOK_CONFIG") == "" {
+			return nil, nil
+		}
+		return nil, errors.New(cause(err))
+	}
+	object := func(raw []byte, what string) (map[string]json.RawMessage, error) {
+		var m map[string]json.RawMessage
+		if !isJSONObject(raw) || json.Unmarshal(raw, &m) != nil {
+			return nil, fmt.Errorf("%s is not a valid JSON object", what)
+		}
+		return m, nil
+	}
+	fields, err := object(data, "the file")
+	if err != nil {
+		return nil, err
+	}
+	if raw, ok := fields["agents"]; ok && string(raw) != "null" {
+		all, err := object(raw, `"agents"`)
+		if err != nil {
+			return nil, err
+		}
+		if raw, ok = all[agent]; ok && string(raw) != "null" {
+			section, err := object(raw, fmt.Sprintf(`"agents.%s"`, agent))
+			if err != nil {
+				return nil, err
+			}
+			for k, v := range section {
+				if string(v) != "null" || k == "group" {
+					fields[k] = v
+				}
+			}
+		}
+	}
+	return fields, nil
+}
+
+func stringField(fields map[string]json.RawMessage, name string) (string, bool) {
+	raw, ok := fields[name]
+	if !ok || string(raw) == "null" {
+		return "", true
+	}
+	var s string
+	if json.Unmarshal(raw, &s) != nil {
+		return "", false
+	}
+	return strings.TrimSpace(s), true
+}
+
+// privacyOption reads one privacy field. An invalid value takes the minimal
+// value of that field and is reported.
+func (s *settings) privacyOption(fields map[string]json.RawMessage, name, minimal string, allowed ...string) string {
+	v, ok := stringField(fields, name)
+	v = strings.ToLower(v)
+	if ok && v == "" {
+		return ""
+	}
+	if ok && slices.Contains(allowed, v) {
+		return v
+	}
+	s.problem("invalid value for %q (%s): using %s", name, strings.Join(allowed, "|"), minimal)
+	return minimal
+}
+
+func (s *settings) readPrivacy(fields map[string]json.RawMessage) {
+	p := privacy{cwd: "name", file: "name", host: true, user: true}
+	switch s.privacyOption(fields, "detail", "minimal", "minimal", "paths", "full") {
+	case "paths":
+		p.cwd, p.file = "relative", "relative"
+	case "full":
+		p.cwd, p.file = "full", "full"
+	}
+	if v := s.privacyOption(fields, "cwd", "name", "none", "name", "relative", "full"); v != "" {
+		p.cwd = v
+	}
+	if v := s.privacyOption(fields, "file", "name", "none", "name", "relative", "full"); v != "" {
+		p.file = v
+	}
+	p.host = s.privacyOption(fields, "host", "on", "on", "off") != "off"
+	p.user = s.privacyOption(fields, "user", "on", "on", "off") != "off"
+	s.privacy = p
+}
+
+// apiBase normalizes an api_url into the API base URL.
+func apiBase(u string) string {
+	u = strings.TrimSuffix(strings.TrimSuffix(strings.TrimRight(u, "/"), "/api/v1"), "/")
+	if u == "" {
+		return ""
+	}
+	if !strings.Contains(u, "://") {
+		u = "https://" + u
+	}
+	return u + "/api/v1"
+}
+
+func validEndpoint(u string) bool {
+	parsed, err := url.Parse(u)
+	return err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != ""
+}
+
+// loadSettings reads the configuration of an agent. It never looks at the login
+// session nor at ostra's own API key.
+func loadSettings(a Adapter) *settings {
+	name, icon, color := a.Group()
+	s := &settings{
+		path: configPath(), group: name, icon: icon, color: color,
+		failLog: faillog.DefaultPath(), failMax: config.DefaultFailLogMaxLines,
+		prices: a.Prices(),
+	}
+
+	// ostra's own config gives the failure log and the default endpoint only.
+	ostraCfg, err := config.Load()
+	if err != nil {
+		ostraCfg = config.New()
+	}
+	_ = ostraCfg.ApplyEnv()
+	if ostraCfg.FailLog != "" {
+		s.failLog = ostraCfg.FailLog
+	}
+	s.failMax = ostraCfg.FailLogMaxLines
+
+	fields, err := readFields(s.path, a.Name())
+	if err != nil {
+		s.disabled = true
+		s.problem("cannot use %s: %v. No event is sent", s.path, err)
+		return s
+	}
+	s.readPrivacy(fields)
+
+	apiURL, urlOK := stringField(fields, "api_url")
+	keyFile, keyOK := stringField(fields, "api_key_file")
+	if !urlOK || !keyOK {
+		s.disabled = true
+		s.problem("cannot use %s: api_url and api_key_file must be strings. No event is sent", s.path)
+		return s
+	}
+
+	if raw, ok := fields["group"]; ok {
+		var g string
+		switch {
+		case string(raw) == "null":
+			s.group = ""
+		case json.Unmarshal(raw, &g) == nil:
+			s.group = strings.TrimSpace(g)
+		default:
+			s.group = ""
+			s.problem(`"group" must be a string: no group is managed`)
+		}
+	}
+	if raw, ok := fields["domain_rules"]; ok {
+		var one string
+		var many []string
+		switch {
+		case json.Unmarshal(raw, &one) == nil:
+			many = []string{one}
+		case json.Unmarshal(raw, &many) == nil:
+		default:
+			s.problem(`"domain_rules" must be a string or an array of strings: ignored`)
+		}
+		for _, entry := range many {
+			s.rules = append(s.rules, strings.FieldsFunc(entry, func(r rune) bool { return r == ';' || r == '\n' })...)
+		}
+	}
+	if raw, ok := fields["prices"]; ok && string(raw) != "null" {
+		var user PriceTable
+		if json.Unmarshal(raw, &user) != nil {
+			s.noCost = true
+			s.problem(`"prices" is not a price table: no cost is sent`)
+		} else {
+			s.prices = s.prices.merge(user)
+		}
+	}
+
+	switch {
+	case apiURL != "":
+		s.endpoint = apiBase(apiURL)
+	default:
+		s.endpoint = strings.TrimRight(strings.TrimSpace(ostraCfg.Endpoint), "/")
+	}
+	if s.endpoint != "" && !validEndpoint(s.endpoint) {
+		s.endpoint = ""
+		s.problem("the API URL is not a valid http(s) URL")
+	} else if s.endpoint == "" {
+		s.problem("no API URL: set api_url in %s, or ostra's endpoint", s.path)
+	}
+
+	s.readKey(keyFile)
+	return s
+}
+
+func (s *settings) readKey(keyFile string) {
+	if key := strings.TrimSpace(os.Getenv("OSTRA_HOOK_API_KEY")); key != "" {
+		s.setKey(key)
+		return
+	}
+	if keyFile == "" {
+		s.problem("no API key: set api_key_file in %s, or OSTRA_HOOK_API_KEY", s.path)
+		return
+	}
+	keyFile = expandHome(keyFile)
+	if !filepath.IsAbs(keyFile) {
+		keyFile = filepath.Join(filepath.Dir(s.path), keyFile)
+	}
+	data, info, err := readBounded(keyFile, maxKeySize)
+	if err != nil {
+		s.problem("cannot read the API key file %s: %s", keyFile, cause(err))
+		return
+	}
+	if runtime.GOOS != "windows" && info.Mode().Perm()&0o044 != 0 {
+		s.problem("the API key file %s is readable by other users: run chmod 600 on it", keyFile)
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			s.setKey(line)
+			return
+		}
+	}
+	s.problem("the API key file %s is empty", keyFile)
+}
+
+func (s *settings) setKey(key string) {
+	if strings.ContainsFunc(key, func(r rune) bool { return r < 0x21 || r > 0x7e }) {
+		s.problem("the API key holds characters a key cannot have")
+		return
+	}
+	s.key = key
+}

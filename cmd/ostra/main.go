@@ -25,7 +25,7 @@ var (
 )
 
 func main() {
-	if !quietHook(os.Args[1:]) {
+	if !quietHook(os.Args[1:]) && !agentHook(os.Args[1:]) {
 		warnLegacyName(os.Args[0], os.Stderr)
 	}
 	os.Exit(run(os.Args[1:]))
@@ -55,11 +55,19 @@ func quietHook(args []string) bool {
 // validation, panic): the failure goes to the failure log instead.
 func run(args []string) (code int) {
 	hook, strict := hookMode(args)
-	swallow := hook && !strict
+	agent := agentHook(args)
+	swallow := hook && !strict || agent
+	logFailure := func(err error) {
+		if agent {
+			logAgentHookFailure("invalid command line or internal error")
+			return
+		}
+		logHookFailure(args, err)
+	}
 	if swallow {
 		defer func() {
 			if r := recover(); r != nil {
-				logHookFailure(args, fmt.Errorf("panic: %v", r))
+				logFailure(fmt.Errorf("panic: %v", r))
 				code = 0
 			}
 		}()
@@ -72,7 +80,7 @@ func run(args []string) (code int) {
 		return 0
 	}
 	if swallow {
-		logHookFailure(args, err)
+		logFailure(err)
 		return 0
 	}
 

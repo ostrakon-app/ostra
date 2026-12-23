@@ -1,0 +1,280 @@
+package hook
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
+	"time"
+
+	"github.com/ostrakon-app/ostra/internal/faillog"
+)
+
+// The usage of a turn is accumulated across hook processes in one file per
+// session. It holds counters, model names and ids, nothing else.
+
+const (
+	staleState = 24 * time.Hour
+	maxTurns   = 64
+	maxSeen    = 2000
+)
+
+// cacheDir is $XDG_CACHE_HOME/ostra/hook, ~/.cache/ostra/hook by default. It is
+// apart from the ~/.cache/ostrakon of the shell plugins.
+func cacheDir() string {
+	dir := os.Getenv("XDG_CACHE_HOME")
+	if dir == "" {
+		home, _ := os.UserHomeDir()
+		dir = filepath.Join(home, ".cache")
+	}
+	return filepath.Join(dir, "ostra", "hook")
+}
+
+var safeNameRe = regexp.MustCompile(`^[A-Za-z0-9._-]{1,128}$`)
+
+// safeName makes an id usable in a file name.
+func safeName(id string) string {
+	if safeNameRe.MatchString(id) {
+		return id
+	}
+	sum := sha256.Sum256([]byte(id))
+	return hex.EncodeToString(sum[:8])
+}
+
+// writeFile replaces path atomically with a 0600 file.
+func writeFile(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-*") // created 0600
+	if err != nil {
+		return err
+	}
+	defer os.Remove(tmp.Name())
+	_, werr := tmp.Write(data)
+	if cerr := tmp.Close(); werr == nil {
+		werr = cerr
+	}
+	if werr != nil {
+		return werr
+	}
+	return os.Rename(tmp.Name(), path)
+}
+
+func writeJSON(path string, v any) error {
+	data, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	return writeFile(path, data)
+}
+
+type tokens struct {
+	In     int64 `json:"in"`
+	Cached int64 `json:"cached"`
+	Write  int64 `json:"write"`
+	Out    int64 `json:"out"`
+}
+
+// usage is the sum of the requests of one turn or one subagent.
+type usage struct {
+	Models   map[string]*tokens `json:"models,omitempty"`
+	Cost     float64            `json:"cost,omitempty"`
+	Unpriced bool               `json:"unpriced,omitempty"` // a request had no known cost
+	Seen     []string           `json:"seen,omitempty"`     // request id and attempt
+}
+
+func (u *usage) add(r Request, prices PriceTable) {
+	if r.ID != "" {
+		key := fmt.Sprintf("%s/%d", cut(r.ID, 128), r.Attempt)
+		if slices.Contains(u.Seen, key) {
+			return
+		}
+		if len(u.Seen) < maxSeen {
+			u.Seen = append(u.Seen, key)
+		}
+	}
+	if r.NoUsage {
+		u.Unpriced = true
+		return
+	}
+	if u.Models == nil {
+		u.Models = map[string]*tokens{}
+	}
+	model := cut(r.Model, 100)
+	t := u.Models[model]
+	if t == nil {
+		t = &tokens{}
+		u.Models[model] = t
+	}
+	in, cached, write, out := r.tokens()
+	t.In, t.Cached, t.Write, t.Out = t.In+in, t.Cached+cached, t.Write+write, t.Out+out
+	if cost, ok := prices.cost(r); ok {
+		u.Cost += cost
+	} else {
+		u.Unpriced = true
+	}
+}
+
+// addTo writes the counters into the metadata of an event. model is the one
+// with the most output.
+func (u *usage) addTo(m map[string]any, noCost bool) {
+	if u == nil || len(u.Models) == 0 {
+		return
+	}
+	models := make([]string, 0, len(u.Models))
+	for name := range u.Models {
+		models = append(models, name)
+	}
+	sort.Strings(models)
+	var sum tokens
+	top := models[0]
+	for _, name := range models {
+		t := u.Models[name]
+		sum.In, sum.Cached, sum.Write, sum.Out = sum.In+t.In, sum.Cached+t.Cached, sum.Write+t.Write, sum.Out+t.Out
+		if t.Out > u.Models[top].Out {
+			top = name
+		}
+	}
+	if top != "" {
+		m["model"] = top
+	}
+	m["tok_in"], m["tok_out"], m["tok_cache_read"], m["tok_cache_write"] = sum.In, sum.Out, sum.Cached, sum.Write
+	if !u.Unpriced && !noCost {
+		m["cost_usd"] = round6(u.Cost)
+	}
+}
+
+type turn struct {
+	Usage usage `json:"usage"`
+	// Closed: the turn end of this turn was sent, never send a second one.
+	Closed bool `json:"closed,omitempty"`
+	// Fail numbers the failed request that would end the turn unless something
+	// else happens in it, 0 when there is none.
+	Fail int `json:"fail,omitempty"`
+	Seq  int `json:"seq"`
+}
+
+type session struct {
+	Turns   map[string]*turn  `json:"turns,omitempty"`
+	Agents  map[string]*usage `json:"agents,omitempty"`
+	Current string            `json:"current,omitempty"` // turn of the main thread
+	Seq     int               `json:"seq,omitempty"`
+}
+
+func statePath(agent, sid string) string {
+	return filepath.Join(cacheDir(), "state", agent+"-"+safeName(sid)+".json")
+}
+
+func (s *session) turn(id string) *turn {
+	if s.Turns == nil {
+		s.Turns = map[string]*turn{}
+	}
+	t := s.Turns[id]
+	if t == nil {
+		s.Seq++
+		t = &turn{Seq: s.Seq}
+		s.Turns[id] = t
+	}
+	for len(s.Turns) > maxTurns {
+		oldest := ""
+		for k, v := range s.Turns {
+			if k != id && (oldest == "" || v.Seq < s.Turns[oldest].Seq) {
+				oldest = k
+			}
+		}
+		delete(s.Turns, oldest)
+	}
+	return t
+}
+
+// close ends a turn and returns its usage. The id stays to refuse a second end.
+func (s *session) close(id string) *usage {
+	t := s.turn(id)
+	u := t.Usage
+	t.Usage, t.Closed, t.Fail = usage{}, true, 0
+	return &u
+}
+
+// failedTurns lists the turns waiting for their failure to be confirmed.
+func (s *session) failedTurns(except string) []string {
+	var ids []string
+	for id, t := range s.Turns {
+		if t.Fail != 0 && !t.Closed && id != except {
+			ids = append(ids, id)
+		}
+	}
+	sort.Slice(ids, func(i, j int) bool { return s.Turns[ids[i]].Seq < s.Turns[ids[j]].Seq })
+	return ids
+}
+
+// updateState runs fn on the session state under the state lock. A missing or
+// broken file is an empty state. remove deletes the file.
+func updateState(agent, sid string, fn func(*session) (remove bool)) error {
+	path := statePath(agent, sid)
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	// One lock for every session, never removed: a lock file that is deleted
+	// while a process waits on it no longer excludes anyone.
+	unlock, err := faillog.Lock(filepath.Join(dir, ".lock"))
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
+	s := &session{}
+	before, err := os.ReadFile(path)
+	if err == nil && json.Unmarshal(before, s) != nil {
+		s = &session{}
+	}
+	if fn(s) {
+		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+			return err
+		}
+		return nil
+	}
+	after, err := json.Marshal(s)
+	if err != nil || string(after) == string(before) || (before == nil && string(after) == "{}") {
+		return err
+	}
+	return writeFile(path, after)
+}
+
+// prune removes the state and the once-per-session markers of old sessions.
+func prune(now time.Time) {
+	for _, sub := range []string{"state", "warned"} {
+		dir := filepath.Join(cacheDir(), sub)
+		entries, err := os.ReadDir(dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if e.Name() == ".lock" {
+				continue
+			}
+			if info, err := e.Info(); err == nil && now.Sub(info.ModTime()) > staleState {
+				_ = os.Remove(filepath.Join(dir, e.Name()))
+			}
+		}
+	}
+}
+
+// end drops the counters of a finished session. The ids of the turns already
+// ended stay until the file is pruned, so that a late event cannot end one
+// twice. It reports whether nothing is left to keep.
+func (s *session) end() (empty bool) {
+	for id, t := range s.Turns {
+		if !t.Closed {
+			delete(s.Turns, id)
+		}
+	}
+	s.Agents, s.Current = nil, ""
+	return len(s.Turns) == 0
+}

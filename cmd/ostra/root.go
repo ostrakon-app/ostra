@@ -44,7 +44,9 @@ var rootCmd = &cobra.Command{
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
 		// set/unset edit the file only: env, flags and the key file do not
 		// apply, and a bad override must not block them.
-		if isConfigWrite(cmd) {
+		// hook has its own configuration and key: resolving ostra's here would
+		// let a broken one block it.
+		if isConfigWrite(cmd) || cmd == hookCmd {
 			return nil
 		}
 

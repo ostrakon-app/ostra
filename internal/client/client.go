@@ -56,6 +56,13 @@ func (c *Client) WithTimeouts(timeout, connect time.Duration) *Client {
 	return c
 }
 
+// WithoutRedirects makes a 3xx answer the response instead of following it: Go
+// forwards custom headers such as X-API-Key to the host it is redirected to.
+func (c *Client) WithoutRedirects() *Client {
+	c.http.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return c
+}
+
 // WithUserAgent sets the User-Agent header of every request the client sends.
 func (c *Client) WithUserAgent(ua string) *Client {
 	c.userAgent = ua
