@@ -84,6 +84,8 @@ type Adapter interface {
 	// Slugs lists every trigger the agent uses, for the resolver.
 	Slugs() []string
 	TurnEndSlug() string
+	// AgentStopSlug is the trigger of a subagent that never stopped.
+	AgentStopSlug() string
 	// RequestEvent is the event name of the usage sent without a hook event of
 	// its own: a failed or leftover turn.
 	RequestEvent() string

@@ -12,6 +12,8 @@ func (codex) Name() string        { return "codex" }
 func (codex) Source() string      { return "codex" }
 func (codex) TurnEndSlug() string { return "codex-turn-end" }
 
+func (codex) AgentStopSlug() string { return "codex-agent-stop" }
+
 func (codex) RequestEvent() string { return "PostModelRequest" }
 
 func (codex) LongContext() int64 { return 272_000 }

@@ -24,6 +24,9 @@ const (
 	lockWait  = 900 * time.Millisecond
 	// LogWait bounds the wait for the failure log lock.
 	LogWait = 100 * time.Millisecond
+	// maxHandover keeps a job under the 64 KiB a pipe buffers, so that handing
+	// it over does not wait for the delivery process to read it.
+	maxHandover = 60 << 10
 )
 
 // Runner runs the hook. The zero value of a field takes the default.
@@ -150,7 +153,7 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 				if in.Kind == KindPrompt {
 					except = turnID
 				}
-				ends = flushSession(a, s, st, flush, except)
+				ends = flushSession(a, s, st, flush, except, in.Kind == KindSessionEnd)
 				if in.Kind == KindSessionEnd {
 					return st.end()
 				}
@@ -165,6 +168,10 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 			}
 
 			if !main {
+				if in.Kind == KindAgentStart && in.AgentType != "" {
+					// A subagent that never stops is sent with its type.
+					st.agent(cut(in.Agent, 128)).Type = cut(in.AgentType, 100)
+				}
 				if len(in.Requests) > 0 && in.Kind == KindModelRequest {
 					g := st.agent(cut(in.Agent, 128))
 					for _, req := range in.Requests {
@@ -263,9 +270,11 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 }
 
 // flushSession takes what no later event of its own may send: the turns whose
-// failure is not confirmed yet, and the usage that arrived after the end of a
-// turn or a subagent. except is the turn that goes on.
-func flushSession(a Adapter, s *settings, st *session, flush Input, except string) []jobEvent {
+// failure is not confirmed yet, the usage that arrived after the end of a turn
+// or a subagent, and the usage of the turns that never ended. except is the turn
+// that goes on: without it, only the end of the session tells a turn is over.
+// Only that end does so for a subagent, which may outlive its turn.
+func flushSession(a Adapter, s *settings, st *session, flush Input, except string, ending bool) []jobEvent {
 	var out []jobEvent
 	for _, id := range st.turnIDs() {
 		t := st.Turns[id]
@@ -275,15 +284,22 @@ func flushSession(a Adapter, s *settings, st *session, flush Input, except strin
 			out = append(out, turnEnd(a, s, flush, "failed", st.close(id)))
 		case t.Closed && t.Usage.pending():
 			out = append(out, turnEnd(a, s, flush, "continued", t.Usage.take()))
+		case !t.Closed && t.Usage.pending() && (ending || except != ""):
+			out = append(out, turnEnd(a, s, flush, "abandoned", st.close(id)))
 		}
 	}
 	for _, id := range st.agentIDs() {
 		g := st.Agents[id]
-		if !g.Closed || !g.Usage.pending() {
+		if !g.Usage.pending() || !g.Closed && !ending {
 			continue
 		}
+		reason := "continued"
+		if !g.Closed {
+			reason = "abandoned"
+			g.Closed, g.Event, g.Slugs = true, flush.Event, []string{a.AgentStopSlug()}
+		}
 		in := flush
-		in.Event, in.Agent, in.AgentType, in.Reason, in.Tool = g.Event, id, g.Type, "continued", ""
+		in.Event, in.Agent, in.AgentType, in.Reason, in.Tool = g.Event, id, g.Type, reason, ""
 		u := g.Usage.take()
 		for _, slug := range g.Slugs {
 			m := metadata(a, s, in, slug)
@@ -297,6 +313,13 @@ func flushSession(a Adapter, s *settings, st *session, flush Input, except strin
 
 func (r *Runner) spawn(s *settings, j job) {
 	data, err := json.Marshal(j)
+	if err == nil && len(data) > maxHandover && len(j.Events) > 1 {
+		first, rest := j, j
+		first.Events, rest.Events = j.Events[:len(j.Events)/2], j.Events[len(j.Events)/2:]
+		r.spawn(s, first)
+		r.spawn(s, rest)
+		return
+	}
 	if err == nil && r.Spawn != nil {
 		err = r.Spawn(data)
 	}

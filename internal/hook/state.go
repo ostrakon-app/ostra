@@ -16,7 +16,7 @@ import (
 )
 
 // The usage of a turn is accumulated across hook processes in one file per
-// session. It holds counters, model names and ids, nothing else.
+// session. It holds counters, model names, ids and subagent types, nothing else.
 
 const (
 	staleState = 24 * time.Hour
@@ -324,15 +324,21 @@ func prune(now time.Time) {
 	}
 }
 
-// end drops the counters of a finished session. The ids of the turns already
-// ended stay until the file is pruned, so that a late event cannot end one
-// twice. It reports whether nothing is left to keep.
+// end drops what did not end in a finished session: nothing of it is left to
+// send. The ids of the turns and subagents already ended stay until the file is
+// pruned, so that a late event cannot end one or count a request twice. It
+// reports whether nothing is left to keep.
 func (s *session) end() (empty bool) {
 	for id, t := range s.Turns {
 		if !t.Closed {
 			delete(s.Turns, id)
 		}
 	}
-	s.Agents, s.Current = nil, ""
-	return len(s.Turns) == 0
+	for id, g := range s.Agents {
+		if !g.Closed {
+			delete(s.Agents, id)
+		}
+	}
+	s.Current = ""
+	return len(s.Turns) == 0 && len(s.Agents) == 0
 }

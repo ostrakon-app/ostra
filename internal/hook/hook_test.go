@@ -288,7 +288,7 @@ func TestStateIsPrivateAndPruned(t *testing.T) {
 	h.hook("SessionStart", m{"session_id": "s2"})
 	assert.NoFileExists(t, path)
 
-	h.hook("PostModelRequest", request("t1", "r1", "gpt-6-luna", tokensOf(10, 0, 0, 1)))
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"}) // no usage: nothing to remember
 	h.hook("SessionEnd", nil)
 	assert.NoFileExists(t, path)
 }
@@ -485,7 +485,10 @@ func TestNoSecondTurnEndAfterSessionEnd(t *testing.T) {
 	h.hook("Stop", m{"turn_id": "t1"})
 	h.hook("PostModelRequest", request("t2", "r1", "gpt-6-luna", tokensOf(10, 0, 0, 1)))
 	h.hook("SessionEnd", nil)
-	assert.NotContains(t, h.files(), "gpt-6-luna", "unconsumed counters are dropped")
+	assert.NotContains(t, h.files(), "gpt-6-luna", "no counter is left")
 	h.hook("Stop", m{"turn_id": "t1"})
-	assert.Len(t, h.api.eventsOf("codex-turn-end"), 1)
+	h.hook("Stop", m{"turn_id": "t2"})
+	ends := h.api.eventsOf("codex-turn-end")
+	require.Len(t, ends, 2, "t1, then t2 as abandoned")
+	assert.Equal(t, "abandoned", ends[1]["reason"])
 }
