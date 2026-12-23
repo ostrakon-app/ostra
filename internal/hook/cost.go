@@ -13,14 +13,12 @@ type Price struct {
 	CacheRead  *float64 `json:"cache_read,omitempty"`
 	CacheWrite *float64 `json:"cache_write,omitempty"`
 	Output     *float64 `json:"output,omitempty"`
-	// Long applies to the whole request above longContext input tokens.
+	// Long applies to the whole request above the adapter's LongContext.
 	Long *Price `json:"long,omitempty"`
 }
 
 // PriceTable maps a model name to its price.
 type PriceTable map[string]Price
-
-const longContext = 272_000
 
 var snapshotRe = regexp.MustCompile(`^-([0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})$`)
 
@@ -80,13 +78,14 @@ func (r Request) tokens() (uncached, cached, write, output int64) {
 }
 
 // cost is the price of one request, ok false when a needed rate is unknown.
-func (t PriceTable) cost(r Request) (float64, bool) {
+// longAbove is the adapter's long context threshold.
+func (t PriceTable) cost(r Request, longAbove int64) (float64, bool) {
 	p, ok := t.lookup(r.Model)
 	if !ok {
 		return 0, false
 	}
 	uncached, cached, write, output := r.tokens()
-	if r.Input > longContext {
+	if longAbove > 0 && r.Input > longAbove {
 		if p.Long == nil {
 			return 0, false
 		}

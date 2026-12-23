@@ -43,6 +43,10 @@ type Input struct {
 	CWD           string
 	SessionSource string
 	Reason        string
+	// Skill is the skill a tool runs, Label a name the adapter gives to what the
+	// event works on. Sent as `skill` and `label` when not empty.
+	Skill string
+	Label string
 
 	// File is a file path the tool works on, Program the program name of a
 	// shell command. At most one is set.
@@ -80,12 +84,18 @@ type Adapter interface {
 	// Slugs lists every trigger the agent uses, for the resolver.
 	Slugs() []string
 	TurnEndSlug() string
+	// RequestEvent is the event name of the usage sent without a hook event of
+	// its own: a failed or leftover turn.
+	RequestEvent() string
+	// LongContext is the input token count above which a request is billed at
+	// the long context rates, 0 when there is no such tier.
+	LongContext() int64
 	// Group is the default group of the triggers, with its icon and color.
 	Group() (name, icon, color string)
 	// Prices is the built-in price table.
 	Prices() PriceTable
-	// Parse reads a payload. ok is false for an unknown event or a payload
-	// that is not a JSON object.
+	// Parse reads a payload. ok is false for an unknown event, one to ignore, or
+	// a payload that is not a JSON object.
 	Parse(event string, payload []byte) (in Input, ok bool)
 	// Reply is what the hook prints for the agent: message is a warning to
 	// show, "" when there is none. nil prints nothing.

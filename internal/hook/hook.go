@@ -2,6 +2,7 @@ package hook
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -16,6 +17,13 @@ const (
 	// failGrace is how long a failed model request waits for a retry before it
 	// ends the turn.
 	failGrace = 30 * time.Second
+
+	// The hook never blocks its agent, which may kill it after 3 s: these bound
+	// every wait of the hook process.
+	stdinWait = 900 * time.Millisecond
+	lockWait  = 900 * time.Millisecond
+	// LogWait bounds the wait for the failure log lock.
+	LogWait = 100 * time.Millisecond
 )
 
 // Runner runs the hook. The zero value of a field takes the default.
@@ -55,8 +63,11 @@ func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) 
 	if !ok || stdin == nil {
 		return
 	}
-	payload, err := io.ReadAll(io.LimitReader(stdin, maxPayload))
+	payload, err := readPayload(stdin)
 	if err != nil {
+		s := loadSettings(a)
+		s.logWait = LogWait
+		s.logFailure("-", "stdin: "+err.Error())
 		return
 	}
 	in, ok := a.Parse(event, payload)
@@ -68,6 +79,7 @@ func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) 
 		return
 	}
 	s := loadSettings(a)
+	s.logWait = LogWait
 	if in.Kind == KindSessionStart {
 		prune(time.Now())
 	}
@@ -85,9 +97,30 @@ func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) 
 	}
 }
 
+// readPayload reads the first JSON value of stdin, without waiting for the end
+// of the stream: an agent may leave the pipe open. Anything that is not JSON
+// gives an empty payload, and only a read that outlives stdinWait is an error.
+// The reader is then abandoned: the process ends with the hook.
+func readPayload(stdin io.Reader) ([]byte, error) {
+	done := make(chan json.RawMessage, 1)
+	go func() {
+		var raw json.RawMessage
+		if json.NewDecoder(io.LimitReader(stdin, maxPayload)).Decode(&raw) != nil {
+			raw = nil
+		}
+		done <- raw
+	}()
+	select {
+	case raw := <-done:
+		return raw, nil
+	case <-time.After(stdinWait):
+		return nil, errors.New("timed out")
+	}
+}
+
 // turnEnd builds the turn end event of an input.
 func turnEnd(a Adapter, s *settings, in Input, reason string, u *usage) jobEvent {
-	in.Reason, in.Tool, in.Program, in.File = reason, "", "", ""
+	in.Reason, in.Tool, in.Program, in.File, in.Skill = reason, "", "", "", ""
 	slug := a.TurnEndSlug()
 	m := metadata(a, s, in, slug)
 	addContext(m, in.CWD)
@@ -96,104 +129,116 @@ func turnEnd(a Adapter, s *settings, in Input, reason string, u *usage) jobEvent
 }
 
 func (r *Runner) emit(a Adapter, s *settings, in Input) {
-	// A turn that failed is flushed by a later event, under that event's name.
+	// A turn that failed or went on is flushed by a later event, under the name
+	// of a model request.
 	flush := in
-	flush.Event, flush.Agent, flush.AgentType, flush.SessionSource = "PostModelRequest", "", "", ""
+	flush.Event, flush.Agent, flush.AgentType, flush.SessionSource, flush.Label = a.RequestEvent(), "", "", "", ""
 
 	var ends []jobEvent
 	var agentUsage *usage
+	var continued bool
 	var waiting *confirm
 
-	err := updateState(a.Name(), in.Session, func(st *session) bool {
-		main := in.Agent == ""
-		turnID := cut(in.Turn, 128)
-		switch in.Kind {
-		case KindSessionStart:
-			return false
-		case KindPrompt, KindSessionEnd:
-			except := ""
-			if in.Kind == KindPrompt {
-				except = turnID
-			}
-			for _, id := range st.failedTurns(except) {
-				ends = append(ends, turnEnd(a, s, flush, "failed", st.close(id)))
-			}
-			if in.Kind == KindSessionEnd {
-				return st.end()
-			}
-		case KindAgentStop:
-			agentUsage = st.Agents[cut(in.Agent, 128)]
-			delete(st.Agents, cut(in.Agent, 128))
-		}
-
-		if !main {
-			if len(in.Requests) > 0 && in.Kind == KindModelRequest {
-				id := cut(in.Agent, 128)
-				if st.Agents == nil {
-					st.Agents = map[string]*usage{}
+	var err error
+	if in.Kind != KindSessionStart {
+		err = updateState(a.Name(), in.Session, lockWait, func(st *session) bool {
+			main := in.Agent == ""
+			turnID := cut(in.Turn, 128)
+			switch in.Kind {
+			case KindPrompt, KindSessionEnd:
+				except := ""
+				if in.Kind == KindPrompt {
+					except = turnID
 				}
-				if st.Agents[id] == nil {
-					st.Agents[id] = &usage{}
+				ends = flushSession(a, s, st, flush, except)
+				if in.Kind == KindSessionEnd {
+					return st.end()
 				}
+			case KindAgentStop:
+				g := st.agent(cut(in.Agent, 128))
 				for _, req := range in.Requests {
-					st.Agents[id].add(req, s.prices)
+					g.Usage.add(req, s)
+				}
+				continued = in.Agent != "" && g.Closed && g.Usage.pending()
+				g.Closed, g.Event, g.Type, g.Slugs = true, cut(in.Event, 100), cut(in.AgentType, 100), in.Slugs
+				agentUsage = g.Usage.take()
+			}
+
+			if !main {
+				if len(in.Requests) > 0 && in.Kind == KindModelRequest {
+					g := st.agent(cut(in.Agent, 128))
+					for _, req := range in.Requests {
+						g.Usage.add(req, s)
+					}
+				}
+				return false
+			}
+
+			switch in.Kind {
+			case KindTurnEnd, KindInterrupt:
+				reason := ""
+				if in.Kind == KindInterrupt {
+					reason = "interrupted"
+				}
+				if turnID == "" {
+					turnID = st.Current
+				}
+				if turnID == "" {
+					if in.Kind == KindTurnEnd {
+						u := &usage{}
+						for _, req := range in.Requests {
+							u.add(req, s)
+						}
+						ends = append(ends, turnEnd(a, s, in, reason, u))
+					}
+					return false
+				}
+				t := st.turn(turnID)
+				for _, req := range in.Requests {
+					t.Usage.add(req, s)
+				}
+				switch {
+				case !t.Closed:
+					ends = append(ends, turnEnd(a, s, in, reason, st.close(turnID)))
+				case t.Usage.pending():
+					// The turn went on after its end: only what is new.
+					if reason == "" {
+						reason = "continued"
+					}
+					ends = append(ends, turnEnd(a, s, in, reason, t.Usage.take()))
+				}
+				st.Current = ""
+			case KindPrompt, KindToolUse, KindCompact, KindActivity, KindModelRequest:
+				if turnID == "" {
+					return false
+				}
+				t := st.turn(turnID)
+				for _, req := range in.Requests {
+					t.Usage.add(req, s)
+				}
+				if t.Closed {
+					// An interruption may come without a turn id.
+					if len(in.Requests) > 0 && st.Current == "" {
+						st.Current = turnID
+					}
+					return false
+				}
+				st.Current = turnID
+				// Anything that happens in the turn shows it did not die with its
+				// last failed request.
+				t.Fail = 0
+				if in.Failed {
+					st.Seq++
+					t.Fail = st.Seq
+					waiting = &confirm{in.Session, turnID, t.Fail}
 				}
 			}
 			return false
-		}
-
-		switch in.Kind {
-		case KindTurnEnd, KindInterrupt:
-			reason := ""
-			if in.Kind == KindInterrupt {
-				reason = "interrupted"
-			}
-			if turnID == "" {
-				turnID = st.Current
-			}
-			if turnID == "" {
-				if in.Kind == KindTurnEnd {
-					u := &usage{}
-					for _, req := range in.Requests {
-						u.add(req, s.prices)
-					}
-					ends = append(ends, turnEnd(a, s, in, reason, u))
-				}
-				return false
-			}
-			if t := st.Turns[turnID]; t != nil && t.Closed {
-				return false
-			}
-			u := st.close(turnID)
-			for _, req := range in.Requests {
-				u.add(req, s.prices)
-			}
-			ends = append(ends, turnEnd(a, s, in, reason, u))
-			st.Current = ""
-		case KindPrompt, KindToolUse, KindCompact, KindActivity, KindModelRequest:
-			if turnID == "" {
-				return false
-			}
-			t := st.turn(turnID)
-			if t.Closed {
-				return false
-			}
-			st.Current = turnID
-			for _, req := range in.Requests {
-				t.Usage.add(req, s.prices)
-			}
-			// Anything that happens in the turn shows it did not die with its
-			// last failed request.
-			t.Fail = 0
-			if in.Failed {
-				st.Seq++
-				t.Fail = st.Seq
-				waiting = &confirm{in.Session, turnID, t.Fail}
-			}
-		}
-		return false
-	})
+		})
+	}
 	if err != nil {
+		// The state is unchanged: the counters stay for a later event.
+		ends, agentUsage, continued, waiting = nil, nil, false, nil
 		s.logFailure("-", "state: "+cause(err))
 	}
 
@@ -202,13 +247,10 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 		m := metadata(a, s, in, slug)
 		if in.Kind == KindAgentStop {
 			addContext(m, in.CWD)
-			if agentUsage == nil {
-				agentUsage = &usage{}
-			}
-			for _, req := range in.Requests {
-				agentUsage.add(req, s.prices)
-			}
 			agentUsage.addTo(m, s.noCost)
+			if continued {
+				m["reason"] = "continued"
+			}
 		}
 		events = append(events, jobEvent{slug, m})
 	}
@@ -218,6 +260,39 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 	if waiting != nil {
 		r.spawn(s, job{Agent: a.Name(), Events: []jobEvent{turnEnd(a, s, in, "failed", nil)}, Confirm: waiting})
 	}
+}
+
+// flushSession takes what no later event of its own may send: the turns whose
+// failure is not confirmed yet, and the usage that arrived after the end of a
+// turn or a subagent. except is the turn that goes on.
+func flushSession(a Adapter, s *settings, st *session, flush Input, except string) []jobEvent {
+	var out []jobEvent
+	for _, id := range st.turnIDs() {
+		t := st.Turns[id]
+		switch {
+		case id == except:
+		case !t.Closed && t.Fail != 0:
+			out = append(out, turnEnd(a, s, flush, "failed", st.close(id)))
+		case t.Closed && t.Usage.pending():
+			out = append(out, turnEnd(a, s, flush, "continued", t.Usage.take()))
+		}
+	}
+	for _, id := range st.agentIDs() {
+		g := st.Agents[id]
+		if !g.Closed || !g.Usage.pending() {
+			continue
+		}
+		in := flush
+		in.Event, in.Agent, in.AgentType, in.Reason, in.Tool = g.Event, id, g.Type, "continued", ""
+		u := g.Usage.take()
+		for _, slug := range g.Slugs {
+			m := metadata(a, s, in, slug)
+			addContext(m, in.CWD)
+			u.addTo(m, s.noCost)
+			out = append(out, jobEvent{slug, m})
+		}
+	}
+	return out
 }
 
 func (r *Runner) spawn(s *settings, j job) {

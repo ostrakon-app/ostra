@@ -31,6 +31,10 @@ const (
 )
 
 func (s *settings) logFailure(trigger, msg string) {
+	if s.logWait > 0 {
+		_ = faillog.AppendWithin(s.failLog, s.failMax, trigger, homeless(msg), s.logWait)
+		return
+	}
 	_ = faillog.Append(s.failLog, s.failMax, trigger, homeless(msg))
 }
 
@@ -68,6 +72,10 @@ func (st store) lockFile() string  { return st.prefix + "-resolve.lock" }
 func (st store) stampFile() string { return st.prefix + "-resolve.stamp" }
 func (st store) failFile() string  { return st.prefix + "-fail.json" }
 
+// createFile exists while a creation was last refused for a missing scope. It is
+// apart from failFile, which a successful send removes.
+func (st store) createFile() string { return st.prefix + "-create-refused" }
+
 type triggerCache struct {
 	FetchedAt int64             `json:"fetched_at"`
 	Triggers  map[string]string `json:"triggers"`
@@ -88,13 +96,17 @@ func (st store) read() triggerCache {
 
 func (c triggerCache) stale() bool { return time.Since(time.Unix(c.FetchedAt, 0)) > cacheTTL }
 
-func (c triggerCache) completeAndFresh(slugs []string) bool {
+func (c triggerCache) complete(slugs []string) bool {
 	for _, slug := range slugs {
 		if c.Triggers[slug] == "" {
 			return false
 		}
 	}
-	return !c.stale()
+	return true
+}
+
+func (c triggerCache) completeAndFresh(slugs []string) bool {
+	return c.complete(slugs) && !c.stale()
 }
 
 // failure is the last send the server refused for a configuration reason, kept
@@ -156,7 +168,7 @@ func (r *Runner) confirmFailure(a Adapter, j *job) bool {
 
 	s := loadSettings(a)
 	var u *usage
-	err := updateState(a.Name(), j.Confirm.Session, func(st *session) bool {
+	err := updateState(a.Name(), j.Confirm.Session, resolveWait, func(st *session) bool {
 		if t := st.Turns[j.Confirm.Turn]; t != nil && !t.Closed && t.Fail == j.Confirm.Fail {
 			u = st.close(j.Confirm.Turn)
 		}
@@ -395,6 +407,7 @@ func (d *delivery) create(slug, gid string) string {
 	}
 	switch {
 	case res.OK():
+		_ = os.Remove(d.store.createFile())
 		return createdID(res)
 	case res.StatusCode == http.StatusConflict:
 		if all, err := listAll[remoteTrigger](d.client, "/triggers"); err == nil {
@@ -405,6 +418,9 @@ func (d *delivery) create(slug, gid string) string {
 		return d.create(slug, "") // the group is refused: the trigger matters more
 	default:
 		d.s.logFailure(slug, fmt.Sprintf("create: HTTP %d", res.StatusCode))
+		if res.StatusCode == http.StatusForbidden {
+			_ = writeFile(d.store.createFile(), nil)
+		}
 	}
 	return ""
 }

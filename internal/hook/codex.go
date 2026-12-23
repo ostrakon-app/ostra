@@ -12,6 +12,13 @@ func (codex) Name() string        { return "codex" }
 func (codex) Source() string      { return "codex" }
 func (codex) TurnEndSlug() string { return "codex-turn-end" }
 
+func (codex) RequestEvent() string { return "PostModelRequest" }
+
+func (codex) LongContext() int64 { return 272_000 }
+
+// codexSampling is the kind of the requests of the conversation itself.
+const codexSampling = "sampling"
+
 func (codex) Slugs() []string {
 	return []string{"codex-session-start", "codex-session-stop", "codex-user-prompt", "codex-tool-use",
 		"codex-mcp-tool-use", "codex-agent-spawn", "codex-agent-stop", "codex-compact", "codex-turn-end"}
@@ -36,6 +43,7 @@ type codexPayload struct {
 	ThreadID      string          `json:"thread_id"`
 	RequestID     string          `json:"request_id"`
 	AttemptNumber int             `json:"attempt_number"`
+	Kind          string          `json:"kind"`
 	AgentID       string          `json:"agent_id"`
 	AgentType     string          `json:"agent_type"`
 	CWD           string          `json:"cwd"`
@@ -92,6 +100,7 @@ func (c codex) Parse(event string, payload []byte) (Input, bool) {
 			in.Slugs = append(in.Slugs, "codex-mcp-tool-use")
 		}
 		in.File, in.Program = codexToolTarget(p.ToolName, p.ToolInput)
+		in.Skill = codexSkill(p.ToolName, p.ToolInput)
 	case "SubagentStart":
 		one(KindAgentStart, "codex-agent-spawn")
 	case "SubagentStop":
@@ -108,8 +117,13 @@ func (c codex) Parse(event string, payload []byte) (Input, bool) {
 		if u := p.TokenUsage; u != nil {
 			r.Input, r.CachedInput, r.CacheWrite, r.Output = u.Input, u.Cached, u.CacheWrite, u.Output
 		}
+		main := p.Kind == "" || p.Kind == codexSampling
+		// A failure of another request says nothing about the turn.
+		if p.Status == "failed" && !main && p.TokenUsage == nil {
+			return Input{}, false
+		}
 		// A failed request without usage is not billed: nothing to count.
-		in.Failed = p.Status == "failed" && p.AgentID == "" && (p.ThreadID == "" || p.ThreadID == p.SessionID)
+		in.Failed = main && p.Status == "failed" && p.AgentID == "" && (p.ThreadID == "" || p.ThreadID == p.SessionID)
 		if p.Status != "failed" || p.TokenUsage != nil {
 			in.Requests = []Request{r}
 		}
@@ -119,6 +133,18 @@ func (c codex) Parse(event string, payload []byte) (Input, bool) {
 		return Input{}, false
 	}
 	return in, true
+}
+
+// codexSkill returns the skill name of a Skill tool call. The input of any
+// other tool is not read: a "skill" argument there may be anything.
+func codexSkill(tool string, raw json.RawMessage) string {
+	var in struct {
+		Skill string `json:"skill"`
+	}
+	if tool != "Skill" || json.Unmarshal(raw, &in) != nil {
+		return ""
+	}
+	return in.Skill
 }
 
 // codexToolTarget returns the file a tool works on, or the program name of a

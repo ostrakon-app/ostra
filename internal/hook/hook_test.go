@@ -121,7 +121,7 @@ func TestTokensAndCost(t *testing.T) {
 	assert.InDelta(t, 0.01078, end["cost_usd"], 1e-9)
 	assert.Contains(t, end, "session_label")
 	assert.Contains(t, end, "ticket")
-	assert.NotContains(t, h.files(), `"r1/1"`, "the counters are removed once consumed")
+	assert.NotContains(t, h.files(), `gpt-6-sol`, "the counters are removed once consumed")
 }
 
 func TestCostIsPerRequestForLongContext(t *testing.T) {

@@ -57,6 +57,14 @@ func (r *Runner) check(a Adapter, s *settings, sid string) string {
 				problems = append(problems, probed)
 			}
 		}
+		if _, err := os.Stat(st.createFile()); err == nil {
+			_ = os.Remove(st.createFile())
+			// Nothing to report once every trigger exists.
+			if !st.read().complete(a.Slugs()) {
+				problems = append(problems, "the API key lacks the trigger:create scope (403 on create): "+
+					"the missing triggers are not created and their events are dropped")
+			}
+		}
 		if data, err := os.ReadFile(st.failFile()); err == nil {
 			var f failure
 			_ = os.Remove(st.failFile())

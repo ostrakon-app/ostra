@@ -89,7 +89,7 @@ type usage struct {
 	Seen     []string           `json:"seen,omitempty"`     // request id and attempt
 }
 
-func (u *usage) add(r Request, prices PriceTable) {
+func (u *usage) add(r Request, s *settings) {
 	if r.ID != "" {
 		key := fmt.Sprintf("%s/%d", cut(r.ID, 128), r.Attempt)
 		if slices.Contains(u.Seen, key) {
@@ -114,7 +114,7 @@ func (u *usage) add(r Request, prices PriceTable) {
 	}
 	in, cached, write, out := r.tokens()
 	t.In, t.Cached, t.Write, t.Out = t.In+in, t.Cached+cached, t.Write+write, t.Out+out
-	if cost, ok := prices.cost(r); ok {
+	if cost, ok := s.prices.cost(r, s.long); ok {
 		u.Cost += cost
 	} else {
 		u.Unpriced = true
@@ -150,9 +150,21 @@ func (u *usage) addTo(m map[string]any, noCost bool) {
 	}
 }
 
+// pending reports whether there are counted tokens that were not sent.
+func (u *usage) pending() bool { return len(u.Models) > 0 }
+
+// take returns the counters to send and empties them. The request ids stay: a
+// request is counted once, whatever was sent in between.
+func (u *usage) take() *usage {
+	out := *u
+	*u = usage{Seen: out.Seen}
+	return &out
+}
+
 type turn struct {
+	// Usage is what was not sent yet.
 	Usage usage `json:"usage"`
-	// Closed: the turn end of this turn was sent, never send a second one.
+	// Closed: a turn end was sent. Another one is sent only for later usage.
 	Closed bool `json:"closed,omitempty"`
 	// Fail numbers the failed request that would end the turn unless something
 	// else happens in it, 0 when there is none.
@@ -160,11 +172,22 @@ type turn struct {
 	Seq  int `json:"seq"`
 }
 
+// subagent is the usage of one subagent, and what its end was sent with: the
+// leftover of a subagent that went on goes out the same way.
+type subagent struct {
+	Usage  usage    `json:"usage"`
+	Closed bool     `json:"closed,omitempty"`
+	Event  string   `json:"event,omitempty"`
+	Type   string   `json:"type,omitempty"`
+	Slugs  []string `json:"slugs,omitempty"`
+	Seq    int      `json:"seq"`
+}
+
 type session struct {
-	Turns   map[string]*turn  `json:"turns,omitempty"`
-	Agents  map[string]*usage `json:"agents,omitempty"`
-	Current string            `json:"current,omitempty"` // turn of the main thread
-	Seq     int               `json:"seq,omitempty"`
+	Turns   map[string]*turn     `json:"turns,omitempty"`
+	Agents  map[string]*subagent `json:"agents,omitempty"`
+	Current string               `json:"current,omitempty"` // turn of the main thread
+	Seq     int                  `json:"seq,omitempty"`
 }
 
 func statePath(agent, sid string) string {
@@ -193,29 +216,64 @@ func (s *session) turn(id string) *turn {
 	return t
 }
 
+// agent returns the entry of a subagent. Over maxTurns, the oldest ended ones
+// with nothing left to send are forgotten.
+func (s *session) agent(id string) *subagent {
+	if s.Agents == nil {
+		s.Agents = map[string]*subagent{}
+	}
+	g := s.Agents[id]
+	if g == nil {
+		s.Seq++
+		g = &subagent{Seq: s.Seq}
+		s.Agents[id] = g
+	}
+	for len(s.Agents) > maxTurns {
+		oldest := ""
+		for k, v := range s.Agents {
+			if k != id && v.Closed && !v.Usage.pending() && (oldest == "" || v.Seq < s.Agents[oldest].Seq) {
+				oldest = k
+			}
+		}
+		if oldest == "" {
+			break
+		}
+		delete(s.Agents, oldest)
+	}
+	return g
+}
+
 // close ends a turn and returns its usage. The id stays to refuse a second end.
 func (s *session) close(id string) *usage {
 	t := s.turn(id)
-	u := t.Usage
-	t.Usage, t.Closed, t.Fail = usage{}, true, 0
-	return &u
+	t.Closed, t.Fail = true, 0
+	return t.Usage.take()
 }
 
-// failedTurns lists the turns waiting for their failure to be confirmed.
-func (s *session) failedTurns(except string) []string {
-	var ids []string
-	for id, t := range s.Turns {
-		if t.Fail != 0 && !t.Closed && id != except {
-			ids = append(ids, id)
-		}
+// turnIDs lists the turns, oldest first.
+func (s *session) turnIDs() []string {
+	ids := make([]string, 0, len(s.Turns))
+	for id := range s.Turns {
+		ids = append(ids, id)
 	}
 	sort.Slice(ids, func(i, j int) bool { return s.Turns[ids[i]].Seq < s.Turns[ids[j]].Seq })
 	return ids
 }
 
-// updateState runs fn on the session state under the state lock. A missing or
-// broken file is an empty state. remove deletes the file.
-func updateState(agent, sid string, fn func(*session) (remove bool)) error {
+// agentIDs lists the subagents, oldest first.
+func (s *session) agentIDs() []string {
+	ids := make([]string, 0, len(s.Agents))
+	for id := range s.Agents {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool { return s.Agents[ids[i]].Seq < s.Agents[ids[j]].Seq })
+	return ids
+}
+
+// updateState runs fn on the session state under the state lock, waited for at
+// most wait. A missing or broken file is an empty state. remove deletes the
+// file. On an error nothing changed: whatever fn took must not be sent.
+func updateState(agent, sid string, wait time.Duration, fn func(*session) (remove bool)) error {
 	path := statePath(agent, sid)
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -223,7 +281,7 @@ func updateState(agent, sid string, fn func(*session) (remove bool)) error {
 	}
 	// One lock for every session, never removed: a lock file that is deleted
 	// while a process waits on it no longer excludes anyone.
-	unlock, err := faillog.Lock(filepath.Join(dir, ".lock"))
+	unlock, err := faillog.LockWithin(filepath.Join(dir, ".lock"), wait)
 	if err != nil {
 		return err
 	}

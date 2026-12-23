@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -129,4 +131,19 @@ func TestHookSessionStartPrintsOneSystemMessage(t *testing.T) {
 	assert.Empty(t, errOut)
 	assert.True(t, strings.HasPrefix(out, `{"systemMessage":"Ostrakon: `), out)
 	assert.Equal(t, 1, strings.Count(out, "\n"))
+}
+
+// The hook comes back while its stdin is still open.
+func TestHookDoesNotWaitForTheEndOfStdin(t *testing.T) {
+	_, specs := hookEnv(t)
+	t.Setenv("OSTRA_HOOK_API_KEY", "hook-test-value")
+	t.Setenv("OSTRA_ENDPOINT", "http://127.0.0.1:1/api/v1")
+	r, w := io.Pipe()
+	defer w.Close()
+	go func() { _, _ = io.WriteString(w, `{"session_id":"s","reason":"other"}`) }()
+	stdin = r
+	start := time.Now()
+	assert.Equal(t, 0, run([]string{"hook", "codex", "SessionEnd"}))
+	assert.Less(t, time.Since(start), time.Second)
+	assert.Len(t, *specs, 1)
 }

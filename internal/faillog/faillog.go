@@ -3,6 +3,7 @@ package faillog
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -26,13 +27,45 @@ func DefaultPath() string {
 // and msg are replaced by spaces so one failure is always one line. A lock file
 // serializes concurrent writers (the detached children of hook mode).
 func Append(path string, maxLines int, trigger, msg string) error {
+	return appendLine(path, maxLines, trigger, msg, Lock)
+}
+
+// AppendWithin is Append for a caller that must not block: the line is lost when
+// the lock is still held after wait.
+func AppendWithin(path string, maxLines int, trigger, msg string, wait time.Duration) error {
+	return appendLine(path, maxLines, trigger, msg, func(lock string) (func(), error) {
+		return LockWithin(lock, wait)
+	})
+}
+
+// ErrLocked is returned when a lock is still held after the wait.
+var ErrLocked = errors.New("lock busy")
+
+// LockWithin is Lock giving up with ErrLocked after wait.
+func LockWithin(path string, wait time.Duration) (func(), error) {
+	deadline := time.Now().Add(wait)
+	for {
+		unlock, ok, err := TryLock(path)
+		switch {
+		case err != nil:
+			return nil, err
+		case ok:
+			return unlock, nil
+		case !time.Now().Before(deadline):
+			return nil, ErrLocked
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func appendLine(path string, maxLines int, trigger, msg string, lock func(string) (func(), error)) error {
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return fmt.Errorf("create fail log dir: %w", err)
 	}
 	_ = os.Chmod(dir, 0700)
 
-	unlock, err := Lock(path + ".lock")
+	unlock, err := lock(path + ".lock")
 	if err != nil {
 		return fmt.Errorf("lock fail log: %w", err)
 	}

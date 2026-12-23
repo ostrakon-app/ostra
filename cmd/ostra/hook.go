@@ -79,5 +79,5 @@ func agentHook(args []string) bool {
 // logAgentHookFailure records a command line or a crash of `ostra hook`. The
 // message is not the raw error, which could quote a flag value.
 func logAgentHookFailure(what string) {
-	_ = faillog.Append(faillog.DefaultPath(), config.DefaultFailLogMaxLines, "-", "hook: "+what)
+	_ = faillog.AppendWithin(faillog.DefaultPath(), config.DefaultFailLogMaxLines, "-", "hook: "+what, hook.LogWait)
 }

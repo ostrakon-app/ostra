@@ -512,7 +512,9 @@ The version comes from `main.Version` (set at build with `-ldflags`, `dev` other
 ostra hook codex Stop < payload.json
 ```
 
-It always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. A payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
+It always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. The hook reads the first JSON value of stdin, without waiting for the pipe to close; a payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
+
+The hook never holds its agent back. It waits at most 0.9 s for stdin, 0.9 s for the lock of its token counters and 0.1 s for the lock of the failure log, then gives up: a payload that is not complete in time is ignored, a locked counter file is left unchanged (the hook event is still sent, without a turn end), and a failure that cannot be written is lost. The one network request of the hook process, at `SessionStart`, has its own 2.5 s budget.
 
 ### Configuration
 
@@ -561,11 +563,11 @@ Create the key in the web app (Settings, Developer, API keys) with these scopes:
 | `group:read:*`, `group:manage:*` | Optional: find or create the group. |
 | `trigger:manage:*` | Optional: attach existing ungrouped triggers to the group. |
 
-The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, with a 2.5 s network budget, and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
+The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when a trigger could not be created for lack of `trigger:create` (403), when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, with a 2.5 s network budget, and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
 
 ### Privacy
 
-Prompts, assistant messages, tool inputs, tool outputs and error texts are never sent, logged or stored. A shell command is reduced to its program name (`FOO=bar /usr/bin/git push` gives `git`, `bash -lc "cargo test"` gives `cargo`). When the command cannot be read safely (substitution, redirection first), `file` is empty.
+Prompts, assistant messages, tool inputs, tool outputs and error texts are never sent, logged or stored. A shell command is reduced to its program name (`FOO=bar /usr/bin/git push` gives `git`, `bash -lc "cargo test"` gives `cargo`). Leading redirections are skipped (`2>/tmp/x git push` gives `git`). When the command cannot be read safely (substitution, subshell, here-document), `file` is empty.
 
 | `detail` | `cwd` | `file` | `host` | `user` |
 |----------|-------|--------|--------|--------|
@@ -586,14 +588,27 @@ Prompts, assistant messages, tool inputs, tool outputs and error texts are never
 | `SubagentStart` | `codex-agent-spawn` (`agent_type`) |
 | `SubagentStop` | `codex-agent-stop`, with the subagent's usage |
 | `PreCompact` | `codex-compact` |
-| `Stop` | `codex-turn-end`, with the turn's usage |
+| `Stop` | `codex-turn-end`, with the turn's usage not sent yet |
 | `Interrupt` | `codex-turn-end`, `reason: interrupted` |
-| `PostModelRequest` | None: counts tokens. A failed request of the main thread ends the turn, see below. |
+| `PostModelRequest` | None: counts tokens. A failed `sampling` request of the main thread ends the turn, see below. |
 | `PreModelRequest`, `PostToolUse`, `PermissionRequest` | None: they show that the turn goes on. Register `PreModelRequest`, which signals a retry. |
 
-Every event carries `source` (`codex`), `trigger`, `tool` (tool name, else event name), `session`, `domain` (your `domain_rules`, else `project:<repo>`, else `unknown`) and, per the privacy settings, `host`, `user`, `cwd`, `file`. Turn and subagent ends add `session_label`, `ticket`, `model`, `tok_in`, `tok_out`, `tok_cache_read`, `tok_cache_write` and `cost_usd`.
+Every event carries `source` (`codex`), `trigger`, `tool` (tool name, else event name), `session`, `domain` (your `domain_rules`, else `project:<repo>`, else `unknown`) and, per the privacy settings, `host`, `user`, `cwd`, `file`. A call of a `Skill` tool adds `skill`. Turn and subagent ends add `session_label`, `ticket`, `model`, `tok_in`, `tok_out`, `tok_cache_read`, `tok_cache_write` and `cost_usd`.
 
-At most one `codex-turn-end` is sent per turn. Codex sends no `Stop` after a request that failed for good, but the payload does not say whether a failed request will be retried. So the turn end (`reason: failed`) is sent only when nothing else happens in that turn for 30 seconds, or at once on the next prompt, interruption or session end. A retry that starts later than that is not counted.
+A turn can send more than one `codex-turn-end`, each holding the usage since the previous one: sum them, do not count them as turns. A model request is never counted twice. The counters of a turn (or subagent) that never ended, without `Stop`, `Interrupt` or failure, are dropped at the session end.
+
+| `reason` of `codex-turn-end` | Meaning |
+|------------------------------|---------|
+| absent | `Stop`: the first end of the turn |
+| `interrupted` | `Interrupt` |
+| `failed` | A request failed and nothing followed |
+| `continued` | Usage that arrived after an earlier end of the same turn: another `Stop` hook made Codex go on, or a retry came after `failed` |
+
+A `Stop` or `Interrupt` of a turn already ended sends nothing when there is no new usage. When no `Stop` follows the later requests, they are sent with `reason: continued` by the next prompt or the session end.
+
+Codex sends no `Stop` after a request that failed for good, but the payload does not say whether a failed request will be retried. So the turn end (`reason: failed`) is sent only when nothing else happens in that turn for 30 seconds, or at once on the next prompt or session end (an interruption gives `interrupted`). Only the failure of a `sampling` request (or one without a `kind`) does this.
+
+A subagent that goes on after its `SubagentStop` works the same way: the next `codex-agent-stop` holds only the new usage, with `reason: continued`, and the next prompt or the session end sends what no `SubagentStop` took.
 
 ### Tokens and cost
 
@@ -618,7 +633,7 @@ A model matches its key exactly or with a date suffix. A model without `long` ra
 
 Triggers are found by slug, then by exact name, and created only after the whole trigger list was read, so a network error or a refused key creates nothing. Resolution runs in the detached process, one at a time, at most once a minute when it fails. The event that found no cached id waits for it and is then sent. A send answered 404 resolves again. The group is found by name (then ignoring case) or created; new triggers go in it, existing ungrouped ones are attached, and a trigger of another group is never moved.
 
-Files are under `$XDG_CACHE_HOME/ostra/hook/` (default `~/.cache/ostra/hook/`), `0600`: trigger ids per API URL, the token counters of the running sessions (counters, model names and ids only), and once-per-session markers. Send failures go to `ostra`'s [failure log](#hook-mode---hook), without payload or key. On Windows the state files are not locked, so concurrent hooks can lose a count.
+Files are under `$XDG_CACHE_HOME/ostra/hook/` (default `~/.cache/ostra/hook/`), `0600`: trigger ids per API URL, the token counters of the running sessions (counters, model names and ids only), and once-per-session markers. Send failures go to `ostra`'s [failure log](#hook-mode---hook), without payload or key. On Windows there is no file lock: concurrent hooks can lose a count or send one twice, and concurrent first runs can create duplicate triggers unless the server refuses the second slug.
 
 ## PATCH semantics
 

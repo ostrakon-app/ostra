@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/ostrakon-app/ostra/internal/config"
 	"github.com/ostrakon-app/ostra/internal/faillog"
@@ -37,15 +38,17 @@ type settings struct {
 	privacy  privacy
 	rules    []string // domain rules
 	prices   PriceTable
-	noCost   bool // the user prices are unreadable: no cost is better than a wrong one
+	long     int64 // long context threshold
+	noCost   bool  // the user prices are unreadable: no cost is better than a wrong one
 	group    string
 	icon     string
 	color    string
 
 	failLog  string
 	failMax  int
-	disabled bool     // the config file cannot be trusted: send nothing
-	problems []string // shown at SessionStart
+	logWait  time.Duration // 0: wait for the log lock
+	disabled bool          // the config file cannot be trusted: send nothing
+	problems []string      // shown at SessionStart
 }
 
 // ready reports whether events can be sent.
@@ -210,7 +213,7 @@ func loadSettings(a Adapter) *settings {
 	s := &settings{
 		path: configPath(), group: name, icon: icon, color: color,
 		failLog: faillog.DefaultPath(), failMax: config.DefaultFailLogMaxLines,
-		prices: a.Prices(),
+		prices: a.Prices(), long: a.LongContext(),
 	}
 
 	// ostra's own config gives the failure log and the default endpoint only.

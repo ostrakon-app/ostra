@@ -222,6 +222,8 @@ func metadata(a Adapter, s *settings, in Input, slug string) map[string]any {
 		"session_source": cut(in.SessionSource, 50),
 		"reason":         cut(in.Reason, 50),
 		"agent_type":     cut(in.AgentType, 100),
+		"skill":          cut(in.Skill, 100),
+		"label":          cut(in.Label, 100),
 	} {
 		if v != "" {
 			m[key] = v
