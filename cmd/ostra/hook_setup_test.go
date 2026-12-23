@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -13,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -49,10 +52,16 @@ type setupAPI struct {
 	hidden   map[string]bool // slugs taken by another account
 	pageSize int
 	onCreate func() // called when a key is created
+
+	got   []string                 // every API key received
+	delay map[string]time.Duration // as force, set before the first request
+	after map[string]func()        // called while answering "METHOD path"
+	limit int                      // trigger limit of the plan, 0: none
 }
 
 func newSetupAPI(t *testing.T) *setupAPI {
-	f := &setupAPI{force: map[string]int{}, hidden: map[string]bool{}}
+	f := &setupAPI{force: map[string]int{}, hidden: map[string]bool{},
+		delay: map[string]time.Duration{}, after: map[string]func(){}}
 	f.Server = httptest.NewServer(http.HandlerFunc(f.serve))
 	t.Cleanup(f.Close)
 	return f
@@ -68,6 +77,16 @@ func (f *setupAPI) addKey(scopes ...string) string {
 
 func (f *setupAPI) serve(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
+	for prefix, d := range f.delay {
+		kind, rest, ok := strings.Cut(prefix, ":")
+		if !ok {
+			kind, rest = "", prefix
+		}
+		line := r.Method + " " + strings.TrimPrefix(r.URL.Path, "/api/v1")
+		if strings.HasPrefix(line, rest) && (kind == "" || kind == "key" && r.Header.Get("X-API-Key") != "") {
+			time.Sleep(d)
+		}
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	path := strings.TrimPrefix(r.URL.Path, "/api/v1")
@@ -87,6 +106,7 @@ func (f *setupAPI) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if k := r.Header.Get("X-API-Key"); k != "" {
 		auth = "key"
+		f.got = append(f.got, k)
 		for i := range f.keys {
 			if f.keys[i].key == k {
 				apiKey = &f.keys[i]
@@ -111,6 +131,9 @@ func (f *setupAPI) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	var in setupObj
 	_ = json.Unmarshal(body, &in)
+	if fn := f.after[line]; fn != nil {
+		fn()
+	}
 
 	switch {
 	case line == "GET /triggers":
@@ -131,6 +154,10 @@ func (f *setupAPI) serve(w http.ResponseWriter, r *http.Request) {
 		slug, _ := in["slug"].(string)
 		if f.hidden[slug] {
 			answer(409, setupObj{"error": "slug_exists"})
+			return
+		}
+		if f.limit > 0 && len(f.triggers) >= f.limit {
+			answer(403, setupObj{"error": "limit_reached", "message": "trigger limit reached for your plan"})
 			return
 		}
 		tr := setupObj{"id": uuid.NewString(), "slug": slug, "name": in["name"]}
@@ -210,6 +237,8 @@ type setupEnv struct {
 	t    *testing.T
 	api  *setupAPI
 	home string
+	// others are the other servers of the test.
+	others []*setupAPI
 	// outputs is everything every run printed.
 	outputs strings.Builder
 }
@@ -233,7 +262,12 @@ func newSetupEnv(t *testing.T) *setupEnv {
 }
 
 func (e *setupEnv) path(rel string) string { return filepath.Join(e.home, rel) }
-func (e *setupEnv) keyFile() string        { return e.path(".config/ostra/hook-codex.key") }
+func (e *setupEnv) keyFile() string        { return e.keyFileOf(e.api) }
+func (e *setupEnv) keyName(f *setupAPI) string {
+	sum := sha256.Sum256([]byte(f.URL))
+	return "hook-codex-" + hex.EncodeToString(sum[:4]) + ".key"
+}
+func (e *setupEnv) keyFileOf(f *setupAPI) string { return e.path(".config/ostra/" + e.keyName(f)) }
 
 func (e *setupEnv) write(rel, content string) {
 	path := e.path(rel)
@@ -271,6 +305,17 @@ func (e *setupEnv) setup(args ...string) (code int, out, errOut string) {
 	return e.run(append([]string{"hook", "setup", "codex"}, args...)...)
 }
 
+func (e *setupEnv) issued() []string {
+	var keys []string
+	for _, f := range append([]*setupAPI{e.api}, e.others...) {
+		// A request the client gave up on may still be handled.
+		f.mu.Lock()
+		keys = append(keys, f.issued...)
+		f.mu.Unlock()
+	}
+	return keys
+}
+
 // assertNoKeyLeak: a key is only ever in its key file.
 func (e *setupEnv) assertNoKeyLeak() {
 	_ = filepath.WalkDir(e.home, func(path string, d os.DirEntry, err error) error {
@@ -278,12 +323,12 @@ func (e *setupEnv) assertNoKeyLeak() {
 			return nil
 		}
 		data, _ := os.ReadFile(path)
-		for _, k := range e.api.issued {
+		for _, k := range e.issued() {
 			assert.NotContains(e.t, string(data), k, path)
 		}
 		return nil
 	})
-	for _, k := range e.api.issued {
+	for _, k := range e.issued() {
 		assert.NotContains(e.t, e.outputs.String(), k)
 		assert.NotContains(e.t, e.outputs.String(), k[11:])
 	}
@@ -305,7 +350,8 @@ func TestHookSetupThenTheHookSendsWithTheNewKey(t *testing.T) {
 	require.Len(t, e.api.keys, 1)
 	assert.ElementsMatch(t, []string{"trigger:read:*", "trigger:create:*", "trigger:hit:*"}, e.api.keys[0].scopes)
 	assert.Equal(t, e.api.keys[0].key+"\n", e.read(e.keyFile()))
-	assert.Equal(t, setupObj{"api_key_file": "~/.config/ostra/hook-codex.key"}, e.hooks(), "the endpoint is the config one")
+	assert.Equal(t, setupObj{"api_url": e.api.URL + "/api/v1", "api_key_file": "~/.config/ostra/" + e.keyName(e.api)},
+		e.hooks(), "the key stays bound to its server")
 	if runtime.GOOS != "windows" {
 		for _, p := range []string{e.keyFile(), e.path(".config/ostra/hooks.json")} {
 			info, err := os.Stat(p)
@@ -566,6 +612,8 @@ func TestHookSetupAPIURL(t *testing.T) {
 		require.Equal(t, 0, code, errOut)
 		assert.NotContains(t, e.api.auths, "key")
 		assert.Equal(t, e.api.keys[0].key+"\n", e.read(e.keyFile()))
+		assert.Equal(t, "sk_oldoldoldoldold\n", e.read(e.path(".config/ostra/hook-codex.key")), "left in place")
+		assert.Equal(t, "~/.config/ostra/"+e.keyName(e.api), e.hooks()["api_key_file"])
 		assert.Equal(t, e.api.URL+"/api/v1", e.hooks()["api_url"])
 	})
 }
@@ -576,7 +624,7 @@ func TestHookSetupCurrentKey(t *testing.T) {
 		e.write("secrets/k", key+"\n")
 		e.write(".config/ostra/hooks.json", `{"api_key_file":"~/secrets/k"}`)
 	}
-	ours := func(e *setupEnv, key string) { e.write(".config/ostra/hook-codex.key", key+"\n") }
+	ours := func(e *setupEnv, key string) { e.write(".config/ostra/"+e.keyName(e.api), key+"\n") }
 
 	for name, tt := range map[string]struct {
 		arrange func(*setupEnv)
@@ -644,7 +692,7 @@ func TestHookSetupUnprovenKeyStops(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			e := newSetupEnv(t)
 			key := e.api.addKey("trigger:read:*", "trigger:create:*", "trigger:hit:*")
-			e.write(".config/ostra/hook-codex.key", key+"\n")
+			e.write(".config/ostra/"+e.keyName(e.api), key+"\n")
 			e.api.force[tt.force] = tt.code
 			code, _, errOut := e.setup()
 			assert.Equal(t, tt.exit, code, errOut)
@@ -683,7 +731,7 @@ func TestHookSetupKeyNotStoredIsRevoked(t *testing.T) {
 	})
 }
 
-func TestHookSetupUnwritableConfigCreatesNoKey(t *testing.T) {
+func TestHookSetupUnwritableConfigRevokesTheKey(t *testing.T) {
 	if runtime.GOOS == "windows" || os.Geteuid() == 0 {
 		t.Skip("needs a directory that cannot be written")
 	}
@@ -694,8 +742,11 @@ func TestHookSetupUnwritableConfigCreatesNoKey(t *testing.T) {
 	t.Setenv("OSTRA_HOOK_CONFIG", e.path("locked/hooks.json"))
 	code, out, _ := e.setup()
 	assert.Equal(t, 1, code)
-	assert.Contains(t, out, "No API key was created")
-	assert.Zero(t, e.api.count("POST /keys"))
+	assert.Contains(t, out, "was revoked")
+	require.Len(t, e.api.revoked, 1)
+	assert.Empty(t, e.api.keys)
+	assert.Empty(t, e.read(e.keyFile()))
+	assert.Equal(t, "{}", e.read(e.path("locked/hooks.json")))
 }
 
 func TestHookSetupKeyRefused(t *testing.T) {

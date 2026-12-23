@@ -197,8 +197,9 @@ assert_json "hook setup --dry-run creates nothing" "$(oj hook setup codex --dry-
 assert_json "no trigger after the dry run" "$(oj triggers list)" 'all(.[]; .name | startswith("codex-") | not)'
 setup=$(oj hook setup codex)
 assert_json "hook setup" "$setup" '.complete and .changed and .key.status == "created" and .group.status == "created" and (.triggers | length == 9 and all(.[]; .status == "created"))'
-hook_key_file="$HOME/.config/ostra/hook-codex.key"
+hook_key_file=$(printf '%s' "$setup" | jq -r .key.file)
 [ -s "$hook_key_file" ] || fail "hook setup wrote no key file"
+assert_eq "the key is bound to its server" "$(jq -r .agents.codex.api_url "$HOME/.config/ostra/hooks.json")" "$OSTRA_ENDPOINT"
 assert_eq "hook key file mode" "$(find "$hook_key_file" -perm 600)" "$hook_key_file"
 assert_json "hook setup twice changes nothing" "$(oj hook setup codex)" '.complete and (.changed | not) and .key.status == "kept"'
 prompt_id=$(printf '%s' "$setup" | jq -r '.triggers[] | select(.name == "codex-user-prompt") | .id')

@@ -65,7 +65,10 @@ not install the hooks in the agent.`,
 			return nil
 		}
 		code := 1
-		if report.FailedStatus != 0 {
+		switch {
+		case report.TimedOut:
+			code = client.ExitTimeout
+		case report.FailedStatus != 0:
 			code = client.MapExitCode(report.FailedStatus)
 		}
 		return &exitError{code: max(code, 1), errCode: "setup_incomplete", message: "setup is incomplete", silent: true}

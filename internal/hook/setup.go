@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/ostrakon-app/ostra/internal/client"
-	"github.com/ostrakon-app/ostra/internal/config"
 )
 
 // The statuses of the items of a setup report.
@@ -47,8 +46,8 @@ type SetupOptions struct {
 	// the command line, which allows changing the api_url of hooks.json.
 	Endpoint     string
 	EndpointFlag bool
-	// FileEndpoint is the endpoint of config.yaml, without environment: what the
-	// hook uses when hooks.json names none.
+	// FileEndpoint is the endpoint of config.yaml, without environment: the
+	// server of a key when hooks.json names no api_url.
 	FileEndpoint string
 	// Group is the --group flag, nil when not given. "" means no group.
 	Group          *string
@@ -95,9 +94,11 @@ type SetupReport struct {
 	Notes    []string    `json:"notes,omitempty"`
 
 	// Failed: something could not be done. FailedStatus is the HTTP status of
-	// the first such failure, 0 when it has none.
+	// the first such failure, 0 when it has none; TimedOut tells it was a
+	// timeout.
 	Failed       bool `json:"-"`
 	FailedStatus int  `json:"-"`
+	TimedOut     bool `json:"-"`
 }
 
 // SetupError stops a setup before it changes anything.
@@ -138,34 +139,34 @@ func (r *SetupReport) fail(err error) {
 	if errors.As(err, &se) {
 		r.FailedStatus = int(se)
 	}
+	r.TimedOut = errors.Is(err, client.ErrTimeout)
 }
 
 func (r *SetupReport) note(format string, args ...any) {
 	r.Notes = append(r.Notes, fmt.Sprintf(format, args...))
 }
 
-// keyFile is the key file of the config, or the one setup would write.
+// keyFile is the key file of the config, or one setup would write.
 type keyFile struct {
 	path string
-	// configured: hooks.json names it.
-	configured bool
-	exists     bool
+	// ours: setup writes it. ofAServer: its name tells which server it is for.
+	ours, ofAServer bool
+	exists          bool
 	// blocked says why setup may not write it, "" when it may.
 	blocked string
 	advice  string
 	key     string
 	// problem says why the file gives no key.
 	problem string
+	// unreadable: there is something, which may be a key.
+	unreadable bool
 }
 
-func inspectKeyFile(configFile, configured, own string) keyFile {
-	f := keyFile{path: own, configured: configured != ""}
-	if f.configured {
-		f.path = keyPath(configFile, configured)
-	}
-	ours := filepath.Clean(f.path) == filepath.Clean(own)
+func inspectKeyFile(agent, configFile, path string) keyFile {
+	f := keyFile{path: path}
+	f.ours, f.ofAServer = setupKeyFile(agent, path)
 	remove := "remove " + f.path + " and run setup again"
-	if !ours {
+	if !f.ours {
 		f.blocked = f.path + " is a key file you manage"
 		f.advice = fmt.Sprintf("put a valid key in it, or remove \"api_key_file\" from %s and run setup again", configFile)
 	}
@@ -177,16 +178,17 @@ func inspectKeyFile(configFile, configured, own string) keyFile {
 		return f
 	case err != nil:
 		f.problem, f.blocked, f.advice = "cannot read it: "+cause(err), "cannot inspect "+f.path, remove
+		f.unreadable = true
 		return f
 	}
 	f.exists = true
-	if ours && !info.Mode().IsRegular() {
+	if f.ours && !info.Mode().IsRegular() {
 		f.blocked, f.advice = f.path+" is a symlink or not a regular file", remove
 	}
 	key, _, err := firstKey(f.path)
 	switch {
 	case err != nil:
-		f.problem = "cannot read it: " + cause(err)
+		f.problem, f.unreadable = "cannot read it: "+cause(err), true
 		if f.blocked == "" {
 			f.blocked, f.advice = "cannot read "+f.path, remove
 		}
@@ -275,7 +277,13 @@ func readHookConfig(agent string) (hookConfig, error) {
 		return c, refused(cause(err))
 	}
 	// The hook reads a bounded part of the file: a longer one would be cut.
-	if info, err := os.Stat(c.path); err != nil || info.Size() > maxConfigSize {
+	info, err := os.Stat(c.path)
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		return c, refused("it is a link to a missing file")
+	case err != nil:
+		return c, refused(cause(err))
+	case info.Size() > maxConfigSize:
 		return c, refused("the file is too large")
 	}
 	apiURL, urlOK := stringField(fields, "api_url")
@@ -393,18 +401,53 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 	if !validEndpoint(endpoint) {
 		return nil, refuse("the API endpoint is not a valid http(s) URL")
 	}
-	// hookURL is where the hook sends today, repoint that it is elsewhere by an
-	// explicit api_url.
-	hookURL := strings.TrimRight(strings.TrimSpace(o.FileEndpoint), "/")
-	repoint := false
-	if cfg.apiURL != "" {
-		hookURL = apiBase(cfg.apiURL)
-		repoint = hookURL != endpoint
-		if repoint && !o.EndpointFlag {
-			return nil, refuse("%s sends %s to %s, but this command uses %s: pass --endpoint %s "+
-				"(logged in there) to keep it, or --endpoint %s to change it. Nothing was changed",
-				cfg.path, o.Agent, redacted(hookURL), redacted(endpoint), redacted(hookURL), redacted(endpoint))
+	// It goes to api_url, which the hook completes with /api/v1.
+	if apiBase(endpoint) != endpoint {
+		return nil, refuse("the hook needs an API endpoint ending with /api/v1, not %s", redacted(endpoint))
+	}
+	// The key the hook has today, and the server it was made for. Only that
+	// server ever gets it.
+	var current keyFile
+	if cfg.key != "" {
+		current = inspectKeyFile(o.Agent, cfg.path, keyPath(cfg.path, cfg.key))
+	}
+	envKey := strings.TrimSpace(os.Getenv("OSTRA_HOOK_API_KEY")) != ""
+	hasKey := envKey || current.key != "" || current.unreadable
+	boundURL := cfg.apiURL
+	if boundURL == "" {
+		// The environment is not a record of where a key was made.
+		boundURL = strings.TrimSpace(o.FileEndpoint)
+	}
+	target := serverID(endpoint)
+	// A key file of another server, whatever hooks.json says next to it.
+	stray := current.ofAServer && current.key != "" &&
+		filepath.Base(current.path) != filepath.Base(ownKeyFile(o.Agent, boundURL))
+	elsewhere := boundURL != "" && serverID(boundURL) != target
+	// moving: a key exists and it is not known to be for this server.
+	moving := hasKey && (boundURL == "" || elsewhere || stray)
+	// repoint: hooks.json or its key change server.
+	repoint := moving || cfg.apiURL != "" && elsewhere
+
+	if repoint && !o.EndpointFlag {
+		switch {
+		case boundURL == "":
+			return nil, refuse("%s names no api_url and ostra's config file no endpoint: the server of the %s "+
+				"API key is unknown, so it is not sent anywhere. Add \"api_url\" to %s with that server to keep "+
+				"the key, or pass --endpoint <url> to make a new one there. Nothing was changed",
+				cfg.path, o.Agent, cfg.path)
+		case !elsewhere:
+			return nil, refuse("%s holds the key of another server than %s: pass --endpoint %s to make a key "+
+				"for it. Nothing was changed", current.path, redacted(endpoint), redacted(endpoint))
 		}
+		bound := redacted(apiBase(boundURL))
+		return nil, refuse("%s sends %s to %s, but this command uses %s: pass --endpoint %s "+
+			"(logged in there) to keep it, or --endpoint %s to change it. Nothing was changed",
+			cfg.path, o.Agent, bound, redacted(endpoint), bound, redacted(endpoint))
+	}
+	if moving && envKey {
+		return nil, refuse("OSTRA_HOOK_API_KEY is set and wins over the key file: the hook would send it to %s, "+
+			"which it is not known to be made for. Unset it and run setup again. Nothing was changed",
+			redacted(endpoint))
 	}
 
 	groupName, groupIcon, groupColor := a.Group()
@@ -436,31 +479,55 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		gid = pickGroup(groups, groupName)
 	}
 
-	own := filepath.Join(config.Dir(), "hook-"+o.Agent+".key")
-	file := inspectKeyFile(cfg.path, cfg.key, own)
-	r.Key = SetupKey{File: file.path, Status: StatusKept}
-	bad, badStatus := file.problem, 0
-	switch {
-	case file.key == "":
-	case repoint:
-		bad = "it was made for another API URL"
-	default:
-		var note string
-		if bad, badStatus, note, err = probeKey(o, endpoint, file.key); err != nil {
+	// probe says why f gives no key that does the job, "" when it does. A key is
+	// only tested, so only sent, when f is for this server.
+	probe := func(f keyFile) (bad string, status int, note string, err error) {
+		if f.key == "" {
+			return f.problem, 0, "", nil
+		}
+		return probeKey(o, endpoint, f.key)
+	}
+	own := ownKeyFile(o.Agent, endpoint)
+	file, fromConfig := current, cfg.key != "" && !moving
+	// A managed key file is never left for one of setup.
+	if !fromConfig && (cfg.key == "" || current.ours) {
+		file = inspectKeyFile(o.Agent, cfg.path, own)
+	}
+	var bad, note string
+	var badStatus int
+	if moving && cfg.key != "" && !current.ours {
+		bad = "it was made for another server"
+		file.advice = fmt.Sprintf("remove \"api_key_file\" from %s and run setup again, "+
+			"or change it together with \"api_url\" by hand", cfg.path)
+	} else {
+		if bad, badStatus, note, err = probe(file); err != nil {
 			return nil, err
 		}
-		if note != "" {
-			r.note("%s", note)
+		// A key of setup that does not do is replaced in the file of this server,
+		// which may already hold one that does.
+		if bad != "" && file.ours && file.path != own {
+			file = inspectKeyFile(o.Agent, cfg.path, own)
+			replaced := bad
+			if bad, badStatus, note, err = probe(file); err != nil {
+				return nil, err
+			}
+			if bad != "" && file.key == "" {
+				bad = replaced
+			}
 		}
 	}
+	if note != "" {
+		r.note("%s", note)
+	}
+	r.Key = SetupKey{File: file.path, Status: StatusKept}
 	create := bad != "" && file.blocked == ""
 	switch {
 	case create:
-		if file.exists && file.key != "" {
+		switch {
+		case moving:
+			r.Key.Detail = "the current key is not known to be for this server: it is not sent there"
+		case hasKey:
 			r.Key.Detail = "the current key is replaced: " + bad
-			if id := keyID(file.key); id != "" {
-				r.note("the previous key %s is not revoked: `ostra api-keys revoke %s` if nothing else uses it", id, id)
-			}
 		}
 	case bad != "":
 		r.Key.Status = StatusFailed
@@ -479,41 +546,6 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 
 	ids := setupTriggers(o, a, r, all, gid, groupIcon, groupColor)
 
-	// hooks.json is written before the key is created: a config that cannot be
-	// written leaves no key behind.
-	set := map[string]string{}
-	if o.Group != nil {
-		if v, ok := cfg.sectionString(o.Agent, "group"); !ok || v != groupName {
-			set["group"] = groupName
-		}
-	}
-	if hookURL != endpoint {
-		set["api_url"] = endpoint
-	}
-	if cfg.key == "" && (create || r.Key.Status == StatusKept) {
-		set["api_key_file"] = tilde(own)
-	}
-	if len(set) > 0 {
-		r.Config.Fields = slices.Sorted(maps.Keys(set))
-		switch {
-		case o.DryRun:
-			r.Config.Status = StatusWouldWrite
-		default:
-			if err := cfg.write(o.Agent, set); err != nil {
-				r.Config.Status = StatusFailed
-				r.fail(err)
-				r.note("cannot write %s: %s. No API key was created", cfg.path, cause(err))
-				if create {
-					r.Key.Status, create = StatusFailed, false
-					r.Key.Detail = "not created"
-				}
-			} else {
-				r.Config.Status = StatusWritten
-				r.Changed = true
-			}
-		}
-	}
-
 	if create {
 		if o.DryRun {
 			r.Key.Status = StatusWouldCreate
@@ -521,9 +553,94 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 			createKey(o, r, file.path)
 		}
 	}
+	stored := r.Key.Status != StatusFailed
+
+	// hooks.json is written last and in one rename: until then the hook keeps
+	// its URL and its key, and a move that stores no key changes nothing.
+	set := map[string]string{}
+	if o.Group != nil {
+		if v, ok := cfg.sectionString(o.Agent, "group"); !ok || v != groupName {
+			set["group"] = groupName
+		}
+	}
+	hookURL := boundURL
+	switched := false
+	if stored {
+		keyRef := cfg.key
+		if cfg.key == "" || file.path != current.path {
+			keyRef = tilde(file.path)
+		}
+		switched = cfg.key != "" && keyRef != cfg.key
+		hookURL = cfg.apiURL
+		if cfg.apiURL == "" || serverID(cfg.apiURL) != target {
+			hookURL = endpoint
+		}
+		// Always together: a key never changes without its URL.
+		if hookURL != cfg.apiURL || keyRef != cfg.key {
+			set["api_url"], set["api_key_file"] = hookURL, keyRef
+		}
+	} else if repoint {
+		clear(set)
+		r.note("%s was not changed: the hook keeps its server and key", cfg.path)
+	}
+	written := true
+	if len(set) > 0 {
+		r.Config.Fields = slices.Sorted(maps.Keys(set))
+		if o.DryRun {
+			r.Config.Status = StatusWouldWrite
+		} else if err := cfg.write(o.Agent, set); err != nil {
+			written = false
+			r.Config.Status = StatusFailed
+			r.fail(err)
+			r.note("cannot write %s: %s", cfg.path, cause(err))
+			// A new key the hook would not read is an orphan.
+			inUse := !repoint && cfg.key != "" && file.path == current.path
+			if r.Key.Status == StatusCreated && !inUse {
+				_ = os.Remove(file.path)
+				r.Key.Status = StatusFailed
+				r.Key.Detail = fmt.Sprintf("cannot write %s: %s", cfg.path, revoke(o, r.Key.ID))
+			}
+		} else {
+			r.Config.Status = StatusWritten
+			r.Changed = true
+		}
+	}
+
+	// A key that is no longer used is still valid on its server.
+	unused := func(key, server string) {
+		id := keyID(key)
+		if id == "" || id == r.Key.ID {
+			return
+		}
+		flag := server
+		if server == "" {
+			server, flag = "an unknown server", "<its API URL>"
+		}
+		r.note("the previous key %s, made for %s, is not revoked: `ostra api-keys revoke %s --endpoint %s` "+
+			"(logged in there) if nothing else uses it", id, server, id, flag)
+	}
+	created := r.Key.Status == StatusCreated
+	if created || switched && written && !o.DryRun {
+		server := ""
+		if boundURL != "" && !stray {
+			server = redacted(apiBase(boundURL))
+		}
+		unused(current.key, server)
+		if cfg.key != "" && file.path != current.path {
+			r.note("%s is left in place, the hook no longer reads it", current.path)
+		}
+	}
+	// The file of this server held a key that did not do.
+	if created && file.path != current.path {
+		unused(file.key, redacted(endpoint))
+	}
 
 	if !o.DryRun {
-		prime(a, endpoint, ids, r.Key.Status == StatusCreated || r.Key.Status == StatusKept)
+		// The cache belongs to the URL the hook sends to.
+		if hookURL == "" || serverID(hookURL) != target {
+			hookURL = endpoint
+		}
+		prime(a, apiBase(hookURL), ids, r.Key.Status == StatusCreated || r.Key.Status == StatusKept)
 	}
 	if os.Getenv("OSTRA_HOOK_API_KEY") != "" {
 		r.note("OSTRA_HOOK_API_KEY is set in this shell: where the hook sees it, it wins over the key file")
@@ -694,6 +811,11 @@ func createKey(o SetupOptions, r *SetupReport, path string) {
 		failed(err, "not stored: %s. It may have been created: %s", err, unsure)
 		return
 	}
+	// A gateway that gave up says nothing about what the server did.
+	if res.StatusCode == http.StatusBadGateway || res.StatusCode == http.StatusGatewayTimeout {
+		failed(statusError(res.StatusCode), "not stored: HTTP %d. It may have been created: %s", res.StatusCode, unsure)
+		return
+	}
 	if !res.OK() {
 		failed(statusError(res.StatusCode), "not created: HTTP %d", res.StatusCode)
 		return
@@ -726,13 +848,19 @@ func createKey(o SetupOptions, r *SetupReport, path string) {
 		return
 	}
 	r.Key.ID = created.ID
-	res, err = o.Session.Delete("/keys/"+created.ID, nil, nil)
-	if err != nil || !res.OK() {
-		failed(werr, "cannot write %s: %s. The new key %s could not be revoked: run `ostra api-keys revoke %s`",
-			path, why, created.ID, created.ID)
-		return
+	failed(werr, "cannot write %s: %s. %s", path, why, revoke(o, created.ID))
+}
+
+// revoke revokes a new key that will not be used and says how it went.
+func revoke(o SetupOptions, id string) string {
+	if id == "" {
+		return "The new key has no id: check `ostra api-keys list` and revoke it"
 	}
-	failed(werr, "cannot write %s: %s. The new key was revoked", path, why)
+	res, err := o.Session.Delete("/keys/"+id, nil, nil)
+	if err != nil || !res.OK() {
+		return fmt.Sprintf("The new key %s could not be revoked: run `ostra api-keys revoke %s`", id, id)
+	}
+	return "The new key was revoked"
 }
 
 // storeKey replaces path, unless something else than a file is there.

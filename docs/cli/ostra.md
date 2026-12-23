@@ -528,8 +528,8 @@ This does everything `ostra hook codex <event>` needs, except installing the hoo
 
 - finds the triggers of the agent (by slug, then name) and creates the missing ones;
 - finds or creates the group (`Codex` by default) and attaches the triggers that have no group. A trigger in another group is reported, never moved;
-- keeps the configured API key when it works and has the scopes; else creates one named `ostra hook codex (<host>)` with `trigger:read:*`, `trigger:create:*` and `trigger:hit:*`, stored in `~/.config/ostra/hook-codex.key` (`0600`). The key is never printed. A replaced key is not revoked;
-- sets `agents.codex` in `hooks.json` (`api_key_file`, `group` with `--group`, `api_url` when the endpoint in use is not the one the hook would pick) and keeps everything else. The file is rewritten with sorted keys;
+- keeps the configured API key when it works and has the scopes; else creates one named `ostra hook codex (<host>)` with `trigger:read:*`, `trigger:create:*` and `trigger:hit:*`, stored in `~/.config/ostra/hook-codex-<server>.key` (`0600`, one file per server, `<server>` being 8 hex digits of its URL). The key is never printed. A replaced key is not revoked: setup prints the command that does it;
+- sets `agents.codex` in `hooks.json` (`api_url` and `api_key_file` together, `group` with `--group`) and keeps everything else. The file is rewritten with sorted keys;
 - fills the trigger cache of the hook.
 
 | Flag | Effect |
@@ -537,7 +537,26 @@ This does everything `ostra hook codex <event>` needs, except installing the hoo
 | `--group <name>` | Group of the triggers, `""` for none. Remembered in `hooks.json` |
 | `--dry-run` | Only reads, and says what would be done |
 
-Running it again changes nothing. It needs a login session: with none, or with an API key in use, it fails before any request. Nothing is created when a list cannot be read in full, or when the current key cannot be tested (network or server error). A key file that is not `hook-codex.key` in the ostra config directory, a symlink or a directory is never written: a key there that does not work is reported. If a new key cannot be stored it is revoked. An `api_url` of `hooks.json` that differs from the endpoint in use is only changed with an explicit `--endpoint`.
+Running it again changes nothing. It needs a login session: with none, or with an API key in use, it fails before any request. The endpoint must end with `/api/v1`. Nothing is created when a list cannot be read in full, or when the current key cannot be tested (network or server error). Only `hook-codex.key` and `hook-codex-<server>.key` of the ostra config directory are written: a key in another file, a symlink or a directory that does not work is reported. If a new key cannot be stored, or `hooks.json` cannot be written, the new key is revoked. When the creation of the key times out or a gateway fails (502, 504), the key may exist: check `ostra api-keys list`.
+
+#### The key and its server
+
+A hook key is bound to the server it was made for. Setup records that server as `api_url`, so changing ostra's own `endpoint` (`config set`, `OSTRA_ENDPOINT`) does not redirect the hook, and setup never sends the key to another server, `--dry-run` included.
+
+To move the hook to another server, log in there and name it:
+
+```bash
+ostra login --endpoint https://other.example/api/v1
+ostra hook setup codex --endpoint https://other.example/api/v1
+```
+
+`hooks.json` changes URL and key file in one write, once the new key is stored: when the move fails, or is interrupted, the hook keeps its previous server and key. The previous key file stays, and moving back uses it again. The previous key stays valid: setup prints the `ostra api-keys revoke` command for it.
+
+Without an explicit `--endpoint`, setup refuses to run against another server than the one of the current key. In a `hooks.json` written by hand without `api_url`, that server is the `endpoint` of `config.yaml`, and `api_url` is recorded once the key has worked there. When neither names it, the key is not sent: add `api_url` yourself, or pass `--endpoint` to make a new key. A move is also refused while `OSTRA_HOOK_API_KEY` is set, since the hook would send that key to the new server.
+
+#### Plan limits
+
+On an instance with plans enabled, the free plan allows 5 triggers and `codex` uses 9. Setup creates what it can, reports each refused trigger (`HTTP 403: trigger limit reached for your plan`) and exits 3. The events of the missing triggers are dropped until the plan allows them and setup is run again.
 
 The output lists what was found, created, attached and left alone (`-o json` for scripts, with `complete` and `changed`). The exit code is non-zero when something could not be done, with the [usual codes](#exit-codes): for instance 5 when a trigger slug is taken by another account (slugs are unique across the instance); the other triggers are still set up.
 
@@ -564,7 +583,7 @@ The hooks do not rely on environment variables for their setup: Codex runs them 
 
 | Key | Use |
 |-----|-----|
-| `api_url` | Base URL of the instance (`/api/v1` is added; without a scheme, `https://`). Without it, `ostra`'s own `endpoint` is used. |
+| `api_url` | Base URL of the instance (`/api/v1` is added; without a scheme, `https://`). Without it, `ostra`'s own `endpoint` is used, and the key follows it: set `api_url` to bind the key to its server, as `hook setup` does. |
 | `api_key_file` | File holding the hook API key (first non-empty line). `~/` is expanded, a relative path starts at the directory of `hooks.json`. Keep it `0600`. |
 | `detail`, `cwd`, `file`, `host`, `user` | Privacy, see below. |
 | `domain_rules` | `<path-prefix>=<domain>` entries, as an array or one string separated by `;` or newlines. |
