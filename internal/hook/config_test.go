@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -321,4 +322,35 @@ func TestOwnershipRefusalOutlivesOtherSends(t *testing.T) {
 	h.hook("PreCompact", nil)
 	h.hook("UserPromptSubmit", nil)
 	assert.Contains(t, systemMessage(t, h.hook("SessionStart", nil)), "another account")
+}
+
+func refuseAsForeign(h *harness, id string) {
+	h.api.status["POST /triggers/"+id] = 403
+	h.api.body["POST /triggers/"+id] = `{"error":"forbidden","message":"trigger does not belong to your account"}`
+}
+
+func TestOwnershipRefusalClearedByThatTrigger(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", nil)
+	id := theStore(h).read().Triggers["codex-compact"]
+	refuseAsForeign(h, id)
+	h.hook("PreCompact", nil)
+	delete(h.api.status, "POST /triggers/"+id)
+	h.hook("PreCompact", nil)
+	assert.NotContains(t, h.hook("SessionStart", nil), "another account")
+}
+
+// The owner deletes the trigger, as the warning asks: the hook makes its own.
+func TestOwnershipRefusalClearedByDeletion(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", nil)
+	id := theStore(h).read().Triggers["codex-compact"]
+	refuseAsForeign(h, id)
+	h.hook("PreCompact", nil)
+	delete(h.api.status, "POST /triggers/"+id)
+	h.api.triggers = slices.DeleteFunc(h.api.triggers, func(t fakeTrigger) bool { return t.ID == id })
+	unthrottle(t, theStore(h))
+	h.hook("PreCompact", nil)
+	assert.Contains(t, h.api.slugs(), "codex-compact")
+	assert.NotContains(t, h.hook("SessionStart", nil), "another account")
 }

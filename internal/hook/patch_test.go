@@ -50,6 +50,7 @@ func TestPatchInDoubtGivesNoFile(t *testing.T) {
 		"not a patch":          "rm -rf secret",
 		"empty":                "",
 		"no begin":             "*** Add File: secret\n+x\n*** End Patch\n",
+		"not begun":            "junk\n*** Add File: secret\n*** End Patch",
 		"no end":               "*** Begin Patch\n*** Add File: secret\n+x\n",
 		"header in a content":  patchOf("+*** Update File: secret"),
 		"header not first":     patchOf("secret", "*** Add File: secret"),

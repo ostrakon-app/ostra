@@ -182,6 +182,20 @@ func TestSharedTriggerIsNotGrouped(t *testing.T) {
 	assert.Len(t, theStore(h).read().Triggers, 9)
 }
 
+// With one own trigger to group, the group is resolved: the one of another
+// account is still not attached to it.
+func TestOnlyOwnTriggerIsGrouped(t *testing.T) {
+	h := newHarness(t)
+	for _, slug := range (codex{}).Slugs() {
+		foreign, own := slug == "codex-tool-use", slug == "codex-compact"
+		h.api.triggers = append(h.api.triggers, fakeTrigger{ID: uuid.NewString(), Slug: slug, Name: slug,
+			Foreign: foreign, GroupID: groupUnless(foreign || own)})
+	}
+	h.hook("UserPromptSubmit", nil)
+	assert.Equal(t, 1, h.api.count("PATCH /triggers/"))
+	assert.Equal(t, 1, h.api.count("PATCH /triggers/"+theStore(h).read().Triggers["codex-compact"]))
+}
+
 // Whose the triggers are is asked only when one of them may be grouped.
 func TestRefreshAsksForOwnersOnlyToGroup(t *testing.T) {
 	h := newHarness(t)

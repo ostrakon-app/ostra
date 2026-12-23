@@ -287,8 +287,18 @@ func (d *delivery) post(id string, e jobEvent) int {
 	return res.StatusCode
 }
 
+// gone forgets the refusal of a trigger that was deleted: there is nothing left
+// to warn about.
+func (st store) gone(id string) {
+	var f failure
+	if data, err := os.ReadFile(st.failFile()); err == nil && json.Unmarshal(data, &f) == nil && f.Trigger == id {
+		_ = os.Remove(st.failFile())
+	}
+}
+
 // purge forgets a trigger id, unless another process already replaced it.
 func (d *delivery) purge(slug, id string) {
+	d.store.gone(id)
 	unlock, ok := d.lock()
 	if !ok {
 		return
