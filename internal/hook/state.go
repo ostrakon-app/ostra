@@ -188,6 +188,8 @@ type session struct {
 	Agents  map[string]*subagent `json:"agents,omitempty"`
 	Current string               `json:"current,omitempty"` // turn of the main thread
 	Seq     int                  `json:"seq,omitempty"`
+	// evicted holds the turns dropped with unsent usage, for the caller to send.
+	evicted []*turn
 }
 
 func statePath(agent, sid string) string {
@@ -204,12 +206,24 @@ func (s *session) turn(id string) *turn {
 		t = &turn{Seq: s.Seq}
 		s.Turns[id] = t
 	}
+	// Over maxTurns, a turn with nothing left to send goes first, then the oldest.
 	for len(s.Turns) > maxTurns {
 		oldest := ""
+		var out *turn
 		for k, v := range s.Turns {
-			if k != id && (oldest == "" || v.Seq < s.Turns[oldest].Seq) {
-				oldest = k
+			if k == id {
+				continue
 			}
+			first := out == nil || v.Seq < out.Seq
+			if out != nil && v.Usage.pending() != out.Usage.pending() {
+				first = out.Usage.pending()
+			}
+			if first {
+				oldest, out = k, v
+			}
+		}
+		if out.Usage.pending() {
+			s.evicted = append(s.evicted, out)
 		}
 		delete(s.Turns, oldest)
 	}

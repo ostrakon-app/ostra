@@ -1,7 +1,10 @@
 package hook
 
 import (
+	"errors"
 	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -93,4 +96,36 @@ func TestWorstCaseOfSessionEnd(t *testing.T) {
 	took := timed(t, h, "SessionEnd", r)
 	t.Logf("worst case: %s", took)
 	assert.Less(t, took, 2500*time.Millisecond)
+}
+
+func TestWorstCaseOfSessionStart(t *testing.T) {
+	h := newHarness(t)
+	release := make(chan struct{})
+	hanging := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { <-release }))
+	t.Cleanup(hanging.Close)
+	t.Cleanup(func() { close(release) })
+	h.config(map[string]any{"api_url": hanging.URL})
+	holdStateLock(t)
+	holdFailLog(t)
+	// The failed start of the delivery waits for the log lock before the probe.
+	h.runner.Spawn = func([]byte) error { return errors.New("no process") }
+	r, w := io.Pipe()
+	t.Cleanup(func() { _ = w.Close() })
+	go func() {
+		time.Sleep(880 * time.Millisecond)
+		_, _ = io.WriteString(w, endPayload)
+	}()
+	took := timed(t, h, "SessionStart", r)
+	t.Logf("worst case: %s", took)
+	assert.Less(t, took, 2500*time.Millisecond)
+}
+
+func TestNoProbeWithoutTimeForIt(t *testing.T) {
+	h := newHarness(t)
+	s := loadSettings(codex{})
+	assert.Empty(t, h.runner.check(codex{}, s, "s1", time.Now().Add(minProbe/2)))
+	assert.Zero(t, h.api.count("GET /triggers"))
+	// Nothing was marked: the same setup is checked when there is time.
+	h.api.status["GET /triggers"] = http.StatusUnauthorized
+	assert.Contains(t, h.runner.check(codex{}, s, "s1", time.Now().Add(startBudget)), "401")
 }

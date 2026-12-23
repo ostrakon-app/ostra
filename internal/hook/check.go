@@ -10,9 +10,11 @@ import (
 )
 
 const (
-	checkTimeout = 2500 * time.Millisecond
 	checkConnect = 2 * time.Second
-	docsHint     = `See "Hooks for coding agents" in the ostra documentation.`
+	// minProbe is the least time worth a request: with less, a failure would say
+	// nothing about the API.
+	minProbe = 500 * time.Millisecond
+	docsHint = `See "Hooks for coding agents" in the ostra documentation.`
 )
 
 func causeText(code int, sending bool) string {
@@ -30,8 +32,9 @@ func causeText(code int, sending bool) string {
 }
 
 // check returns the configuration warning of a session start, "" when all is
-// well or when this session was already warned.
-func (r *Runner) check(a Adapter, s *settings, sid string) string {
+// well or when this session was already warned. Its API probe ends by deadline,
+// and is left to a later session when there is too little time for it.
+func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) string {
 	marker := ""
 	if sid != "" {
 		marker = filepath.Join(cacheDir(), "warned", a.Name()+"-"+safeName(sid))
@@ -45,8 +48,8 @@ func (r *Runner) check(a Adapter, s *settings, sid string) string {
 		st := newStore(a.Name(), s.endpoint)
 		probed := ""
 		// A complete and fresh cache proves the setup works: no request then.
-		if !st.read().completeAndFresh(a.Slugs()) {
-			res, err := s.newClient(r.UserAgent, checkTimeout, checkConnect).Get("/triggers", map[string]string{"limit": "1"}, nil)
+		if left := time.Until(deadline); left >= minProbe && !st.read().completeAndFresh(a.Slugs()) {
+			res, err := s.newClient(r.UserAgent, left, min(left, checkConnect)).Get("/triggers", map[string]string{"limit": "1"}, nil)
 			switch {
 			case err != nil:
 				probed = "the API is unreachable: check the API URL and the network"

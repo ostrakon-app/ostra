@@ -151,3 +151,49 @@ func TestManyLeftoversAreAllSentInTime(t *testing.T) {
 	assert.Equal(t, map[string]int{"codex-turn-end": maxTurns, "codex-agent-stop": agents, "codex-session-stop": 1}, count)
 	assert.False(t, strings.Contains(h.failLog(), "state: "), h.failLog())
 }
+
+func TestRequestWithoutTurnIDJoinsTheOpenTurn(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	h.hook("PostModelRequest", luna("", "r1", 10))
+	h.hook("Stop", m{"turn_id": "t1"})
+	ends := h.api.eventsOf("codex-turn-end")
+	require.Len(t, ends, 1)
+	assert.EqualValues(t, 10, ends[0]["tok_in"])
+	assert.Empty(t, h.failLog())
+
+	// No open turn: nothing to count it in, but it leaves a trace.
+	h.hook("PostModelRequest", luna("", "r2", 20))
+	h.hook("SessionEnd", nil)
+	assert.Len(t, h.api.eventsOf("codex-turn-end"), 1)
+	assert.Contains(t, h.failLog(), "request not counted")
+	assert.NotContains(t, h.failLog(), "s1")
+}
+
+func TestEvictedTurnLosesNoUsage(t *testing.T) {
+	h := newHarness(t)
+	// One turn with unsent usage, then more turns than are kept.
+	h.hook("PostModelRequest", luna("t0", "r0", 10))
+	for i := 1; i <= maxTurns; i++ {
+		h.hook("PreToolUse", m{"turn_id": fmt.Sprintf("t%d", i), "tool_name": "x"})
+	}
+	assert.Empty(t, h.api.eventsOf("codex-turn-end"), "a turn with nothing unsent goes first")
+
+	// Now every turn has unsent usage.
+	for i := maxTurns; i > 1; i-- { // t1 is gone
+		h.hook("PostModelRequest", luna(fmt.Sprintf("t%d", i), fmt.Sprintf("r%d", i), 1))
+	}
+	assert.Empty(t, h.api.eventsOf("codex-turn-end"))
+	h.hook("PostModelRequest", luna("last", "rl", 1))
+	ends := h.api.eventsOf("codex-turn-end")
+	require.Len(t, ends, 1)
+	assert.Equal(t, "abandoned", ends[0]["reason"])
+	assert.EqualValues(t, 10, ends[0]["tok_in"])
+
+	h.hook("SessionEnd", nil)
+	var sum float64
+	for _, e := range h.api.eventsOf("codex-turn-end") {
+		sum += e["tok_in"].(float64)
+	}
+	assert.EqualValues(t, 10+maxTurns, sum)
+}

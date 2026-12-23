@@ -492,3 +492,20 @@ func TestNoSecondTurnEndAfterSessionEnd(t *testing.T) {
 	require.Len(t, ends, 2, "t1, then t2 as abandoned")
 	assert.Equal(t, "abandoned", ends[1]["reason"])
 }
+
+func TestConfigBrokenDuringTheGraceKeepsTheUsage(t *testing.T) {
+	h := newHarness(t)
+	p := luna("t1", "r1", 10)
+	p["status"] = "failed" // billed all the same
+	h.hook("PostModelRequest", p)
+	h.write(".config/ostra/hooks.json", "{", 0o600)
+	h.grace()
+	assert.Empty(t, h.api.eventsOf("codex-turn-end"))
+
+	h.config(nil)
+	h.hook("SessionEnd", nil)
+	ends := h.api.eventsOf("codex-turn-end")
+	require.Len(t, ends, 1)
+	assert.Equal(t, "failed", ends[0]["reason"])
+	assert.EqualValues(t, 10, ends[0]["tok_in"])
+}

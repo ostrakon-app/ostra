@@ -136,11 +136,16 @@ func (r *Runner) Deliver(stdin io.Reader) {
 	if !ok {
 		return
 	}
-	if j.Confirm != nil && !r.confirmFailure(a, &j) {
-		return
+	if j.Confirm != nil {
+		r.waitGrace()
 	}
+	// Read after the grace period, and before anything is taken from the state:
+	// a setup that cannot send leaves the counters for a later event.
 	s := loadSettings(a)
 	if !s.ready() {
+		return
+	}
+	if j.Confirm != nil && !confirmFailure(a, s, &j) {
 		return
 	}
 	d := &delivery{adapter: a, s: s, store: newStore(a.Name(), s.endpoint),
@@ -154,9 +159,8 @@ func (r *Runner) Deliver(stdin io.Reader) {
 	}
 }
 
-// confirmFailure waits for a retry, then closes the turn if nothing else
-// happened in it, and completes the event with the turn's usage.
-func (r *Runner) confirmFailure(a Adapter, j *job) bool {
+// waitGrace leaves a failed request the time to be retried.
+func (r *Runner) waitGrace() {
 	grace, sleep := r.FailGrace, r.Sleep
 	if grace == 0 {
 		grace = failGrace
@@ -165,8 +169,11 @@ func (r *Runner) confirmFailure(a Adapter, j *job) bool {
 		sleep = time.Sleep
 	}
 	sleep(grace)
+}
 
-	s := loadSettings(a)
+// confirmFailure closes the turn if nothing else happened in it since its failed
+// request, and completes the event with the turn's usage.
+func confirmFailure(a Adapter, s *settings, j *job) bool {
 	var u *usage
 	err := updateState(a.Name(), j.Confirm.Session, resolveWait, func(st *session) bool {
 		if t := st.Turns[j.Confirm.Turn]; t != nil && !t.Closed && t.Fail == j.Confirm.Fail {

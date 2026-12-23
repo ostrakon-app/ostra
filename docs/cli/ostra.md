@@ -514,7 +514,7 @@ ostra hook codex Stop < payload.json
 
 It always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. The hook reads the first JSON value of stdin, without waiting for the pipe to close; a payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
 
-The hook never holds its agent back. It waits at most 0.9 s for stdin, 0.9 s for the lock of its token counters and 0.1 s for the lock of the failure log, then gives up: a payload that is not complete in time is ignored, a locked counter file is left unchanged (the hook event is still sent, without a turn end), and a failure that cannot be written is lost. The one network request of the hook process, at `SessionStart`, has its own 2.5 s budget.
+The hook never holds its agent back. It waits at most 0.9 s for stdin, 0.9 s for the lock of its token counters and 0.1 s for the lock of the failure log, then gives up: a payload that is not complete in time is ignored, a locked counter file is left unchanged (the hook event is still sent, without a turn end), and a failure that cannot be written is lost. The one network request of the hook process, at `SessionStart`, only gets what is left of 2.2 s since the hook started, connection included, so that every hook call ends under 2.5 s. With less than 0.5 s left it is skipped without a warning, and a later session checks.
 
 ### Configuration
 
@@ -563,7 +563,7 @@ Create the key in the web app (Settings, Developer, API keys) with these scopes:
 | `group:read:*`, `group:manage:*` | Optional: find or create the group. |
 | `trigger:manage:*` | Optional: attach existing ungrouped triggers to the group. |
 
-The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when a trigger could not be created for lack of `trigger:create` (403), when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, with a 2.5 s network budget, and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
+The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when a trigger could not be created for lack of `trigger:create` (403), when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, within the 2.2 s of the hook (see above), and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
 
 ### Privacy
 

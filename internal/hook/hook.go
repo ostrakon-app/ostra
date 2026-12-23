@@ -24,6 +24,9 @@ const (
 	lockWait  = 900 * time.Millisecond
 	// LogWait bounds the wait for the failure log lock.
 	LogWait = 100 * time.Millisecond
+	// startBudget is what SessionStart may take before its API probe gives up,
+	// every earlier wait included.
+	startBudget = 2200 * time.Millisecond
 	// maxHandover keeps a job under the 64 KiB a pipe buffers, so that handing
 	// it over does not wait for the delivery process to read it.
 	maxHandover = 60 << 10
@@ -62,6 +65,7 @@ type confirm struct {
 // Handle processes one hook call. It does no network request, except the
 // configuration check of SessionStart, and reports nothing to the caller.
 func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) {
+	deadline := time.Now().Add(startBudget)
 	a, ok := adapters[agent]
 	if !ok || stdin == nil {
 		return
@@ -93,7 +97,7 @@ func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) 
 
 	message := ""
 	if in.Kind == KindSessionStart {
-		message = r.check(a, s, in.Session)
+		message = r.check(a, s, in.Session, deadline)
 	}
 	if reply := a.Reply(event, message); reply != nil {
 		_, _ = stdout.Write(reply)
@@ -141,10 +145,11 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 	var agentUsage *usage
 	var continued bool
 	var waiting *confirm
+	var uncounted bool
 
 	var err error
 	if in.Kind != KindSessionStart {
-		err = updateState(a.Name(), in.Session, lockWait, func(st *session) bool {
+		apply := func(st *session) bool {
 			main := in.Agent == ""
 			turnID := cut(in.Turn, 128)
 			switch in.Kind {
@@ -216,6 +221,14 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 				}
 				st.Current = ""
 			case KindPrompt, KindToolUse, KindCompact, KindActivity, KindModelRequest:
+				if turnID == "" && in.Kind == KindModelRequest {
+					// A request that names no turn belongs to the open one.
+					if t := st.Turns[st.Current]; t != nil && !t.Closed {
+						turnID = st.Current
+					} else {
+						uncounted = len(in.Requests) > 0
+					}
+				}
 				if turnID == "" {
 					return false
 				}
@@ -241,12 +254,26 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 				}
 			}
 			return false
+		}
+		err = updateState(a.Name(), in.Session, lockWait, func(st *session) bool {
+			remove := apply(st)
+			for _, t := range st.evicted {
+				reason := "abandoned"
+				if t.Closed {
+					reason = "continued"
+				}
+				ends = append(ends, turnEnd(a, s, flush, reason, t.Usage.take()))
+			}
+			return remove
 		})
 	}
 	if err != nil {
 		// The state is unchanged: the counters stay for a later event.
-		ends, agentUsage, continued, waiting = nil, nil, false, nil
+		ends, agentUsage, continued, waiting, uncounted = nil, nil, false, nil, false
 		s.logFailure("-", "state: "+cause(err))
+	}
+	if uncounted {
+		s.logFailure("-", "request not counted: no turn id and no open turn")
 	}
 
 	events := ends
