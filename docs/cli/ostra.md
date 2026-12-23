@@ -484,6 +484,12 @@ All three commands need JWT auth (`ostra login`).
 
 `set` and `unset` edit the file only: env vars and flags do not leak into it. `get` and `list` show the effective values (env and flags applied).
 
+### Hooks
+
+| Command | Description |
+|---------|-------------|
+| `ostra hook <agent> <event>` | Telemetry hook of a coding agent, see [Hooks for coding agents](#hooks-for-coding-agents) |
+
 ### Version
 
 ```bash
@@ -497,6 +503,122 @@ The version comes from `main.Version` (set at build with `-ldflags`, `dev` other
 ### Completion
 
 `ostra completion bash|zsh|fish|powershell`, see [Shell completion](#shell-completion).
+
+## Hooks for coding agents
+
+`ostra hook <agent> <event>` is the telemetry command a coding agent calls from its hooks. It reads the hook JSON on stdin and sends one Ostrakon event. The agent supported today is `codex` (payloads checked against Codex CLI 0.179.0).
+
+```bash
+ostra hook codex Stop < payload.json
+```
+
+It always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. A payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
+
+### Configuration
+
+`~/.config/ostra/hooks.json` (or the file named by `OSTRA_HOOK_CONFIG`), with common values and an optional section per agent that wins over them:
+
+```json
+{
+  "api_url": "https://ostrakon.example.com",
+  "api_key_file": "~/.config/ostra/hook.key",
+  "detail": "minimal",
+  "agents": {
+    "codex": { "group": "Codex" }
+  }
+}
+```
+
+The hooks do not rely on environment variables for their setup: Codex runs them from a daemon shared by every session, which does not see the variables of your shell.
+
+| Key | Use |
+|-----|-----|
+| `api_url` | Base URL of the instance (`/api/v1` is added; without a scheme, `https://`). Without it, `ostra`'s own `endpoint` is used. |
+| `api_key_file` | File holding the hook API key (first non-empty line). `~/` is expanded, a relative path starts at the directory of `hooks.json`. Keep it `0600`. |
+| `detail`, `cwd`, `file`, `host`, `user` | Privacy, see below. |
+| `domain_rules` | `<path-prefix>=<domain>` entries, as an array or one string separated by `;` or newlines. |
+| `prices` | Model prices merged over the built-in table, see [Tokens and cost](#tokens-and-cost). |
+| `group` | Name of the group of the triggers, `Codex` by default. `""` manages no group. |
+
+| Variable | Use |
+|----------|-----|
+| `OSTRA_HOOK_API_KEY` | The hook key, wins over `api_key_file`. |
+| `OSTRA_HOOK_CONFIG` | Path of the configuration file. |
+| `OSTRAKON_TICKET` | `ticket` of the turn and subagent ends. Without it, taken from a `<letters>-<number>` git branch (`abc-316-fix` gives `ABC-316`). |
+| `OSTRAKON_SESSION_LABEL` | `session_label` of the turn and subagent ends. |
+
+### API key
+
+The hook uses its own key: `OSTRA_HOOK_API_KEY`, else the agent's `api_key_file`, else the common one. It never uses your login session, `OSTRA_API_KEY` or the `api_key` / `api_key_file` of `config.yaml`, so that a broad credential is never on every hook. Without a key or an API URL nothing is sent, and the session start says what is missing.
+
+Create the key in the web app (Settings, Developer, API keys) with these scopes:
+
+| Scope | Used for |
+|-------|----------|
+| `trigger:read:*` | Find the triggers. |
+| `trigger:create:*` | Create the missing ones. |
+| `trigger:hit:*` | Send the events. |
+| `group:read:*`, `group:manage:*` | Optional: find or create the group. |
+| `trigger:manage:*` | Optional: attach existing ungrouped triggers to the group. |
+
+The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, with a 2.5 s network budget, and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
+
+### Privacy
+
+Prompts, assistant messages, tool inputs, tool outputs and error texts are never sent, logged or stored. A shell command is reduced to its program name (`FOO=bar /usr/bin/git push` gives `git`, `bash -lc "cargo test"` gives `cargo`). When the command cannot be read safely (substitution, redirection first), `file` is empty.
+
+| `detail` | `cwd` | `file` | `host` | `user` |
+|----------|-------|--------|--------|--------|
+| `minimal` (default) | git root folder name (else last path segment) | file name | hostname | `$USER` |
+| `paths` | relative to the git root (`.` at the root) | relative to the git root (file name outside it) | hostname | `$USER` |
+| `full` | full path, 200 characters max | full path, 200 characters max | hostname | `$USER` |
+
+`cwd` and `file` also take `none`, `name`, `relative` or `full`, and `host` and `user` take `on` or `off`; each wins over `detail` for its field. `none` and `off` leave the field out. An invalid value falls back to the `minimal` value of that field and is reported at session start.
+
+### Events
+
+| Codex event | Trigger |
+|-------------|---------|
+| `SessionStart` | `codex-session-start` (`session_source`) |
+| `SessionEnd` | `codex-session-stop` (`reason`) |
+| `UserPromptSubmit` | `codex-user-prompt` |
+| `PreToolUse` | `codex-tool-use`, and `codex-mcp-tool-use` for `mcp__*` tools |
+| `SubagentStart` | `codex-agent-spawn` (`agent_type`) |
+| `SubagentStop` | `codex-agent-stop`, with the subagent's usage |
+| `PreCompact` | `codex-compact` |
+| `Stop` | `codex-turn-end`, with the turn's usage |
+| `Interrupt` | `codex-turn-end`, `reason: interrupted` |
+| `PostModelRequest` | None: counts tokens. A failed request of the main thread ends the turn, see below. |
+| `PreModelRequest`, `PostToolUse`, `PermissionRequest` | None: they show that the turn goes on. Register `PreModelRequest`, which signals a retry. |
+
+Every event carries `source` (`codex`), `trigger`, `tool` (tool name, else event name), `session`, `domain` (your `domain_rules`, else `project:<repo>`, else `unknown`) and, per the privacy settings, `host`, `user`, `cwd`, `file`. Turn and subagent ends add `session_label`, `ticket`, `model`, `tok_in`, `tok_out`, `tok_cache_read`, `tok_cache_write` and `cost_usd`.
+
+At most one `codex-turn-end` is sent per turn. Codex sends no `Stop` after a request that failed for good, but the payload does not say whether a failed request will be retried. So the turn end (`reason: failed`) is sent only when nothing else happens in that turn for 30 seconds, or at once on the next prompt, interruption or session end. A retry that starts later than that is not counted.
+
+### Tokens and cost
+
+`PostModelRequest` gives the usage of each request. In Codex `input_tokens` includes the cached and cache write tokens, so `tok_in` is what remains of it. `output_tokens` includes reasoning. Requests of a subagent are counted on its `codex-agent-stop`, not in the turn. `model` is the one with the most output.
+
+`cost_usd` is the **API-equivalent price at the Standard tier**, not what a subscription bills. It is computed per request, then summed: above 272,000 input tokens a request is billed at the long context rates. When one request has no known price (unknown model, unpublished rate, no usage), the whole turn has no `cost_usd`. Cache writes are priced at the 30-minute tier: the payload does not say which tier was used.
+
+The built-in table holds OpenAI's prices read on 2026-12-23. `prices` overrides it, in USD per million tokens, field by field:
+
+```json
+{
+  "prices": {
+    "my-model": { "input": 1, "cache_read": 0.1, "cache_write": 1.25, "output": 4,
+                  "long": { "input": 2, "cache_read": 0.2, "cache_write": 2.5, "output": 6 } }
+  }
+}
+```
+
+A model matches its key exactly or with a date suffix. A model without `long` rates has no cost above 272,000 input tokens.
+
+### Triggers, group and local files
+
+Triggers are found by slug, then by exact name, and created only after the whole trigger list was read, so a network error or a refused key creates nothing. Resolution runs in the detached process, one at a time, at most once a minute when it fails. The event that found no cached id waits for it and is then sent. A send answered 404 resolves again. The group is found by name (then ignoring case) or created; new triggers go in it, existing ungrouped ones are attached, and a trigger of another group is never moved.
+
+Files are under `$XDG_CACHE_HOME/ostra/hook/` (default `~/.cache/ostra/hook/`), `0600`: trigger ids per API URL, the token counters of the running sessions (counters, model names and ids only), and once-per-session markers. Send failures go to `ostra`'s [failure log](#hook-mode---hook), without payload or key. On Windows the state files are not locked, so concurrent hooks can lose a count.
 
 ## PATCH semantics
 
