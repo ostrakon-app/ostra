@@ -170,7 +170,7 @@ var triggersCreateCmd = &cobra.Command{
 }
 
 var triggersUpdateCmd = &cobra.Command{
-	Use:   "update <id>",
+	Use:   "update <trigger-or-alias>",
 	Short: "Update a trigger",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -221,7 +221,7 @@ var triggersUpdateCmd = &cobra.Command{
 var triggerDeleteForce bool
 
 var triggersDeleteCmd = &cobra.Command{
-	Use:   "delete <id>",
+	Use:   "delete <trigger-or-alias>",
 	Short: "Delete a trigger",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -255,7 +255,7 @@ var triggersDeleteCmd = &cobra.Command{
 }
 
 var triggersMetadataCmd = &cobra.Command{
-	Use:   "metadata <id>",
+	Use:   "metadata <trigger-or-alias>",
 	Short: "Show discovered metadata schema",
 	Args:  cobra.ExactArgs(1),
 	Annotations: map[string]string{
