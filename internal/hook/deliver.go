@@ -360,7 +360,8 @@ func listAll[T any](c *client.Client, path string, query ...map[string]string) (
 	return nil, errors.New("too many pages")
 }
 
-// pick finds a trigger by slug, then by exact name.
+// pick finds a trigger by slug, then by exact name among the account's own: a
+// name, unlike a slug, says nothing when the trigger is another owner's.
 func pick(triggers []remoteTrigger, slug string) (remoteTrigger, bool) {
 	for _, t := range triggers {
 		if t.Slug == slug && uuid.Validate(t.ID) == nil {
@@ -368,11 +369,26 @@ func pick(triggers []remoteTrigger, slug string) (remoteTrigger, bool) {
 		}
 	}
 	for _, t := range triggers {
-		if t.Name == slug && uuid.Validate(t.ID) == nil {
+		if t.Name == slug && !t.Shared && uuid.Validate(t.ID) == nil {
 			return t, true
 		}
 	}
 	return remoteTrigger{}, false
+}
+
+// listFor lists the triggers to pick slugs from. Whose they are is read only
+// when one of them would be matched by its name.
+func listFor(c *client.Client, slugs ...string) ([]remoteTrigger, error) {
+	all, err := listAll[remoteTrigger](c, "/triggers")
+	if err != nil {
+		return nil, err
+	}
+	for _, slug := range slugs {
+		if t, ok := pick(all, slug); ok && t.Slug != slug {
+			return markShared(c, all)
+		}
+	}
+	return all, nil
 }
 
 func createdID(res *client.Response) string {
@@ -457,7 +473,7 @@ func (d *delivery) create(slug, gid string) string {
 		_ = os.Remove(d.store.createFile())
 		return createdID(res)
 	case res.StatusCode == http.StatusConflict:
-		if all, err := listAll[remoteTrigger](d.client, "/triggers"); err == nil {
+		if all, err := listFor(d.client, slug); err == nil {
 			t, _ := pick(all, slug)
 			return t.ID
 		}
@@ -507,7 +523,7 @@ func (d *delivery) resolve() {
 		return
 	}
 
-	all, err := listAll[remoteTrigger](d.client, "/triggers")
+	all, err := listFor(d.client, slugs...)
 	if err != nil {
 		d.s.logFailure("-", "resolve: list triggers: "+err.Error())
 		return

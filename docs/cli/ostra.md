@@ -690,7 +690,7 @@ A model matches its key exactly or with a date suffix. A model without `long` ra
 
 ### Triggers, group and local files
 
-Triggers are found by slug, then by exact name, and created only after the whole trigger list was read, so a network error or a refused key creates nothing. Resolution runs in the detached process, one at a time, at most once a minute when it fails. The event that found no cached id waits for it and is then sent. A send answered 404 resolves again. The group is found by name (then ignoring case) or created; new triggers go in it, existing ungrouped ones are attached, and a trigger of another group is never moved.
+Triggers are found by slug, then by exact name among your own (a trigger shared with you is only used when it has the slug), and created only after the whole trigger list was read, so a network error or a refused key creates nothing. Resolution runs in the detached process, one at a time, at most once a minute when it fails. The event that found no cached id waits for it and is then sent. A send answered 404 resolves again. The group is found by name (then ignoring case) or created; new triggers go in it, existing ungrouped ones are attached, and a trigger of another group is never moved.
 
 Files are under `$XDG_CACHE_HOME/ostra/hook/` (default `~/.cache/ostra/hook/`), `0600`: trigger ids per API URL, the token counters of the running sessions (counters, model names, ids and subagent types only), and once-per-session markers. Send failures go to `ostra`'s [failure log](#hook-mode---hook), without payload or key. On Windows there is no file lock: concurrent hooks can lose a count or send one twice, and concurrent first runs can create duplicate triggers unless the server refuses the second slug.
 

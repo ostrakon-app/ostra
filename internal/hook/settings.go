@@ -372,20 +372,23 @@ func (s *settings) foreignKey(agent, path string) bool {
 	if _, ofAServer := setupKeyFile(agent, path); !ofAServer || s.endpoint == "" {
 		return false
 	}
-	var what string
+	url := redacted(s.endpoint)
+	// Not setupHelps: setup needs --endpoint here.
 	switch {
 	case filepath.Base(path) != filepath.Base(ownKeyFile(agent, s.endpoint)):
-		what = "was made by setup for another server than"
 	case linksToOtherServer(path):
-		what = "links to the key of another server than"
+		// api_url is right and setup never replaces a link.
+		s.problem("the API key file %s links to the key of another server than %s, so it is not sent there. "+
+			"Remove that link, run `ostra login --endpoint %s` then `ostra hook setup %s --endpoint %s`, "+
+			"which makes a new key there", path, url, url, agent, url)
+		return true
 	default:
 		return false
 	}
-	url := redacted(s.endpoint)
-	// Not setupHelps: setup needs --endpoint here.
-	s.problem("the API key file %s %s %s, so it is not sent there. Run `ostra login --endpoint %s` then "+
+	s.problem("the API key file %s was made by setup for another server than %s, so it is not sent there. "+
+		"Run `ostra login --endpoint %s` then "+
 		"`ostra hook setup %s --endpoint %s`, which makes a new key there if it has none (the previous one "+
-		"is not revoked), or restore \"api_url\" in %s", path, what, url, url, agent, url, s.path)
+		"is not revoked), or restore \"api_url\" in %s", path, url, url, agent, url, s.path)
 	return true
 }
 

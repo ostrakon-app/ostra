@@ -110,7 +110,7 @@ func printSetup(r *hook.SetupReport) error {
 		r.Agent, r.Agent)
 	switch {
 	case r.Failed:
-		next = fmt.Sprintf("Next: run `ostra hook setup %s` again once fixed.", r.Agent)
+		next = fmt.Sprintf("Next: run `ostra hook setup %s%s` again once fixed.", r.Agent, clean(r.EndpointFlag))
 	case r.Unconfirmed:
 		next = "If you have the hit permission on the shared triggers, they work. " + next
 	}

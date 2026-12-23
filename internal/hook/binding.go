@@ -68,10 +68,25 @@ func linksToOtherServer(path string) bool {
 	return false
 }
 
+// sameDir tells one directory from another, whatever links lead to it.
+func sameDir(a, b string) bool {
+	if filepath.Clean(a) == filepath.Clean(b) {
+		return true
+	}
+	ai, aerr := os.Stat(a)
+	bi, berr := os.Stat(b)
+	return aerr == nil && berr == nil && os.SameFile(ai, bi)
+}
+
+// sameKeyFile reports whether two paths name the same file of a directory.
+func sameKeyFile(a, b string) bool {
+	return filepath.Base(a) == filepath.Base(b) && sameDir(filepath.Dir(a), filepath.Dir(b))
+}
+
 // setupKeyFile reports whether path is a key file setup writes: one of a server,
 // or hook-<agent>.key.
 func setupKeyFile(agent, path string) (ours, ofAServer bool) {
-	if filepath.Dir(filepath.Clean(path)) != filepath.Clean(config.Dir()) {
+	if !sameDir(filepath.Dir(filepath.Clean(path)), config.Dir()) {
 		return false, false
 	}
 	name, ok := strings.CutPrefix(filepath.Base(path), "hook-"+agent)

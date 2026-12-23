@@ -96,6 +96,9 @@ type SetupReport struct {
 	Config   SetupConfig `json:"config"`
 	Notes    []string    `json:"notes,omitempty"`
 
+	// EndpointFlag completes the ostra commands advised about this setup.
+	EndpointFlag string `json:"-"`
+
 	// Failed: something could not be done. FailedStatus is the HTTP status of
 	// the first such failure, 0 when it has none; TimedOut tells it was a
 	// timeout.
@@ -511,7 +514,7 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		}
 	}
 
-	r := &SetupReport{Agent: o.Agent, DryRun: o.DryRun, Endpoint: redacted(endpoint),
+	r := &SetupReport{Agent: o.Agent, DryRun: o.DryRun, Endpoint: redacted(endpoint), EndpointFlag: o.endpointFlag(),
 		Group:  SetupItem{Name: groupName, Status: StatusNone},
 		Config: SetupConfig{File: cfg.path, Status: StatusUnchanged}}
 
@@ -560,7 +563,7 @@ func Setup(o SetupOptions) (*SetupReport, error) {
 		}
 		// A key of setup that does not do is replaced in the file of this server,
 		// which may already hold one that does.
-		if bad != "" && file.ours && file.path != own {
+		if bad != "" && file.ours && !sameKeyFile(file.path, own) {
 			file = inspectKeyFile(o.Agent, cfg.path, own)
 			replaced := bad
 			if bad, badStatus, note, err = probe(file); err != nil {
@@ -786,6 +789,10 @@ func listTriggers(c *client.Client) ([]remoteTrigger, error) {
 	if err != nil || len(all) == 0 {
 		return all, err
 	}
+	return markShared(c, all)
+}
+
+func markShared(c *client.Client, all []remoteTrigger) ([]remoteTrigger, error) {
 	own, err := listAll[remoteTrigger](c, "/triggers", map[string]string{"owner": "personal"})
 	if err != nil {
 		return nil, err

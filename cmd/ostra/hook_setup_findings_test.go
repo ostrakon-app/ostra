@@ -106,8 +106,20 @@ func TestHookKeyLinkedToAnotherServer(t *testing.T) {
 
 			e.write(hooksJSON, `{"api_url":"`+b.URL+`","api_key_file":"~/.config/ostra/`+e.keyName(b)+`"}`)
 			e.hookEvent("s1", "UserPromptSubmit")
-			assert.Contains(t, e.hookEvent("s1", "SessionStart"), "another server")
+			out = e.hookEvent("s1", "SessionStart")
+			assert.Contains(t, out, "another server")
+			assert.Contains(t, out, "Remove that link")
+			assert.NotContains(t, out, "restore")
+			assert.Contains(t, out, "ostra hook setup codex --endpoint "+b.URL+"/api/v1")
 			assert.Empty(t, b.received())
+
+			// What the warning says ends in a hook that sends.
+			require.NoError(t, os.Remove(e.keyFileOf(b)))
+			code, out, errOut = e.setup("--endpoint", b.URL+"/api/v1")
+			require.Equal(t, 0, code, out+errOut)
+			e.hookEvent("s2", "UserPromptSubmit")
+			assert.NotEmpty(t, b.received())
+			assertOwnKeysOnly(t, a, b)
 		})
 	}
 }
@@ -227,6 +239,8 @@ func TestHookSetupAdviceNamesTheServer(t *testing.T) {
 		arrange func(*setupAPI)
 		advice  []string
 	}{
+		"failed setup": {func(f *setupAPI) { f.force["POST /keys"] = 500 },
+			[]string{"ostra hook setup codex"}},
 		"key creation gateway": {func(f *setupAPI) { f.force["POST /keys"] = http.StatusBadGateway },
 			[]string{"ostra api-keys list"}},
 		"revocation": {func(f *setupAPI) {
@@ -366,4 +380,71 @@ func TestHookSetupForgetsTheFailuresOfThePreviousKey(t *testing.T) {
 	code, out, errOut := e.setup()
 	require.Equal(t, 0, code, out+errOut)
 	assert.Empty(t, e.hookEvent("s2", "SessionStart"))
+}
+
+// Another account's trigger that only has the name of a slug is not that trigger.
+func TestSharedTriggerMatchedByNameIsNotUsed(t *testing.T) {
+	bob := func(e *setupEnv, name string) string {
+		id := uuid.NewString()
+		e.api.triggers = []setupObj{{"id": id, "slug": "bobs-thing", "name": name, "shared": true}}
+		return id
+	}
+	t.Run("setup", func(t *testing.T) {
+		e := newSetupEnv(t)
+		id := bob(e, "codex-compact")
+		code, out, errOut := e.setup("-o", "table")
+		require.Equal(t, 0, code, out+errOut)
+		assert.Len(t, e.api.triggers, codexSlugs+1, "the user gets their own")
+		e.hookEvent("s1", "PreCompact")
+		e.hookEvent("s1", "PostCompact")
+		assert.NotZero(t, e.api.count("POST /triggers/"))
+		assert.Zero(t, e.api.count("POST /triggers/"+id))
+	})
+	t.Run("hook", func(t *testing.T) {
+		e := newSetupEnv(t)
+		id := bob(e, "codex-user-prompt")
+		e.write(".config/ostra/"+e.keyName(e.api), e.api.addKey(hookScopes...)+"\n")
+		e.write(hooksJSON, `{"api_url":"`+e.api.URL+`","api_key_file":"`+e.keyName(e.api)+`"}`)
+		e.sendHookEvent()
+		assert.Len(t, e.api.triggers, codexSlugs+1)
+		assert.Equal(t, 1, e.api.count("POST /triggers/"))
+		assert.Zero(t, e.api.count("POST /triggers/"+id))
+	})
+}
+
+// The key file of setup named through a link to the config directory.
+func TestHookKeyThroughADirectoryAlias(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlinks")
+	}
+	arrange := func(t *testing.T) (e *setupEnv, alias func(*setupAPI) string) {
+		e = newSetupEnv(t)
+		code, _, _ := e.setup()
+		require.Equal(t, 0, code)
+		require.NoError(t, os.MkdirAll(e.path("dotfiles"), 0o700))
+		require.NoError(t, os.Symlink(e.path(".config/ostra"), e.path("dotfiles/ostra")))
+		return e, func(f *setupAPI) string { return e.path("dotfiles/ostra/" + e.keyName(f)) }
+	}
+	t.Run("another server", func(t *testing.T) {
+		e, alias := arrange(t)
+		a, b := e.api, e.other()
+		e.write(hooksJSON, `{"api_url":"`+b.URL+`","api_key_file":"`+alias(a)+`"}`)
+		e.hookEvent("s1", "UserPromptSubmit")
+		assert.Contains(t, e.hookEvent("s1", "SessionStart"), "not sent")
+		assert.Empty(t, b.received())
+	})
+	// It is still the file of setup: replaced in place, hooks.json left alone.
+	t.Run("rejected key", func(t *testing.T) {
+		e, alias := arrange(t)
+		content := `{"api_url":"` + e.api.URL + `","api_key_file":"` + alias(e.api) + `"}`
+		e.write(hooksJSON, content)
+		e.api.keys = nil
+		code, out, errOut := e.setup("-o", "table")
+		require.Equal(t, 0, code, out+errOut)
+		require.Len(t, e.api.keys, 1)
+		assert.Equal(t, e.api.keys[0].key+"\n", e.read(e.keyFile()))
+		assert.Equal(t, content, e.read(e.path(hooksJSON)))
+		assert.NotContains(t, out, "left in place")
+		assert.Equal(t, 1, strings.Count(out, "is not revoked"))
+	})
 }
