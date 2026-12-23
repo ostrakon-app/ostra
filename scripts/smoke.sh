@@ -3,8 +3,8 @@
 #
 # Starts throwaway timescaledb and redis containers and the API image on a private Docker
 # network, builds ostra from this checkout, then runs ostra for real: auth, triggers (positional
-# create), events send / list / stats --measure, groups, tenants, panes, API keys, account, and the
-# API version warning. Everything is removed on exit. It needs docker, go, curl, jq and openssl.
+# create), events send / list / stats --measure, groups, tenants, panes, API keys, account, hook
+# setup and one hook event, and the API version warning. Everything is removed on exit. It needs docker, go, curl, jq and openssl.
 #
 #   scripts/smoke.sh
 #
@@ -188,6 +188,29 @@ assert_json "api-keys list" "$(oj api-keys list)" ". | map(.id) | index(\"$key_i
 assert_json "an API key authenticates (triggers list)" "$(oj --api-key "$(printf '%s' "$key" | jq -r .key)" triggers list)" '. | length >= 1'
 ostra api-keys delete "$key_id" >/dev/null
 ok "api-keys delete"
+
+# --- hook setup ---------------------------------------------------------------------------------------------------------
+step "hook setup"
+export XDG_CACHE_HOME="$work/cache"
+unset OSTRA_HOOK_API_KEY OSTRA_HOOK_CONFIG
+assert_json "hook setup --dry-run creates nothing" "$(oj hook setup codex --dry-run)" '.dry_run and .complete and .key.status == "would_create"'
+assert_json "no trigger after the dry run" "$(oj triggers list)" 'all(.[]; .name | startswith("codex-") | not)'
+setup=$(oj hook setup codex)
+assert_json "hook setup" "$setup" '.complete and .changed and .key.status == "created" and .group.status == "created" and (.triggers | length == 9 and all(.[]; .status == "created"))'
+hook_key_file="$HOME/.config/ostra/hook-codex.key"
+[ -s "$hook_key_file" ] || fail "hook setup wrote no key file"
+assert_eq "hook key file mode" "$(find "$hook_key_file" -perm 600)" "$hook_key_file"
+assert_json "hook setup twice changes nothing" "$(oj hook setup codex)" '.complete and (.changed | not) and .key.status == "kept"'
+prompt_id=$(printf '%s' "$setup" | jq -r '.triggers[] | select(.name == "codex-user-prompt") | .id')
+printf '{"session_id":"smoke","turn_id":"t1"}' | ostra hook codex UserPromptSubmit
+# The hook detaches the send.
+hook_events=""
+for _ in $(seq 1 20); do
+  hook_events=$(oj events list "$prompt_id" --from now-1h)
+  [ "$(printf '%s' "$hook_events" | jq '. | length')" -ge 1 ] && break
+  sleep 1
+done
+assert_json "the hook delivers with the key setup created" "$hook_events" '(. | length) == 1'
 
 # --- cleanup of the created objects ------------------------------------------------------------------------------------
 step "deletes"

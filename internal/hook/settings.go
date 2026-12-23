@@ -49,6 +49,8 @@ type settings struct {
 	logWait  time.Duration // 0: wait for the log lock
 	disabled bool          // the config file cannot be trusted: send nothing
 	problems []string      // shown at SessionStart
+	// setupHelps: `ostra hook setup` fixes one of the problems.
+	setupHelps bool
 }
 
 // ready reports whether events can be sent.
@@ -243,17 +245,10 @@ func loadSettings(a Adapter) *settings {
 		return s
 	}
 
-	if raw, ok := fields["group"]; ok {
-		var g string
-		switch {
-		case string(raw) == "null":
-			s.group = ""
-		case json.Unmarshal(raw, &g) == nil:
-			s.group = strings.TrimSpace(g)
-		default:
-			s.group = ""
-			s.problem(`"group" must be a string: no group is managed`)
-		}
+	group, ok := groupOption(fields, s.group)
+	s.group = group
+	if !ok {
+		s.problem(`"group" must be a string: no group is managed`)
 	}
 	if raw, ok := fields["domain_rules"]; ok {
 		var one string
@@ -289,11 +284,55 @@ func loadSettings(a Adapter) *settings {
 		s.endpoint = ""
 		s.problem("the API URL is not a valid http(s) URL")
 	} else if s.endpoint == "" {
+		s.setupHelps = true
 		s.problem("no API URL: set api_url in %s, or ostra's endpoint", s.path)
 	}
 
 	s.readKey(keyFile)
 	return s
+}
+
+// groupOption is the group of the config, def when it names none. "" means no
+// group; ok is false for a value that is not a string.
+func groupOption(fields map[string]json.RawMessage, def string) (group string, ok bool) {
+	raw, found := fields["group"]
+	if !found {
+		return def, true
+	}
+	if string(raw) == "null" {
+		return "", true
+	}
+	if json.Unmarshal(raw, &group) != nil {
+		return "", false
+	}
+	return strings.TrimSpace(group), true
+}
+
+// keyPath is where an api_key_file of the config file points to.
+func keyPath(configFile, keyFile string) string {
+	keyFile = expandHome(keyFile)
+	if !filepath.IsAbs(keyFile) {
+		keyFile = filepath.Join(filepath.Dir(configFile), keyFile)
+	}
+	return keyFile
+}
+
+// firstKey reads the key of a key file: its first non-empty line, "" when none.
+func firstKey(path string) (string, fs.FileInfo, error) {
+	data, info, err := readBounded(path, maxKeySize)
+	if err != nil {
+		return "", nil, err
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if line = strings.TrimSpace(line); line != "" {
+			return line, info, nil
+		}
+	}
+	return "", info, nil
+}
+
+func validKey(key string) bool {
+	return !strings.ContainsFunc(key, func(r rune) bool { return r < 0x21 || r > 0x7e })
 }
 
 func (s *settings) readKey(keyFile string) {
@@ -302,32 +341,31 @@ func (s *settings) readKey(keyFile string) {
 		return
 	}
 	if keyFile == "" {
+		s.setupHelps = true
 		s.problem("no API key: set api_key_file in %s, or OSTRA_HOOK_API_KEY", s.path)
 		return
 	}
-	keyFile = expandHome(keyFile)
-	if !filepath.IsAbs(keyFile) {
-		keyFile = filepath.Join(filepath.Dir(s.path), keyFile)
-	}
-	data, info, err := readBounded(keyFile, maxKeySize)
+	keyFile = keyPath(s.path, keyFile)
+	key, info, err := firstKey(keyFile)
 	if err != nil {
+		s.setupHelps = true
 		s.problem("cannot read the API key file %s: %s", keyFile, cause(err))
 		return
 	}
 	if runtime.GOOS != "windows" && info.Mode().Perm()&0o044 != 0 {
 		s.problem("the API key file %s is readable by other users: run chmod 600 on it", keyFile)
 	}
-	for _, line := range strings.Split(string(data), "\n") {
-		if line = strings.TrimSpace(line); line != "" {
-			s.setKey(line)
-			return
-		}
+	if key == "" {
+		s.setupHelps = true
+		s.problem("the API key file %s is empty", keyFile)
+		return
 	}
-	s.problem("the API key file %s is empty", keyFile)
+	s.setKey(key)
 }
 
 func (s *settings) setKey(key string) {
-	if strings.ContainsFunc(key, func(r rune) bool { return r < 0x21 || r > 0x7e }) {
+	if !validKey(key) {
+		s.setupHelps = true
 		s.problem("the API key holds characters a key cannot have")
 		return
 	}

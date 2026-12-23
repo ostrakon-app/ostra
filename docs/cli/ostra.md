@@ -129,7 +129,7 @@ ostra logout --all                               # POST /auth/logout-all, then r
 - `ostra login` prompts for username or email (unless `--identifier` is passed) and a masked password. For scripts, pass `--identifier` and `--password-stdin`. Passwords are never accepted as CLI flags.
 - Tokens are written to `~/.config/ostra/auth.json` (`0600`): `access_token`, `refresh_token`, `expires_in`, `saved_at`.
 - **Automatic refresh.** When the stored access token is expired (30 s margin) and a refresh token is stored, the next command first calls `POST /auth/refresh`, saves the new tokens to `auth.json`, then runs. If the refresh fails, the original request goes out as is and the server answers 401 (exit 2): run `ostra login` again. API-key auth is never refreshed.
-- **JWT-only commands are checked locally.** `ostra auth password`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
+- **JWT-only commands are checked locally.** `ostra auth password`, `ostra hook setup`, every `ostra api-keys` command and every `ostra panes` command (message `panes require a login session`) fail before any request when the resolved auth is an API key (message `this command requires JWT auth`, exit 3).
 
 ### SSO flow (accounts without a password)
 
@@ -488,6 +488,7 @@ All three commands need JWT auth (`ostra login`).
 
 | Command | Description |
 |---------|-------------|
+| `ostra hook setup <agent>` | Create what the hook needs (JWT only): `--group`, `--dry-run`, see [Setup](#setup) |
 | `ostra hook <agent> <event>` | Telemetry hook of a coding agent, see [Hooks for coding agents](#hooks-for-coding-agents) |
 
 ### Version
@@ -512,9 +513,37 @@ The version comes from `main.Version` (set at build with `-ldflags`, `dev` other
 ostra hook codex Stop < payload.json
 ```
 
-It always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. The hook reads the first JSON value of stdin, without waiting for the pipe to close; a payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
+`ostra hook <agent> <event>` always exits 0, whatever it gets (unknown agent or event, bad flag, empty or malformed JSON), and prints nothing, except one `{"systemMessage": "..."}` at `SessionStart` when something is wrong with the setup. Sends run in a detached process. The hook reads the first JSON value of stdin, without waiting for the pipe to close; a payload over 8 MiB is ignored. The global flags (`--endpoint`, `--api-key`, ...) do not apply.
 
 The hook never holds its agent back. It waits at most 0.9 s for stdin, 0.9 s for the lock of its token counters and 0.1 s for the lock of the failure log, then gives up: a payload that is not complete in time is ignored, a locked counter file is left unchanged (the hook event is still sent, without a turn end), and a failure that cannot be written is lost. The one network request of the hook process, at `SessionStart`, only gets what is left of 2.2 s since the hook started, connection included, so that every hook call ends under 2.5 s. With less than 0.5 s left it is skipped without a warning, and a later session checks.
+
+### Setup
+
+```bash
+ostra login
+ostra hook setup codex
+```
+
+This does everything `ostra hook codex <event>` needs, except installing the hooks in Codex:
+
+- finds the triggers of the agent (by slug, then name) and creates the missing ones;
+- finds or creates the group (`Codex` by default) and attaches the triggers that have no group. A trigger in another group is reported, never moved;
+- keeps the configured API key when it works and has the scopes; else creates one named `ostra hook codex (<host>)` with `trigger:read:*`, `trigger:create:*` and `trigger:hit:*`, stored in `~/.config/ostra/hook-codex.key` (`0600`). The key is never printed. A replaced key is not revoked;
+- sets `agents.codex` in `hooks.json` (`api_key_file`, `group` with `--group`, `api_url` when the endpoint in use is not the one the hook would pick) and keeps everything else. The file is rewritten with sorted keys;
+- fills the trigger cache of the hook.
+
+| Flag | Effect |
+|------|--------|
+| `--group <name>` | Group of the triggers, `""` for none. Remembered in `hooks.json` |
+| `--dry-run` | Only reads, and says what would be done |
+
+Running it again changes nothing. It needs a login session: with none, or with an API key in use, it fails before any request. Nothing is created when a list cannot be read in full, or when the current key cannot be tested (network or server error). A key file that is not `hook-codex.key` in the ostra config directory, a symlink or a directory is never written: a key there that does not work is reported. If a new key cannot be stored it is revoked. An `api_url` of `hooks.json` that differs from the endpoint in use is only changed with an explicit `--endpoint`.
+
+The output lists what was found, created, attached and left alone (`-o json` for scripts, with `complete` and `changed`). The exit code is non-zero when something could not be done, with the [usual codes](#exit-codes): for instance 5 when a trigger slug is taken by another account (slugs are unique across the instance); the other triggers are still set up.
+
+### Manual setup
+
+Instead of `setup`, create an [API key](#api-key) yourself and write `hooks.json`.
 
 ### Configuration
 
@@ -553,7 +582,7 @@ The hooks do not rely on environment variables for their setup: Codex runs them 
 
 The hook uses its own key: `OSTRA_HOOK_API_KEY`, else the agent's `api_key_file`, else the common one. It never uses your login session, `OSTRA_API_KEY` or the `api_key` / `api_key_file` of `config.yaml`, so that a broad credential is never on every hook. Without a key or an API URL nothing is sent, and the session start says what is missing.
 
-Create the key in the web app (Settings, Developer, API keys) with these scopes:
+`ostra hook setup` creates it with the first three scopes. By hand, create it in the web app (Settings, Developer, API keys) with:
 
 | Scope | Used for |
 |-------|----------|
@@ -563,7 +592,7 @@ Create the key in the web app (Settings, Developer, API keys) with these scopes:
 | `group:read:*`, `group:manage:*` | Optional: find or create the group. |
 | `trigger:manage:*` | Optional: attach existing ungrouped triggers to the group. |
 
-The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when a trigger could not be created for lack of `trigger:create` (403), when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, within the 2.2 s of the hook (see above), and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
+For a missing, refused or under-scoped key and a missing configuration, the warning names `ostra hook setup <agent>`. The session start warns when the key file is readable by the group or others, when the key is refused or lacks `trigger:read`, when a trigger could not be created for lack of `trigger:create` (403), when the API is unreachable or redirects, and when a send was refused since the last start (3xx, 401, 403). At most once per session, within the 2.2 s of the hook (see above), and no request at all when the trigger cache is complete and less than a day old. Redirects are never followed, so the key does not reach another host.
 
 ### Privacy
 

@@ -59,6 +59,23 @@ func requestError(err error) string {
 	return "request failed"
 }
 
+// transportError is requestError as an error that keeps the timeout recognisable.
+func transportError(err error) error {
+	var local *client.LocalError
+	if errors.As(err, &local) {
+		return local
+	}
+	if errors.Is(err, client.ErrTimeout) {
+		return client.ErrTimeout
+	}
+	return errors.New(requestError(err))
+}
+
+// statusError is an answer the server gave that is not the expected one.
+type statusError int
+
+func (e statusError) Error() string { return fmt.Sprintf("HTTP %d", int(e)) }
+
 // store is the local files of one agent on one API.
 type store struct{ prefix string }
 
@@ -318,10 +335,10 @@ func listAll[T any](c *client.Client, path string) ([]T, error) {
 	for range maxPages {
 		res, err := c.Get(path, map[string]string{"cursor": cursor}, nil)
 		if err != nil {
-			return nil, errors.New(requestError(err))
+			return nil, transportError(err)
 		}
 		if !res.OK() {
-			return nil, fmt.Errorf("HTTP %d", res.StatusCode)
+			return nil, statusError(res.StatusCode)
 		}
 		items, next, err := listPage[T](res.Body)
 		if err != nil {
@@ -367,38 +384,54 @@ func createdID(res *client.Response) string {
 	return ""
 }
 
-// group finds the group by name (exact, then case-insensitive) or creates it.
-// Best effort: "" when the key lacks the group scopes or anything fails.
-func (d *delivery) group() string {
-	find := func() (string, error) {
-		groups, err := listAll[remoteGroup](d.client, "/groups")
-		if err != nil {
-			return "", err
-		}
-		for _, fold := range []bool{false, true} {
-			for _, g := range groups {
-				if (g.Name == d.s.group || fold && strings.EqualFold(g.Name, d.s.group)) && uuid.Validate(g.ID) == nil {
-					return g.ID, nil
-				}
+// pickGroup finds a group by name, exact then case-insensitive.
+func pickGroup(groups []remoteGroup, name string) string {
+	for _, fold := range []bool{false, true} {
+		for _, g := range groups {
+			if (g.Name == name || fold && strings.EqualFold(g.Name, name)) && uuid.Validate(g.ID) == nil {
+				return g.ID
 			}
 		}
-		return "", nil
-	}
-	id, err := find()
-	if err != nil || id != "" {
-		return id
-	}
-	res, err := d.client.Post("/groups", map[string]any{"name": d.s.group, "icon": d.s.icon, "color": d.s.color}, nil)
-	switch {
-	case err != nil:
-		return ""
-	case res.OK():
-		return createdID(res)
-	case res.StatusCode == http.StatusConflict:
-		id, _ = find()
-		return id
 	}
 	return ""
+}
+
+// createGroup creates the group, or finds the one that was created meanwhile.
+func createGroup(c *client.Client, name, icon, color string) (id string, created bool, err error) {
+	res, err := c.Post("/groups", map[string]any{"name": name, "icon": icon, "color": color}, nil)
+	if err != nil {
+		return "", false, transportError(err)
+	}
+	switch {
+	case res.OK():
+		if id = createdID(res); id != "" {
+			return id, true, nil
+		}
+		return "", false, errors.New("unexpected answer")
+	case res.StatusCode == http.StatusConflict:
+		groups, err := listAll[remoteGroup](c, "/groups")
+		if err != nil {
+			return "", false, err
+		}
+		if id = pickGroup(groups, name); id != "" {
+			return id, false, nil
+		}
+	}
+	return "", false, statusError(res.StatusCode)
+}
+
+// group finds the group or creates it. Best effort: "" when the key lacks the
+// group scopes or anything fails.
+func (d *delivery) group() string {
+	groups, err := listAll[remoteGroup](d.client, "/groups")
+	if err != nil {
+		return ""
+	}
+	if id := pickGroup(groups, d.s.group); id != "" {
+		return id
+	}
+	id, _, _ := createGroup(d.client, d.s.group, d.s.icon, d.s.color)
+	return id
 }
 
 // create makes a trigger, in the group when there is one. It returns the id.

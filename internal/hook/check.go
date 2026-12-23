@@ -3,6 +3,7 @@ package hook
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,6 +32,11 @@ func causeText(code int, sending bool) string {
 	return fmt.Sprintf("the API answers HTTP %d: check the API URL", code)
 }
 
+// keyRefused reports whether a status says the key itself does not do.
+func keyRefused(code int) bool {
+	return code == http.StatusUnauthorized || code == http.StatusForbidden
+}
+
 // check returns the configuration warning of a session start, "" when all is
 // well or when this session was already warned. Its API probe ends by deadline,
 // and is left to a later session when there is too little time for it.
@@ -55,6 +61,7 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 				probed = "the API is unreachable: check the API URL and the network"
 			case !res.OK():
 				probed = causeText(res.StatusCode, false)
+				s.setupHelps = s.setupHelps || keyRefused(res.StatusCode)
 			}
 			if probed != "" {
 				problems = append(problems, probed)
@@ -64,6 +71,7 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 			_ = os.Remove(st.createFile())
 			// Nothing to report once every trigger exists.
 			if !st.read().complete(a.Slugs()) {
+				s.setupHelps = true
 				problems = append(problems, "the API key lacks the trigger:create scope (403 on create): "+
 					"the missing triggers are not created and their events are dropped")
 			}
@@ -73,6 +81,7 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 			_ = os.Remove(st.failFile())
 			if json.Unmarshal(data, &f) == nil && f.Code != 0 && causeText(f.Code, true) != probed {
 				problems = append(problems, causeText(f.Code, true))
+				s.setupHelps = s.setupHelps || keyRefused(f.Code)
 			}
 		}
 	}
@@ -86,6 +95,9 @@ func (r *Runner) check(a Adapter, s *settings, sid string, deadline time.Time) s
 	msg := "Ostrakon: " + strings.Join(problems, "; ") + ". "
 	if !s.ready() {
 		msg += "Telemetry is off. "
+	}
+	if s.setupHelps && !s.disabled {
+		msg += "Run `ostra hook setup " + a.Name() + "`. "
 	}
 	return msg + docsHint
 }

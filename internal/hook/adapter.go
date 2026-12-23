@@ -104,4 +104,6 @@ type Adapter interface {
 	Reply(event, message string) []byte
 }
 
+// adapters lists the supported agents. None can be named "setup", which is the
+// subcommand of `ostra hook`.
 var adapters = map[string]Adapter{"codex": codex{}}

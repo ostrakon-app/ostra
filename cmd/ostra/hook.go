@@ -36,7 +36,7 @@ show at session start. The network work runs in a detached process.
 
 It is configured by hooks.json in the ostra config directory, with its own API
 key: it never uses the login session nor the API key of the other commands, and
-ignores the global flags.`,
+ignores the global flags. ` + "`ostra hook setup <agent>`" + ` creates that configuration.`,
 	Args: cobra.ArbitraryArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		// A hook prints nothing of its own, the config migration notice included.
@@ -60,20 +60,28 @@ func init() {
 	rootCmd.AddCommand(hookCmd)
 }
 
-// agentHook reports whether the command line calls `ostra hook`, even when
-// cobra cannot parse it.
+// agentHook reports whether the command line calls `ostra hook` as an agent
+// does, even when cobra cannot parse it. `ostra hook setup` is not one of those.
 func agentHook(args []string) bool {
+	hook := false
 	for i := 0; i < len(args); i++ {
 		a := args[i]
 		if !strings.HasPrefix(a, "-") {
-			return a == "hook"
+			if hook {
+				return a != "setup"
+			}
+			if a != "hook" {
+				return false
+			}
+			hook = true
+			continue
 		}
 		switch a {
-		case "-o", "--output", "--api-key", "--api-key-file", "--endpoint", "--timeout", "--connect-timeout":
+		case "-o", "--output", "--api-key", "--api-key-file", "--endpoint", "--timeout", "--connect-timeout", "--group":
 			i++
 		}
 	}
-	return false
+	return hook
 }
 
 // logAgentHookFailure records a command line or a crash of `ostra hook`. The

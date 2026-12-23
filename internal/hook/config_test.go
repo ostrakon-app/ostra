@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -122,6 +123,7 @@ func TestNoLoginSessionNoNormalKey(t *testing.T) {
 
 	msg := systemMessage(t, h.hook("SessionStart", nil))
 	assert.Contains(t, msg, "no API key")
+	assert.Contains(t, msg, "`ostra hook setup codex`")
 	assert.Contains(t, msg, "Hooks for coding agents")
 	h.hook("UserPromptSubmit", m{"turn_id": "t"})
 	assert.Empty(t, h.api.requests, "no key: no request at all")
@@ -209,6 +211,8 @@ func TestSessionStartCheck(t *testing.T) {
 			h.api.status["GET /triggers"] = tc.status
 			msg := systemMessage(t, h.hook("SessionStart", nil))
 			assert.Contains(t, msg, tc.want)
+			assert.Equal(t, tc.status == 401 || tc.status == 403,
+				strings.Contains(msg, "`ostra hook setup codex`"), msg)
 			assert.NotContains(t, msg, testKey)
 			assert.Empty(t, h.hook("SessionStart", nil), "once per session")
 			assert.Zero(t, h.api.count("POST /triggers"), "a failed list creates nothing")
