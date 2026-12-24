@@ -20,7 +20,8 @@ import (
 // An event is written to the spool before the state lock is waited for, and
 // whoever holds the lock next counts every spooled event of the session, oldest
 // first: a busy lock delays an event, it does not lose it. When no hook gets the
-// lock, a detached process waits for it.
+// lock, a detached process waits for it. An event that cannot be counted for
+// another reason stays spooled for a later one.
 
 // spooling is false where there is no file lock: it is never busy there, and two
 // hooks reading the spool would both count it.
@@ -365,7 +366,8 @@ func (r *Runner) dispatch(a Adapter, s *settings, out outcome, more ...jobEvent)
 
 // drain waits for the state lock in place of the hooks that did not get it, and
 // counts what they spooled. One drainer runs per agent and the others leave at
-// once, so that processes do not pile up, and it gives up after DrainWait.
+// once, so that processes do not pile up, and it gives up after DrainWait, or
+// when a pass leaves the spool as it found it.
 func (r *Runner) drain(a Adapter, s *settings) {
 	wait := r.DrainWait
 	if wait == 0 {
@@ -379,7 +381,8 @@ func (r *Runner) drain(a Adapter, s *settings) {
 			return
 		}
 		done := map[string]bool{}
-		for _, path := range spooled(prefix) {
+		paths := spooled(prefix)
+		for _, path := range paths {
 			rec := readRecord(s, path)
 			if rec == nil || done[rec.Session] {
 				continue
@@ -396,8 +399,8 @@ func (r *Runner) drain(a Adapter, s *settings) {
 		unlock()
 		// A hook that spooled while the drain lock was held started no drainer
 		// of its own: look again now that it is released.
-		left := len(spooled(prefix))
-		if left == 0 {
+		left := spooled(prefix)
+		if len(left) == 0 {
 			return
 		}
 		if err != nil || !time.Now().Before(deadline) {
@@ -405,7 +408,12 @@ func (r *Runner) drain(a Adapter, s *settings) {
 			if err != nil {
 				reason = cause(err)
 			}
-			s.logFailure("-", fmt.Sprintf("state: %s, %d events not counted yet", reason, left))
+			s.logFailure("-", fmt.Sprintf("state: %s, %d events not counted yet", reason, len(left)))
+			return
+		}
+		// No progress: the next pass would find the same files.
+		if slices.Equal(paths, left) {
+			s.logFailure("-", fmt.Sprintf("state: %d spooled events cannot be removed", len(left)))
 			return
 		}
 	}

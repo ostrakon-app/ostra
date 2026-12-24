@@ -162,12 +162,12 @@ func (r *Runner) emit(a Adapter, s *settings, in Input, start time.Time) {
 		case errors.Is(err, faillog.ErrLocked) && rec.file != "":
 			deferred = true
 		case err != nil:
-			// The state is unchanged: the counters stay for a later event.
-			rec.remove()
+			// The state is unchanged: the counters and a spooled record stay
+			// for a later event.
 			s.logFailure("-", "state: "+cause(err))
 		}
 		// A subagent end carries its usage: whoever counts it sends it.
-		if in.Kind == KindAgentStop && (deferred || err == nil) {
+		if in.Kind == KindAgentStop && (rec.file != "" || err == nil) {
 			in.Slugs = nil
 		}
 	}

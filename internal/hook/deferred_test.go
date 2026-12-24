@@ -28,13 +28,18 @@ func busy(t *testing.T, h *harness, calls func()) {
 // to write it now.
 func late(t *testing.T, h *harness, payload m, at time.Time) {
 	t.Helper()
+	lateEvent(t, h, "PostModelRequest", payload, at)
+}
+
+func lateEvent(t *testing.T, h *harness, event string, payload m, at time.Time) {
+	t.Helper()
 	p := m{"session_id": "s1", "cwd": h.home}
 	for k, v := range payload {
 		p[k] = v
 	}
 	data, err := json.Marshal(p)
 	require.NoError(t, err)
-	in, ok := codex{}.Parse("PostModelRequest", data)
+	in, ok := codex{}.Parse(event, data)
 	require.True(t, ok)
 	require.NoError(t, newRecord(codex{}, loadSettings(codex{}), in, at).write("codex"))
 }
@@ -256,4 +261,135 @@ func TestSpoolIsPrivate(t *testing.T) {
 		}
 		return nil
 	}))
+}
+
+// readOnly makes dir refuse new and removed files until release is called.
+func readOnly(t *testing.T, dir string) (release func()) {
+	t.Helper()
+	require.NoError(t, os.Chmod(dir, 0o500))
+	release = func() { require.NoError(t, os.Chmod(dir, 0o700)) }
+	t.Cleanup(release)
+	if f, err := os.CreateTemp(dir, "probe-*"); err == nil {
+		require.NoError(t, f.Close())
+		require.NoError(t, os.Remove(f.Name()))
+		t.Skip("permissions do not apply here")
+	}
+	return release
+}
+
+func TestFailureIsNotConfirmedWhenItsRetryIsOnlySpooled(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	h.hook("PostModelRequest", failed("t1", "r1", 1))
+	require.Len(t, h.pending, 1)
+	busy(t, h, func() { h.hook("PostModelRequest", luna("t1", "r1", 10)) })
+	require.Len(t, spooled(""), 1)
+
+	h.grace() // the drain has not run
+	assert.Empty(t, h.api.eventsOf("codex-turn-end"))
+	h.hook("Stop", m{"turn_id": "t1"})
+	ends := totals(t, h, "codex-turn-end", 1, 10)
+	assert.NotContains(t, ends[0], "reason")
+}
+
+func TestDrainCountsWhatIsSpooledDuringItsPass(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	busy(t, h, func() {
+		h.hook("PostModelRequest", luna("t1", "r1", 10))
+		h.hook("Stop", m{"turn_id": "t1"})
+	})
+	spawn, written := h.runner.Spawn, false
+	h.runner.Spawn = func(data []byte) error {
+		if !written { // while the drain lock is held
+			written = true
+			late(t, h, luna("t1", "r2", 20), time.Now())
+		}
+		return spawn(data)
+	}
+	drainNow(h)
+
+	require.True(t, written)
+	assert.Empty(t, spooled(""))
+	h.hook("SessionEnd", nil)
+	totals(t, h, "codex-turn-end", 2, 30)
+}
+
+func TestEventIsCountedWhenItCannotBeSpooled(t *testing.T) {
+	h := newHarness(t)
+	// A file where the spool directory goes: no record can be written.
+	require.NoError(t, os.MkdirAll(cacheDir(), 0o700))
+	require.NoError(t, os.WriteFile(spoolDir(), nil, 0o600))
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	h.hook("PostModelRequest", luna("t1", "r1", 10))
+	h.hook("Stop", m{"turn_id": "t1"})
+
+	totals(t, h, "codex-turn-end", 1, 10)
+	assert.Contains(t, h.failLog(), "state: spool: ")
+}
+
+// The time of the last flush does not go back when an older one is counted late.
+func TestLatePromptLeavesTheLastFlush(t *testing.T) {
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	first := time.Now()
+	second := time.Now()
+	h.hook("UserPromptSubmit", m{"turn_id": "t3"})
+	lateEvent(t, h, "UserPromptSubmit", m{"turn_id": "t2"}, first)
+	late(t, h, luna("t0", "r0", 10), second)
+	drainNow(h)
+
+	ends := totals(t, h, "codex-turn-end", 1, 10)
+	assert.Equal(t, "abandoned", ends[0]["reason"])
+}
+
+func TestDrainStopsWhenRecordsCannotBeRemoved(t *testing.T) {
+	if !spooling {
+		t.Skip("nothing is spooled here")
+	}
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	busy(t, h, func() {
+		h.hook("PostModelRequest", luna("t1", "r1", 10))
+		h.hook("Stop", m{"turn_id": "t1"})
+	})
+	h.write(".cache/ostra/hook/spool/.lock", "", 0o600)
+	h.write(".cache/ostra/hook/spool/"+spoolPrefix("codex", "s1")+"0-broken.json", "{", 0o600)
+	release := readOnly(t, spoolDir())
+	h.runner.DrainWait = 5 * time.Second
+	start := time.Now()
+	drainNow(h)
+
+	assert.Less(t, time.Since(start), h.runner.DrainWait)
+	// One pass reads it twice: to find its session, then to count that session.
+	assert.Equal(t, 2, strings.Count(h.failLog(), "unreadable event not counted"))
+	assert.Contains(t, h.failLog(), "state: 3 spooled events cannot be removed")
+	totals(t, h, "codex-turn-end", 1, 10)
+
+	// Counted once, however often they are read again.
+	release()
+	drainNow(h)
+	assert.Empty(t, spooled(""))
+	totals(t, h, "codex-turn-end", 1, 10)
+}
+
+func TestEventKeptWhenTheStateCannotBeWritten(t *testing.T) {
+	if !spooling {
+		t.Skip("nothing is spooled here")
+	}
+	h := newHarness(t)
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+	release := readOnly(t, filepath.Dir(statePath("codex", "s1")))
+	h.hook("PostModelRequest", luna("t1", "r1", 10))
+	h.hook("PostModelRequest", subRequest("s1", 20))
+	h.hook("SubagentStop", m{"turn_id": "t2", "agent_id": "a1", "agent_type": "default"})
+	assert.Len(t, spooled(""), 3)
+	assert.Empty(t, h.api.eventsOf("codex-agent-stop"), "it goes with its usage")
+	assert.Empty(t, h.drains)
+
+	release()
+	h.hook("Stop", m{"turn_id": "t1"})
+	assert.Empty(t, spooled(""))
+	totals(t, h, "codex-turn-end", 1, 10)
+	totals(t, h, "codex-agent-stop", 1, 20)
 }
