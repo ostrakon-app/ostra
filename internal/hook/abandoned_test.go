@@ -113,7 +113,7 @@ func TestResumedSessionSendsWhatWasLeft(t *testing.T) {
 func TestManyLeftoversAreAllSentInTime(t *testing.T) {
 	h := newHarness(t)
 	const agents = 600
-	require.NoError(t, updateState("codex", "s1", time.Second, func(st *session) bool {
+	require.NoError(t, updateState("codex", "s1", time.Second, func(st *session) {
 		set := loadSettings(codex{})
 		for i := range maxTurns {
 			st.turn(fmt.Sprintf("t%d", i)).Usage.add(Request{Model: "gpt-6-luna", Input: 1, Output: 1}, set)
@@ -121,7 +121,6 @@ func TestManyLeftoversAreAllSentInTime(t *testing.T) {
 		for i := range agents {
 			st.agent(fmt.Sprintf("a%d", i)).Usage.add(Request{Model: "gpt-6-luna", Input: 1, Output: 1}, set)
 		}
-		return false
 	}))
 	var jobs [][]byte
 	h.runner.Spawn = func(data []byte) error {

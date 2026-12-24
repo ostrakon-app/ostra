@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/ostrakon-app/ostra/internal/faillog"
@@ -170,6 +171,8 @@ type turn struct {
 	// else happens in it, 0 when there is none.
 	Fail int `json:"fail,omitempty"`
 	Seq  int `json:"seq"`
+	// Last is the time of the newest event counted in the open turn.
+	Last int64 `json:"last,omitempty"`
 }
 
 // subagent is the usage of one subagent, and what its end was sent with: the
@@ -183,11 +186,23 @@ type subagent struct {
 	Seq    int      `json:"seq"`
 }
 
+// flushed is what a prompt or a session end flushed with: its time, the turn
+// that went on, and whether the session ended.
+type flushed struct {
+	At   int64  `json:"at"`
+	Turn string `json:"turn,omitempty"`
+	End  bool   `json:"end,omitempty"`
+}
+
 type session struct {
 	Turns   map[string]*turn     `json:"turns,omitempty"`
 	Agents  map[string]*subagent `json:"agents,omitempty"`
 	Current string               `json:"current,omitempty"` // turn of the main thread
 	Seq     int                  `json:"seq,omitempty"`
+	// Flushed is the last prompt or session end counted.
+	Flushed *flushed `json:"flushed,omitempty"`
+	// Applied names the spooled events counted last.
+	Applied []string `json:"applied,omitempty"`
 	// evicted holds the turns dropped with unsent usage, for the caller to send.
 	evicted []*turn
 }
@@ -285,9 +300,10 @@ func (s *session) agentIDs() []string {
 }
 
 // updateState runs fn on the session state under the state lock, waited for at
-// most wait. A missing or broken file is an empty state. remove deletes the
-// file. On an error nothing changed: whatever fn took must not be sent.
-func updateState(agent, sid string, wait time.Duration, fn func(*session) (remove bool)) error {
+// most wait. A missing or broken file is an empty state. then runs once the
+// state is saved, still under the lock. On an error nothing changed: whatever fn
+// took must not be sent.
+func updateState(agent, sid string, wait time.Duration, fn func(*session), then ...func()) (err error) {
 	path := statePath(agent, sid)
 	dir := filepath.Dir(path)
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -300,18 +316,20 @@ func updateState(agent, sid string, wait time.Duration, fn func(*session) (remov
 		return err
 	}
 	defer unlock()
+	defer func() {
+		if err == nil {
+			for _, f := range then {
+				f()
+			}
+		}
+	}()
 
 	s := &session{}
 	before, err := os.ReadFile(path)
 	if err == nil && json.Unmarshal(before, s) != nil {
 		s = &session{}
 	}
-	if fn(s) {
-		if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
-			return err
-		}
-		return nil
-	}
+	fn(s)
 	after, err := json.Marshal(s)
 	if err != nil || string(after) == string(before) || (before == nil && string(after) == "{}") {
 		return err
@@ -319,9 +337,10 @@ func updateState(agent, sid string, wait time.Duration, fn func(*session) (remov
 	return writeFile(path, after)
 }
 
-// prune removes the state and the once-per-session markers of old sessions.
-func prune(now time.Time) {
-	for _, sub := range []string{"state", "warned"} {
+// prune removes the state, the spooled events and the once-per-session markers
+// of old sessions. It returns how many events were never counted.
+func prune(now time.Time) (lost int) {
+	for _, sub := range []string{"state", "spool", "warned"} {
 		dir := filepath.Join(cacheDir(), sub)
 		entries, err := os.ReadDir(dir)
 		if err != nil {
@@ -332,17 +351,19 @@ func prune(now time.Time) {
 				continue
 			}
 			if info, err := e.Info(); err == nil && now.Sub(info.ModTime()) > staleState {
-				_ = os.Remove(filepath.Join(dir, e.Name()))
+				if os.Remove(filepath.Join(dir, e.Name())) == nil && sub == "spool" && strings.HasSuffix(e.Name(), ".json") {
+					lost++
+				}
 			}
 		}
 	}
+	return lost
 }
 
 // end drops what did not end in a finished session: nothing of it is left to
 // send. The ids of the turns and subagents already ended stay until the file is
-// pruned, so that a late event cannot end one or count a request twice. It
-// reports whether nothing is left to keep.
-func (s *session) end() (empty bool) {
+// pruned, so that a late event cannot end one or count a request twice.
+func (s *session) end() {
 	for id, t := range s.Turns {
 		if !t.Closed {
 			delete(s.Turns, id)
@@ -354,5 +375,4 @@ func (s *session) end() (empty bool) {
 		}
 	}
 	s.Current = ""
-	return len(s.Turns) == 0 && len(s.Agents) == 0
 }

@@ -3,6 +3,7 @@ package hook
 import (
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -79,25 +80,40 @@ func TestRequestAfterAWronglyClosedTurnIsCounted(t *testing.T) {
 	assert.EqualValues(t, 30, ends[1]["tok_in"])
 }
 
+// The totals do not depend on who gets the lock in time: "free" leaves it to the
+// hooks, "held" has every one of them give up.
 func TestConcurrentStopsCountEveryRequestOnce(t *testing.T) {
-	h := newHarness(t)
-	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
-	var wg sync.WaitGroup
-	for i := range 30 {
-		wg.Add(2)
-		go func() {
-			defer wg.Done()
-			h.hook("PostModelRequest", luna("t1", "r"+string(rune('A'+i)), 10))
-		}()
-		go func() {
-			defer wg.Done()
-			h.hook("Stop", m{"turn_id": "t1"})
-		}()
+	for _, lock := range []string{"free", "held"} {
+		t.Run(lock, func(t *testing.T) {
+			h := newHarness(t)
+			h.hook("UserPromptSubmit", m{"turn_id": "t1"})
+			release := func() {}
+			if lock == "held" {
+				release = holdStateLock(t)
+				h.runner.LockWait = time.Millisecond
+			}
+			var wg sync.WaitGroup
+			for i := range 30 {
+				wg.Add(2)
+				go func() {
+					defer wg.Done()
+					h.hook("PostModelRequest", luna("t1", "r"+string(rune('A'+i)), 10))
+				}()
+				go func() {
+					defer wg.Done()
+					h.hook("Stop", m{"turn_id": "t1"})
+				}()
+			}
+			wg.Wait()
+			release()
+			h.runner.LockWait = 0
+			h.drain()
+			h.hook("SessionEnd", nil)
+			h.drain()
+			assert.EqualValues(t, 300, sumOf(h, "codex-turn-end", "tok_in"))
+			assert.EqualValues(t, 30, sumOf(h, "codex-turn-end", "tok_out"))
+		})
 	}
-	wg.Wait()
-	h.hook("SessionEnd", nil)
-	assert.EqualValues(t, 300, sumOf(h, "codex-turn-end", "tok_in"))
-	assert.EqualValues(t, 30, sumOf(h, "codex-turn-end", "tok_out"))
 }
 
 func subRequest(id string, in int) m {

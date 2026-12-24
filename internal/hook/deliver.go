@@ -193,7 +193,7 @@ func (r *Runner) Deliver(stdin io.Reader) {
 		return
 	}
 	if j.Confirm != nil {
-		r.waitGrace()
+		r.waitGrace(j.Confirm.At)
 	}
 	// Read after the grace period, and before anything is taken from the state:
 	// a setup that cannot send leaves the counters for a later event.
@@ -201,7 +201,11 @@ func (r *Runner) Deliver(stdin io.Reader) {
 	if !s.ready() {
 		return
 	}
-	if j.Confirm != nil && !confirmFailure(a, s, &j) {
+	if j.Drain {
+		r.drain(a, s)
+		return
+	}
+	if j.Confirm != nil && !r.confirmFailure(a, s, &j) {
 		return
 	}
 	d := &delivery{adapter: a, s: s, store: newStore(a.Name(), s.endpoint),
@@ -215,8 +219,8 @@ func (r *Runner) Deliver(stdin io.Reader) {
 	}
 }
 
-// waitGrace leaves a failed request the time to be retried.
-func (r *Runner) waitGrace() {
+// waitGrace leaves a failed request the time to be retried, from when it failed.
+func (r *Runner) waitGrace(at int64) {
 	grace, sleep := r.FailGrace, r.Sleep
 	if grace == 0 {
 		grace = failGrace
@@ -224,20 +228,32 @@ func (r *Runner) waitGrace() {
 	if sleep == nil {
 		sleep = time.Sleep
 	}
-	sleep(grace)
+	if at > 0 {
+		grace = min(grace, grace-time.Since(time.Unix(0, at)))
+	}
+	sleep(max(grace, 0))
 }
 
 // confirmFailure closes the turn if nothing else happened in it since its failed
-// request, and completes the event with the turn's usage.
-func confirmFailure(a Adapter, s *settings, j *job) bool {
+// request, spooled events included, and completes the event with the turn's usage.
+func (r *Runner) confirmFailure(a Adapter, s *settings, j *job) bool {
+	deadline := time.Now().Add(resolveWait)
+	var out outcome
+	err := count(a, s, j.Confirm.Session, resolveWait, nil, &out)
+	r.dispatch(a, s, out)
 	var u *usage
-	err := updateState(a.Name(), j.Confirm.Session, resolveWait, func(st *session) bool {
-		if t := st.Turns[j.Confirm.Turn]; t != nil && !t.Closed && t.Fail == j.Confirm.Fail {
-			u = st.close(j.Confirm.Turn)
-		}
+	if err == nil {
+		err = updateState(a.Name(), j.Confirm.Session, time.Until(deadline), func(st *session) {
+			if t := st.Turns[j.Confirm.Turn]; t != nil && !t.Closed && t.Fail == j.Confirm.Fail {
+				u = st.close(j.Confirm.Turn)
+			}
+		})
+	}
+	if err != nil {
+		s.logFailure("-", "state: "+cause(err))
 		return false
-	})
-	if err != nil || u == nil || len(j.Events) != 1 {
+	}
+	if u == nil || len(j.Events) != 1 {
 		return false
 	}
 	u.addTo(j.Events[0].Meta, s.noCost)

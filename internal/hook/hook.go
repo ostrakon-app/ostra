@@ -3,11 +3,15 @@ package hook
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/ostrakon-app/ostra/internal/faillog"
 )
 
 const (
@@ -22,6 +26,9 @@ const (
 	// every wait of the hook process.
 	stdinWait = 900 * time.Millisecond
 	lockWait  = 900 * time.Millisecond
+	// drainWait bounds the life of the process that waits for the state lock in
+	// place of the hooks.
+	drainWait = 30 * time.Second
 	// LogWait bounds the wait for the failure log lock.
 	LogWait = 100 * time.Millisecond
 	// startBudget is what SessionStart may take before its API probe gives up,
@@ -38,6 +45,8 @@ type Runner struct {
 	Spawn     func(job []byte) error
 	UserAgent string
 	FailGrace time.Duration
+	LockWait  time.Duration
+	DrainWait time.Duration
 	Sleep     func(time.Duration)
 }
 
@@ -49,6 +58,8 @@ type job struct {
 	// Confirm: send Events (one turn end) only if the turn still waits on this
 	// failure after the grace period.
 	Confirm *confirm `json:"confirm,omitempty"`
+	// Drain: count the spooled events once the state lock is free.
+	Drain bool `json:"drain,omitempty"`
 }
 
 type jobEvent struct {
@@ -60,12 +71,14 @@ type confirm struct {
 	Session string `json:"session"`
 	Turn    string `json:"turn"`
 	Fail    int    `json:"fail"`
+	At      int64  `json:"at"` // of the failed request, Unix nanoseconds
 }
 
 // Handle processes one hook call. It does no network request, except the
 // configuration check of SessionStart, and reports nothing to the caller.
 func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) {
-	deadline := time.Now().Add(startBudget)
+	start := time.Now()
+	deadline := start.Add(startBudget)
 	a, ok := adapters[agent]
 	if !ok || stdin == nil {
 		return
@@ -88,11 +101,13 @@ func (r *Runner) Handle(agent, event string, stdin io.Reader, stdout io.Writer) 
 	s := loadSettings(a)
 	s.logWait = LogWait
 	if in.Kind == KindSessionStart {
-		prune(time.Now())
+		if n := prune(time.Now()); n > 0 {
+			s.logFailure("-", fmt.Sprintf("state: %d events older than a day not counted", n))
+		}
 	}
 
 	if s.ready() {
-		r.emit(a, s, in)
+		r.emit(a, s, in, start)
 	}
 
 	message := ""
@@ -125,174 +140,49 @@ func readPayload(stdin io.Reader) ([]byte, error) {
 	}
 }
 
-// turnEnd builds the turn end event of an input.
-func turnEnd(a Adapter, s *settings, in Input, reason string, u *usage) jobEvent {
-	in.Reason, in.Tool, in.Program, in.File, in.Skill = reason, "", "", "", ""
-	slug := a.TurnEndSlug()
-	m := metadata(a, s, in, slug)
-	addContext(m, in.CWD)
-	u.addTo(m, s.noCost)
-	return jobEvent{slug, m}
-}
-
-func (r *Runner) emit(a Adapter, s *settings, in Input) {
-	// A turn that failed or went on is flushed by a later event, under the name
-	// of a model request.
-	flush := in
-	flush.Event, flush.Agent, flush.AgentType, flush.SessionSource, flush.Label = a.RequestEvent(), "", "", "", ""
-
-	var ends []jobEvent
-	var agentUsage *usage
-	var continued bool
-	var waiting *confirm
-	var uncounted bool
-
-	var err error
-	if in.Kind != KindSessionStart {
-		apply := func(st *session) bool {
-			main := in.Agent == ""
-			turnID := cut(in.Turn, 128)
-			switch in.Kind {
-			case KindPrompt, KindSessionEnd:
-				except := ""
-				if in.Kind == KindPrompt {
-					except = turnID
-				}
-				ends = flushSession(a, s, st, flush, except, in.Kind == KindSessionEnd)
-				if in.Kind == KindSessionEnd {
-					return st.end()
-				}
-			case KindAgentStop:
-				g := st.agent(cut(in.Agent, 128))
-				for _, req := range in.Requests {
-					g.Usage.add(req, s)
-				}
-				continued = in.Agent != "" && g.Closed && g.Usage.pending()
-				g.Closed, g.Event, g.Type, g.Slugs = true, cut(in.Event, 100), cut(in.AgentType, 100), in.Slugs
-				agentUsage = g.Usage.take()
+func (r *Runner) emit(a Adapter, s *settings, in Input, start time.Time) {
+	var out outcome
+	deferred := false
+	if in.Kind == KindSessionStart {
+		// Events a killed process left behind are counted now.
+		deferred = spooling && len(spooled(a.Name()+"-")) > 0
+	} else {
+		rec := newRecord(a, s, in, start)
+		if spooling {
+			if err := rec.write(a.Name()); err != nil {
+				s.logFailure("-", "state: spool: "+cause(err))
 			}
-
-			if !main {
-				if in.Kind == KindAgentStart && in.AgentType != "" {
-					// A subagent that never stops is sent with its type.
-					st.agent(cut(in.Agent, 128)).Type = cut(in.AgentType, 100)
-				}
-				if len(in.Requests) > 0 && in.Kind == KindModelRequest {
-					g := st.agent(cut(in.Agent, 128))
-					for _, req := range in.Requests {
-						g.Usage.add(req, s)
-					}
-				}
-				return false
-			}
-
-			switch in.Kind {
-			case KindTurnEnd, KindInterrupt:
-				reason := ""
-				if in.Kind == KindInterrupt {
-					reason = "interrupted"
-				}
-				if turnID == "" {
-					turnID = st.Current
-				}
-				if turnID == "" {
-					if in.Kind == KindTurnEnd {
-						u := &usage{}
-						for _, req := range in.Requests {
-							u.add(req, s)
-						}
-						ends = append(ends, turnEnd(a, s, in, reason, u))
-					}
-					return false
-				}
-				t := st.turn(turnID)
-				for _, req := range in.Requests {
-					t.Usage.add(req, s)
-				}
-				switch {
-				case !t.Closed:
-					ends = append(ends, turnEnd(a, s, in, reason, st.close(turnID)))
-				case t.Usage.pending():
-					// The turn went on after its end: only what is new.
-					if reason == "" {
-						reason = "continued"
-					}
-					ends = append(ends, turnEnd(a, s, in, reason, t.Usage.take()))
-				}
-				st.Current = ""
-			case KindPrompt, KindToolUse, KindCompact, KindActivity, KindModelRequest:
-				if turnID == "" && in.Kind == KindModelRequest {
-					// A request that names no turn belongs to the open one.
-					if t := st.Turns[st.Current]; t != nil && !t.Closed {
-						turnID = st.Current
-					} else {
-						uncounted = len(in.Requests) > 0
-					}
-				}
-				if turnID == "" {
-					return false
-				}
-				t := st.turn(turnID)
-				for _, req := range in.Requests {
-					t.Usage.add(req, s)
-				}
-				if t.Closed {
-					// An interruption may come without a turn id.
-					if len(in.Requests) > 0 && st.Current == "" {
-						st.Current = turnID
-					}
-					return false
-				}
-				st.Current = turnID
-				// Anything that happens in the turn shows it did not die with its
-				// last failed request.
-				t.Fail = 0
-				if in.Failed {
-					st.Seq++
-					t.Fail = st.Seq
-					waiting = &confirm{in.Session, turnID, t.Fail}
-				}
-			}
-			return false
 		}
-		err = updateState(a.Name(), in.Session, lockWait, func(st *session) bool {
-			remove := apply(st)
-			for _, t := range st.evicted {
-				reason := "abandoned"
-				if t.Closed {
-					reason = "continued"
-				}
-				ends = append(ends, turnEnd(a, s, flush, reason, t.Usage.take()))
-			}
-			return remove
-		})
-	}
-	if err != nil {
-		// The state is unchanged: the counters stay for a later event.
-		ends, agentUsage, continued, waiting, uncounted = nil, nil, false, nil, false
-		s.logFailure("-", "state: "+cause(err))
-	}
-	if uncounted {
-		s.logFailure("-", "request not counted: no turn id and no open turn")
+		wait := r.LockWait
+		if wait == 0 {
+			wait = lockWait
+		}
+		err := count(a, s, in.Session, wait, rec, &out)
+		switch {
+		case errors.Is(err, faillog.ErrLocked) && rec.file != "":
+			deferred = true
+		case err != nil:
+			// The state is unchanged: the counters stay for a later event.
+			rec.remove()
+			s.logFailure("-", "state: "+cause(err))
+		}
+		// A subagent end carries its usage: whoever counts it sends it.
+		if in.Kind == KindAgentStop && (deferred || err == nil) {
+			in.Slugs = nil
+		}
 	}
 
-	events := ends
+	var events []jobEvent
 	for _, slug := range in.Slugs {
 		m := metadata(a, s, in, slug)
 		if in.Kind == KindAgentStop {
 			addContext(m, in.CWD)
-			agentUsage.addTo(m, s.noCost)
-			if continued {
-				m["reason"] = "continued"
-			}
 		}
 		events = append(events, jobEvent{slug, m})
 	}
-	if len(events) > 0 {
-		r.spawn(s, job{Agent: a.Name(), Events: events})
-	}
-	if waiting != nil {
-		r.spawn(s, job{Agent: a.Name(), Events: []jobEvent{turnEnd(a, s, in, "failed", nil)}, Confirm: waiting})
+	r.dispatch(a, s, out, events...)
+	if deferred {
+		r.spawn(s, job{Agent: a.Name(), Drain: true})
 	}
 }
 
@@ -301,7 +191,7 @@ func (r *Runner) emit(a Adapter, s *settings, in Input) {
 // or a subagent, and the usage of the turns that never ended. except is the turn
 // that goes on: without it, only the end of the session tells a turn is over.
 // Only that end does so for a subagent, which may outlive its turn.
-func flushSession(a Adapter, s *settings, st *session, flush Input, except string, ending bool) []jobEvent {
+func flushSession(a Adapter, s *settings, st *session, flush map[string]any, except string, ending bool) []jobEvent {
 	var out []jobEvent
 	for _, id := range st.turnIDs() {
 		t := st.Turns[id]
@@ -323,14 +213,15 @@ func flushSession(a Adapter, s *settings, st *session, flush Input, except strin
 		reason := "continued"
 		if !g.Closed {
 			reason = "abandoned"
-			g.Closed, g.Event, g.Slugs = true, flush.Event, []string{a.AgentStopSlug()}
+			g.Closed, g.Event, g.Slugs = true, a.RequestEvent(), []string{a.AgentStopSlug()}
 		}
-		in := flush
-		in.Event, in.Agent, in.AgentType, in.Reason, in.Tool = g.Event, id, g.Type, reason, ""
 		u := g.Usage.take()
 		for _, slug := range g.Slugs {
-			m := metadata(a, s, in, slug)
-			addContext(m, in.CWD)
+			m := maps.Clone(flush)
+			m["trigger"], m["tool"], m["reason"] = slug, g.Event, reason
+			if g.Type != "" {
+				m["agent_type"] = g.Type
+			}
 			u.addTo(m, s.noCost)
 			out = append(out, jobEvent{slug, m})
 		}

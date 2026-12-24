@@ -288,9 +288,12 @@ func TestStateIsPrivateAndPruned(t *testing.T) {
 	h.hook("SessionStart", m{"session_id": "s2"})
 	assert.NoFileExists(t, path)
 
-	h.hook("UserPromptSubmit", m{"turn_id": "t1"}) // no usage: nothing to remember
+	// No usage: only when the session ended is kept, for an event counted late.
+	h.hook("UserPromptSubmit", m{"turn_id": "t1"})
 	h.hook("SessionEnd", nil)
-	assert.NoFileExists(t, path)
+	data, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.NotContains(t, string(data), `"turns"`)
 }
 
 func TestHostileSessionIDStaysInTheCacheDir(t *testing.T) {

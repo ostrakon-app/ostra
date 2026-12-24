@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -18,17 +19,19 @@ import (
 )
 
 // hold takes a lock the way another process would: on its own descriptor.
-func hold(t *testing.T, path string) {
+func hold(t *testing.T, path string) (release func()) {
 	t.Helper()
 	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o700))
 	unlock, ok, err := faillog.TryLock(path)
 	require.NoError(t, err)
 	require.True(t, ok)
-	t.Cleanup(unlock)
+	release = sync.OnceFunc(unlock)
+	t.Cleanup(release)
+	return release
 }
 
-func holdStateLock(t *testing.T) { hold(t, filepath.Join(cacheDir(), "state", ".lock")) }
-func holdFailLog(t *testing.T)   { hold(t, faillog.DefaultPath()+".lock") }
+func holdStateLock(t *testing.T) func() { return hold(t, filepath.Join(cacheDir(), "state", ".lock")) }
+func holdFailLog(t *testing.T)          { hold(t, faillog.DefaultPath()+".lock") }
 
 // openStdin gives a payload and never closes the pipe.
 func openStdin(t *testing.T, payload string) io.Reader {
@@ -62,7 +65,8 @@ func TestHeldStateLockDoesNotBlock(t *testing.T) {
 	holdStateLock(t)
 	assert.Less(t, timed(t, h, "SessionEnd", strings.NewReader(endPayload)), 2*time.Second)
 	assert.Equal(t, []string{"codex-session-stop"}, h.api.slugs(), "the event is still sent")
-	assert.Contains(t, h.failLog(), "state: ")
+	assert.Len(t, h.drains, 1, "the counters wait for the lock")
+	assert.Empty(t, h.failLog(), "nothing is lost")
 }
 
 func TestHeldFailLogLockDoesNotBlock(t *testing.T) {

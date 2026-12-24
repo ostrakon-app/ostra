@@ -190,6 +190,7 @@ type harness struct {
 	runner  *Runner
 	mu      sync.Mutex
 	pending [][]byte // jobs waiting for the grace period
+	drains  [][]byte // jobs waiting for the state lock
 }
 
 const testKey = "hook-test-value"
@@ -216,9 +217,14 @@ func newHarness(t *testing.T) *harness {
 		var j job
 		require.NoError(t, json.Unmarshal(data, &j))
 		assert.NotContains(t, string(data), testKey)
-		if j.Confirm != nil {
+		// Both kinds wait in their own process: the test says when they run.
+		if j.Confirm != nil || j.Drain {
 			h.mu.Lock()
-			h.pending = append(h.pending, data)
+			if j.Drain {
+				h.drains = append(h.drains, data)
+			} else {
+				h.pending = append(h.pending, data)
+			}
 			h.mu.Unlock()
 			return nil
 		}
@@ -267,6 +273,17 @@ func (h *harness) grace() {
 	h.mu.Lock()
 	jobs := h.pending
 	h.pending = nil
+	h.mu.Unlock()
+	for _, j := range jobs {
+		h.runner.Deliver(bytes.NewReader(j))
+	}
+}
+
+// drain runs the processes started for a busy lock.
+func (h *harness) drain() {
+	h.mu.Lock()
+	jobs := h.drains
+	h.drains = nil
 	h.mu.Unlock()
 	for _, j := range jobs {
 		h.runner.Deliver(bytes.NewReader(j))
